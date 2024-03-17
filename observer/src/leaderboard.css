@@ -1,0 +1,61 @@
+.leaderboard {
+    position: fixed;
+    left: 0;
+    top: 0;
+    background-color: #313131;
+    padding: 0.3rem;
+    border-bottom-right-radius: 0.5rem;
+    z-index: 30;
+  }
+  
+  .leaderboard h1 {
+    text-align: center;
+    margin: 0;
+    padding-bottom: 0.5rem;
+    font-size: 1.3rem;
+  }
+  
+  .leaderboard .player {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    background-color: #616161;
+    margin: 0.2rem 0;
+    border-radius: 0.5rem;
+    padding: 0.4rem 0.5rem;
+  }
+  
+  .player header {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+  }
+  
+  .player header p {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 0.1rem;
+  }
+  
+  .player .data {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    font-size: 0.1rem;
+  }
+  
+  .player .data p {
+    margin: 1px;
+    margin-left: 0.1rem;
+    font-size: 0.6rem;
+  }
+/* Ak nie je pixel-art, zahodit prec */
+  canvas {
+    image-rendering: pixelated;
+  }
