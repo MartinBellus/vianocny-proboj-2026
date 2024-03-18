@@ -23,7 +23,7 @@ Game init(runner::Status& res){
 
     string map_path;
 
-    if(!data >> map_path){
+    if(!(data >> map_path)){
         cerr << "No map file specified in config, aborting" << endl;
         // TODO mozno len return Error
         exit(EXIT_FAILURE);
@@ -32,7 +32,7 @@ Game init(runner::Status& res){
     int seed;
     if(data >> seed){
         // TODO replace with mt_random
-        srand(seed)
+        srand(seed);
     }else{
         // TODO replace with mt_random
         srand(time(NULL));
@@ -44,7 +44,8 @@ Game init(runner::Status& res){
 }
 
 void init_player(int player_ind, Game& g){
-    string player_name = g.players[i];
+    // string player_name = g.players[player_ind];
+    string player_name = "";
     data_stream payload;
     runner::sendCommand("TO PLAYER" , {player_name, "Player initialization."}, payload.str()); 
     runner::Status status;
