@@ -42,3 +42,10 @@ Game init(runner::Status& res){
 
     return game;
 }
+
+void init_player(int player_ind, Game& g){
+    string player_name = g.players[i];
+    data_stream payload;
+    runner::sendCommand("TO PLAYER" , {player_name, "Player initialization."}, payload.str()); 
+    runner::Status status;
+}
