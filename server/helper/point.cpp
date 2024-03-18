@@ -9,8 +9,12 @@ long long Point::dist2(){
     return x*x + y*y;
 }
 
-double Point::dist(){
+double Point::euclidean_dist(){
     return sqrt(dist2());
+}
+
+unsigned Point::manhattan_dist(){
+    return abs(x) + abs(y);
 }
 
 Point Point::ort(){

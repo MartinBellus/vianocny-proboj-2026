@@ -9,7 +9,8 @@ struct Point{
     Point(int ,int);
     Point(){};
     long long dist2();
-    double dist();
+    double euclidean_dist();
+    unsigned manhattan_dist();
     Point ort();
     Point rotate(double);
     friend Point operator+(Point &, Point);
