@@ -37,8 +37,6 @@ $(COBJECTS): $(OBJDIR)/%.o : %.cpp
 	@mkdir -p $(OBJDIR)
 	@echo -e $(Blue)"C++ compiling "$(Purple)$<$(Color_Off)
 
-	@echo $(CC) $(CFLAGS) $(INCLUDE) -c $< -o $@
-
 	@$(CC) $(CFLAGS) $(INCLUDE) -c $< -o $@
 	@echo -e $(Blue)"C++ compiled "$(Purple)$<$(Blue)" successfully!"$(Color_Off)
 
