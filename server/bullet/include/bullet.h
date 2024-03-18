@@ -1,12 +1,16 @@
+#include <vector>
+#include "point.h"
+#include "helper_classes.h"
 
+/// @brief Class describing a flying bullet
 class Bullet{
 public:
     /// @brief Constructor
-    /// @param Point Source position
-    /// @param Point Target position
-    /// @param unsigned short Damage
-    /// @param unsigned short Owner id
-    /// @param unsigned float speed
+    /// @param source Source position
+    /// @param target Target position
+    /// @param damage Damage
+    /// @param owner_id Owner id
+    /// @param speed speed
     Bullet(const Point& source, const Point& target, unsigned short damage, unsigned short owner_id, float speed)
         : source(source), target(target), damage(damage), owner_id(owner_id), speed(speed) {}
     
@@ -14,13 +18,16 @@ public:
     /// @return intersected positions
     std::vector<Point> tick();
 
+    /// @brief Get the bullet's damage
+    unsigned get_damage() const {return damage;}
+
 private:
     float x;
     float y;
     unsigned damage;
-    unsigned short owner_id;
+    const PlayerID owner_id;
     float speed;
     float remaining_range;
     const Point source;
     const Point target;
-}
+};

@@ -8,17 +8,17 @@ struct Point{
     int x, y;
     Point(int ,int);
     Point(){};
-    long long dist2();
-    double euclidean_dist();
-    unsigned manhattan_dist();
+    long long dist2() const;
+    double euclidean_dist() const;
+    unsigned manhattan_dist() const;
     Point ort();
     Point rotate(double);
-    friend Point operator+(Point &, Point);
-    friend Point operator-(Point &, Point);
+    friend Point operator+(const Point &, const Point&);
+    friend Point operator-(const Point &, const Point&);
     auto operator<=>(const Point&) const = default;
-    friend std::ostream& operator<<(std::ostream &, Point);
+    friend std::ostream& operator<<(std::ostream &, const Point&);
 };
 
-int dot(Point, Point);
+int dot(const Point&, const Point&);
 
 #endif

@@ -1,5 +1,5 @@
 #include "bot.h"
-
+#include "point.h"
 #include "marching.h"
 
 std::vector<const Point> Bot::get_visible(const Map& map) const {
@@ -9,7 +9,7 @@ std::vector<const Point> Bot::get_visible(const Map& map) const {
 
 std::expected<const Point, unsigned> Bot::move(const Point& target_position,
                                                const Map& map) {
-    if ((target_position - position).manhattan_dist() > 1) return 1;
+    if ((target_position - position).manhattan_dist() > 1) return std::unexpected(1);
 
     const Point left_top = position - Point(width / 2, length / 2);
     const Point right_bottom =
@@ -17,7 +17,7 @@ std::expected<const Point, unsigned> Bot::move(const Point& target_position,
 
     for (unsigned x = left_top.x; x <= right_bottom.x; x++) {
         for (unsigned y = left_top.y; y <= right_bottom.y; y++) {
-            if (map.is_solid(Point(x, y))) return 2;
+            if (map.is_solid(Point(x, y))) return std::unexpected(2);
         }
     }
 
