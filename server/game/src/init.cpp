@@ -4,12 +4,11 @@
 
 using namespace std;
 
-Game init(runner::Status& res){
+expected<Game, unsigned> init(runner::Status& res){
     data_stream data = runner::read(res);
     if(res != runner::Status::Ok){
         cerr << "Error initializing server, aborting" << endl;
-        // TODO mozno len return Error
-        exit(EXIT_FAILURE);
+        return unexpected(1);
     }
 
     vector<string> players;
@@ -25,8 +24,7 @@ Game init(runner::Status& res){
 
     if(!(data >> map_path)){
         cerr << "No map file specified in config, aborting" << endl;
-        // TODO mozno len return Error
-        exit(EXIT_FAILURE);
+        return unexpected(1);
     }
 
     int seed;
@@ -38,9 +36,10 @@ Game init(runner::Status& res){
         srand(time(NULL));
     }
 
-    Game game(players, map_path);
+    // Game game(players, map_path);
 
-    return game;
+    // TODO placeholder, lebo Game nema konstruktor
+    return unexpected(1);
 }
 
 void init_player(int player_ind, Game& g){
