@@ -5,23 +5,14 @@
 #include "bmp_decode.h"
 #include "map.h"
 #include "tile.h"
+#include "colors.h"
 
 
 using namespace std;
 
-
-/// @brief Map of pixels (R, G, B) to tile types and scores
-std::map<Pixel, std::pair<TileType, int>> tile_map = {
-    {{0, 0, 0}, {TileType::WALL, 0}},
-    {{0 , 0, 255}, {TileType::WATER, 0}},
-    {{0, 255, 0}, {TileType::BUSH, 0}},
-    {{255, 0, 0}, {TileType::EMPTY, 10}},
-    {{255, 255, 255}, {TileType::EMPTY, 0}}
-};
-
 expected<pair<TileType, int>, unsigned> decode_tile(const Pixel &p){
-    auto it = tile_map.find(p);
-    if(it == tile_map.end()){
+    auto it = color_map.find(p);
+    if(it == color_map.end()){
         cerr << (int) p.R << " " << (int) p.G << " " << (int) p.B << endl;
         return unexpected(42);
     }
