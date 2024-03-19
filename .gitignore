@@ -1,2 +1,4 @@
 .vscode
 server/build
+server/server
+test_maps
