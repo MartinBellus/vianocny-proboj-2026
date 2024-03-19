@@ -51,7 +51,7 @@ Informácie o teréne
 #### Methods
     - is transparent()
     - is inside()
-    - is blocking()
+    - is solid()
 
 ### Bullet
 
