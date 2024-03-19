@@ -6,8 +6,10 @@ OBJDIR = build
 #c++ compiler
 CC = g++
 CFLAGS = -std=c++23 -g3 -Wall -c
-CSOURCES := $(wildcard ./**/src/*.cpp)
+CSOURCES := $(wildcard ./**/src/*.cpp) $(wildcard *.cpp)
 COBJECTS := $(CSOURCES:%.cpp=$(OBJDIR)/%.o)
+REAL_COBJECTS := $(notdir $(CSOURCES))
+REAL_COBJECTS := $(REAL_COBJECTS:%.cpp=$(OBJDIR)/%.o)
 
 #linker
 LINKER = g++
@@ -30,16 +32,16 @@ White='\033[1;37m'
 all: $(PROGRAM)
 
 $(PROGRAM): $(COBJECTS) $(NOBJECTS)
-	@$(LINKER) $(COBJECTS) $(NOBJECTS) -o $@ $(LFLAGS)
+	@$(LINKER) $(REAL_COBJECTS) $(NOBJECTS) -o $@ $(LFLAGS)
 	@echo -e $(Yellow)"Linking complete!"$(Color_Off)
 
 $(COBJECTS): $(OBJDIR)/%.o : %.cpp
 	@mkdir -p $(OBJDIR)
 	@echo -e $(Blue)"C++ compiling "$(Purple)$<$(Color_Off)
 
-	@$(CC) $(CFLAGS) $(INCLUDE) -c $< -o $@
+	@$(CC) $(CFLAGS) $(INCLUDE) -c $< -o $(OBJDIR)/$(notdir $@)
 	@echo -e $(Blue)"C++ compiled "$(Purple)$<$(Blue)" successfully!"$(Color_Off)
 
 clean:
-	@rm -f $(PROGRAM) $(COBJECTS)
+	@rm -f $(PROGRAM) $(REAL_COBJECTS)
 	@echo -e $(Cyan)"Cleaning Complete!"$(Color_Off)
