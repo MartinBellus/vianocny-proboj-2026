@@ -1,5 +1,4 @@
-#ifndef POINT_H
-#define POINT_H
+#pragma once
 
 #include<iostream>
 #include<compare>
@@ -20,5 +19,3 @@ struct Point{
 };
 
 int dot(const Point&, const Point&);
-
-#endif

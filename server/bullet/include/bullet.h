@@ -21,6 +21,9 @@ public:
     /// @brief Get the bullet's damage
     unsigned get_damage() const {return damage;}
 
+    /// @brief Get the bullet's owner id
+    PlayerID get_owner_id() const {return owner_id;};
+
 private:
     float x;
     float y;

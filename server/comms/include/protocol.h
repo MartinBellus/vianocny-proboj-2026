@@ -1,5 +1,5 @@
-#ifndef PROTOCOL_H
-#define PROTOCOL_H
+#pragma once
+
 #include<iostream>
 #include<sstream>
 #include<string>
@@ -21,5 +21,3 @@ namespace runner{
 
     data_stream read(Status&);
 };
-
-#endif

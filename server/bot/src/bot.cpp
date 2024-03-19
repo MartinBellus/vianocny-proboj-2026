@@ -2,7 +2,7 @@
 #include "point.h"
 #include "marching.h"
 
-std::vector<const Point> Bot::get_visible(const Map& map) const {
+std::vector<Point> Bot::get_visible(const Map& map) const {
     return fov(position, vision_range,
                [&](Point p) { return !map.is_transparent(p); });
 }

@@ -1,5 +1,4 @@
-#ifndef MARCHING_H
-#define MARCHING_H
+#pragma once
 
 #include<vector>
 #include "point.h"
@@ -27,5 +26,3 @@ Point ray_cast(Point, Point, std::function <bool(Point)> = [](Point p){return fa
 /// @param function<bool(Point)> is Point p blocked? 
 /// @return Vector of points visible from `start point` 
 std::vector<Point> fov(Point, int, std::function <bool(Point)> = [](Point p){return false;});
-
-#endif

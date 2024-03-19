@@ -5,15 +5,15 @@ using namespace std;
 
 Point::Point(int x,int y) : x(x), y(y) {}
 
-long long Point::dist2(){
+long long Point::dist2() const{
     return x*x + y*y;
 }
 
-double Point::euclidean_dist(){
+double Point::euclidean_dist() const{
     return sqrt(dist2());
 }
 
-unsigned Point::manhattan_dist(){
+unsigned Point::manhattan_dist() const{
     return abs(x) + abs(y);
 }
 
