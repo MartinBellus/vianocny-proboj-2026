@@ -2,18 +2,36 @@
 
 using namespace std;
 
+int gcd(int a, int b){
+    if(b == 0)
+        return a;
+    if(a < b)
+        swap(a, b);
+    return gcd(b, a%b);
+}
+
 vector<Point> ray_marching(Point source, Point dest, function <bool(Point)> isBlocked, int range){
     int dx = (dest - source).x, dy = (dest - source).y;
     Point norm = Point(dx, dy).ort();
+
+    if(dx == 0 && dy == 0)
+        return {source};
+
+    int _gcd = gcd(abs(dx), abs(dy));
+    int skip_mod = 1<<30, base_dx = abs(dx)/_gcd, base_dy = abs(dy)/_gcd;
+    int period = base_dx + base_dy;
+    if(base_dx%2 && base_dy%2)
+        skip_mod = (base_dx + base_dy)/2;
+
     dx /= abs(dx);
     dy /= abs(dy);
 
-    // for diagonal movement
-    //vector<Point> dir{{dx,0}, {0,dy}, {dx,dy}};
     vector<Point> dir{{dx,0}, {0,dy}};
     Point cur(0,0) ;
     vector<Point> ret{source}; 
+    int step = 0;
     while(cur != dest-source){
+        step++;
         int mn = 1<<30;
         Point nxt;
         for(Point d : dir){
@@ -28,7 +46,9 @@ vector<Point> ray_marching(Point source, Point dest, function <bool(Point)> isBl
             break;
 
         cur = nxt;
-        ret.push_back(cur + source);
+
+        if(step%period != skip_mod)
+            ret.push_back(cur + source);
 
         if(isBlocked(cur + source))
             break;
@@ -39,14 +59,24 @@ vector<Point> ray_marching(Point source, Point dest, function <bool(Point)> isBl
 Point ray_cast(Point source, Point dest, function <bool(Point)> isBlocked, int range){
     int dx = (dest - source).x, dy = (dest - source).y;
     Point norm = Point(dx, dy).ort();
+
+    if(dx == 0 && dy == 0)
+        return source;
+
+    int _gcd = gcd(abs(dx), abs(dy));
+    int skip_mod = 1<<30, base_dx = abs(dx)/_gcd, base_dy = abs(dy)/_gcd;
+    int period = base_dx + base_dy;
+    if(base_dx%2 && base_dy%2)
+        skip_mod = (base_dx + base_dy)/2;
+
     dx /= abs(dx);
     dy /= abs(dy);
 
-    // for diagonal movement
-    // vector<Point> dir{{dx,0}, {0,dy}, {dx,dy}};
     vector<Point> dir{{dx,0}, {0,dy}};
     Point cur(0,0) ;
+    int step = 0;
     while(cur != dest-source){
+        step++;
         int mn = 1<<30;
         Point nxt;
         for(Point d : dir){
@@ -62,7 +92,7 @@ Point ray_cast(Point source, Point dest, function <bool(Point)> isBlocked, int r
 
         cur = nxt;
 
-        if(isBlocked(cur + source))
+        if(step%period != skip_mod && isBlocked(cur + source))
             break;
     }
     return cur + source;
