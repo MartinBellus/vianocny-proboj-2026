@@ -8,18 +8,42 @@ std::vector<Point> Bot::get_visible(const Map& map) const {
                [&](Point p) { return !map.is_transparent(p); });
 }
 
-std::expected<const Point, unsigned> Bot::move(const Point& target_position,
-                                               const Map& map) {
+std::expected<const Point, unsigned> Bot::move(
+    const Point& target_position, const Map& map,
+    BotPositions& bot_positions) {
+
     if ((target_position - position).manhattan_dist() > 1)
         return std::unexpected(1);
 
-    const Point left_top = position - Point(width / 2, length / 2);
-    const Point right_bottom =
+    const Point new_left_top = target_position - Point(width / 2, length / 2);
+    const Point new_right_bottom =
         position + Point((width - 1) / 2, (length - 1) / 2);
 
-    for (unsigned x = left_top.x; x <= right_bottom.x; x++) {
-        for (unsigned y = left_top.y; y <= right_bottom.y; y++) {
-            if (map.is_solid(Point(x, y))) return std::unexpected(2);
+    // Check if the new position is blocked by walls or other bots
+    for (unsigned x = new_left_top.x; x <= new_right_bottom.x; x++) {
+        for (unsigned y = new_left_top.y; y <= new_right_bottom.y; y++) {
+            if (map.is_solid(Point(x, y)))
+                return std::unexpected(2);
+            if (bot_positions.contains_bot(Point(x, y)))
+                return std::unexpected(3);
+        }
+    }
+    
+    const Point old_left_top = position - Point(width / 2, length / 2);
+    const Point old_right_bottom =
+        position + Point((width - 1) / 2, (length - 1) / 2);
+
+    // Remove the bot from the old position
+    for (unsigned x = old_left_top.x; x <= old_right_bottom.x; x++) {
+        for (unsigned y = old_left_top.y; y <= old_right_bottom.y; y++) {
+            bot_positions.remove(Point(x, y));
+        }
+    }
+
+    // Add the bot to the new position
+    for (unsigned x = new_left_top.x; x <= new_right_bottom.x; x++) {
+        for (unsigned y = new_left_top.y; y <= new_right_bottom.y; y++) {
+            bot_positions.add(Point(x, y), bot_id);
         }
     }
 
@@ -29,12 +53,7 @@ std::expected<const Point, unsigned> Bot::move(const Point& target_position,
 
 void Bot::take_damage(Bullet& bullet) {
     // TODO consider friendly fire
-    if (bullet.get_owner_id() != owner_id){
-        hp = std::min((unsigned) 0, hp - bullet.get_damage()); 
+    if (bullet.get_owner_id() != owner_id) {
+        hp = std::min((unsigned)0, hp - bullet.get_damage());
     }
-}
-
-// TODO not implemented
-std::expected<Bullet, unsigned> Bot::shoot(const Point& target_position) {
-    return std::unexpected(42);
 }

@@ -52,8 +52,6 @@ Informácie o teréne
     - is inside()
     - is solid()
     - is blocking()
-    - is player()
-    - get player()
 
 ### Bullet
 

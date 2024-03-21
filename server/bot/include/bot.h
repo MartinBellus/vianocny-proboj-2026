@@ -3,6 +3,7 @@
 #include <string>
 #include <vector>
 
+#include "bot_positions.h"
 #include "bullet.h"
 #include "helper_classes.h"
 #include "map.h"
@@ -24,7 +25,9 @@ class Bot {
     /// @param position target position
     /// @param map current map
     /// @return New position if the move is successful, otherwise the error code
-    virtual std::expected<const Point, unsigned> move(const Point&, const Map&);
+    /// (1 - too far, 2 - blocked by wall, 3 - blocked by bot)
+    virtual std::expected<const Point, unsigned> move(const Point&, const Map&,
+                                                      BotPositions&);
 
     /// @brief Try to shoot at the given position.
     /// @param position position to shoot at
@@ -43,14 +46,14 @@ class Bot {
     unsigned short get_width() const { return width; }
 
     /// @brief Get the bot's length.
-    unsigned short get_length() const {return length;}
-    
+    unsigned short get_length() const { return length; }
+
     /// @brief Get the bot owner's ID.
-    PlayerID get_owner_id() const {return owner_id;}
+    PlayerID get_owner_id() const { return owner_id; }
 
     /// @brief Get the bot's name.
-    std::string get_bot_name() const {return name;}
-    
+    std::string get_bot_name() const { return name; }
+
     /// @brief Check if the bot is alive.
     virtual bool is_alive() const { return hp > 0; }
 
