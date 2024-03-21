@@ -1,3 +1,5 @@
+#pragma once
+
 #include <vector>
 #include "point.h"
 #include "helper_classes.h"
@@ -23,6 +25,8 @@ public:
 
     /// @brief Get the bullet's owner id
     PlayerID get_owner_id() const {return owner_id;};
+
+    friend bool operator<(const Bullet& lhs, const Bullet& rhs) {return lhs.source < rhs.source;};
 
 private:
     float x;

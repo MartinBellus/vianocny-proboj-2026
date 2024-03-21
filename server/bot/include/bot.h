@@ -28,7 +28,7 @@ public:
     /// @brief Try to shoot at the given position.
     /// @param position position to shoot at
     /// @return Bullet if the shoot is successful, otherwise the error code
-    virtual std::expected<const Bullet, unsigned> shoot(const Point&) = 0;
+    virtual std::expected<const Bullet, unsigned> shoot(const Point&);
     
     /// @brief Get the visible points from the bot's position.
     /// @param map current map
@@ -45,8 +45,11 @@ public:
     /// @brief Get the bot's length.
     unsigned short get_length() const {return length;}
     
-    /// @brief Get the bot's position.
+    /// @brief Get the bot owner's ID.
     PlayerID get_owner_id() const {return owner_id;}
+
+    /// @brief Get the bot's name.
+    std::string get_bot_name() const {return name;}
     
     /// @brief Check if the bot is alive.
     virtual bool is_alive() const {return hp > 0;}

@@ -10,8 +10,8 @@ struct Point{
     long long dist2() const;
     double euclidean_dist() const;
     unsigned manhattan_dist() const;
-    Point ort();
-    Point rotate(double);
+    Point ort() const;
+    Point rotate(double) const;
     friend Point operator+(const Point &, const Point&);
     friend Point operator-(const Point &, const Point&);
     auto operator<=>(const Point&) const = default;

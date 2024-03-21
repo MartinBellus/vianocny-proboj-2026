@@ -60,8 +60,6 @@ protected:
     std::vector<std::vector<int>> scoring_zones;
 };
 
-// TODO netusim, preco to tu musi byt
-
 /// @brief Open `filename` and decode map from it.
 /// @param string filename 
 /// @return Initialized `Map` object or error code

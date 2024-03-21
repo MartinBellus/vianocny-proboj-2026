@@ -31,3 +31,8 @@ void Bot::take_damage(const Bullet& bullet) {
         hp -= bullet.get_damage(); 
     }
 }
+
+// TODO not implemented
+std::expected<const Bullet, unsigned> Bot::shoot(const Point& target_position) {
+    return std::unexpected(42);
+}

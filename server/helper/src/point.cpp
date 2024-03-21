@@ -17,7 +17,7 @@ unsigned Point::manhattan_dist() const{
     return abs(x) + abs(y);
 }
 
-Point Point::ort(){
+Point Point::ort() const{
     return Point(y, -x);
 }
 

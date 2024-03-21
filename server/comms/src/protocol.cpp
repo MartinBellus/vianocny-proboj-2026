@@ -5,7 +5,6 @@ using namespace runner;
 
 data_stream runner::read(Status &s){
     string status;
-    char _;
     cin >> status;
     cin.ignore();
     if(status == "OK"){
@@ -24,6 +23,10 @@ data_stream runner::read(Status &s){
     }
 
     return out;
+}
+
+void runner::sendCommand(const string command){
+    cout << command << "\n" << dot << endl;
 }
 
 void runner::sendCommand(const string command, const string &payload){

@@ -4,8 +4,8 @@
 #include<sstream>
 #include<string>
 #include<vector>
+#include "helper_classes.h"
 
-typedef std::stringstream data_stream;
 
 namespace runner{
     enum class Status{
@@ -16,6 +16,7 @@ namespace runner{
 
     const std::string dot = ".";
 
+    void sendCommand(const std::string);
     void sendCommand(const std::string, const std::string&);
     void sendCommand(const std::string, const std::vector<std::string>&, const std::string&);
 
