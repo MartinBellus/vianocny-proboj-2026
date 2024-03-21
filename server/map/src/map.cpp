@@ -6,12 +6,10 @@ bool Map::is_inside(const Point& point) const {
     return point.x >= 0 && point.x < width && point.y >= 0 && point.y < height;
 }
 
-// TODO placeholder
 bool Map::is_solid(const Point& point) const {
     return !is_inside(point) || tile_properties.at(tiles[point.y][point.x]) & 0b010;
 }
 
-// TODO placeholder
 bool Map::is_transparent(const Point& point) const {
     return !is_inside(point) || tile_properties.at(tiles[point.y][point.x]) & 0b001;
 }

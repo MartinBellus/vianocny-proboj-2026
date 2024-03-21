@@ -4,15 +4,15 @@
 #include "point.h"
 #include<functional>
 
-/// @brief Zistí všetky políčka, cez ktoré prechádza ray začínajúci v `start point` a končiaci v prvom zablokovanom políčku
+/// @brief Get all points, that the ray from `start point` to `end point` passes through
 /// @param Point start point 
 /// @param Point end point 
 /// @param function<bool(Point)> is Point p blocked? 
 /// @param int ray range
-/// @return Vector of points, that ray passes through
+/// @return Vector of points, that the ray passes through in order
 std::vector<Point> ray_marching(Point, Point, std::function <bool(Point)> = [](Point p){return false;}, int = 1<<30);
 
-/// @brief Zistí posledné políčko, ktoré je bližšie ako `ray range` a je zablokované
+/// @brief Get the last point of the ray from `start point` to `end point`
 /// @param Point start point 
 /// @param Point end point 
 /// @param function<bool(Point)> is Point p blocked?
@@ -20,7 +20,7 @@ std::vector<Point> ray_marching(Point, Point, std::function <bool(Point)> = [](P
 /// @return Last point of ray
 Point ray_cast(Point, Point, std::function <bool(Point)> = [](Point p){return false;}, int = 1<<30);
 
-/// @brief Zistí, ktoré políčka sú viditeľné z `start point` a sú bližšie ako `vision range`
+/// @brief Get all points, that are visible from `start point` and are closer than `vision range`
 /// @param Point start point 
 /// @param int vision range 
 /// @param function<bool(Point)> is Point p blocked? 

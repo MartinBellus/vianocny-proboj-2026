@@ -43,12 +43,12 @@ public:
 
     /// @brief Get the tile type at given point.
     /// @param Point point
-    /// @return TileType at given point or error code if the point is outside the map
+    /// @return TileType at given point or error code if the point is outside of the map
     std::expected<TileType, unsigned> tile_at(const Point&) const;
 
     /// @brief Get the score at given point.
     /// @param Point point
-    /// @return Score at given point or error code if the point is outside the map
+    /// @return Score at given point or error code if the point is outside of the map
     std::expected<int, unsigned> score_at(const Point&) const;
 
     friend std::expected<Map, unsigned> decode_map(std::string);

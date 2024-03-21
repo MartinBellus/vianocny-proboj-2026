@@ -18,4 +18,8 @@ struct Point{
     friend std::ostream& operator<<(std::ostream &, const Point&);
 };
 
+/// @brief Calculate the dot product of `lhs` and `rhs
+/// @param Point lhs 
+/// @param Point rhs 
+/// @return Dot product of `lhs` and `rhs`
 int dot(const Point&, const Point&);

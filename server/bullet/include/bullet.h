@@ -16,6 +16,7 @@ public:
     Bullet(const Point& source, const Point& target, unsigned short damage, unsigned short owner_id, float speed)
         : source(source), target(target), damage(damage), owner_id(owner_id), speed(speed) {}
     
+    // TODO not implemented
     /// @brief Do a step of the bullet
     /// @return intersected positions
     std::vector<Point> tick();
