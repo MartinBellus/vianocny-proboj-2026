@@ -1,4 +1,7 @@
 #include "map.h"
+#include "init.h"
+#include "marshall.h"
+#include "protocol.h"
 #include <iostream>
 #include <string>
 
@@ -8,37 +11,41 @@ void Map::print() const{
     for(unsigned r = 0;r < height; r++){
         for(unsigned c = 0;c < width; c++){
             if(scoring_zones[r][c] > 0)
-                cout << "\033[1;43m";
+                cerr << "\033[1;43m";
             switch (tiles[r][c]){
                 case TileType::EMPTY:
-                    cout << " ";
+                    cerr << " ";
                     break;
                 case TileType::WALL:
-                    cout << "#";
+                    cerr << "#";
                     break;
                 case TileType::WATER:
-                    cout << "~";
+                    cerr << "~";
                     break;
                 case TileType::BUSH:
-                    cout << "B";
+                    cerr << "B";
                     break;
             }
-            cout << "\033[0m";
+            cerr << "\033[0m";
         }
-        cout << endl;
+        cerr << endl;
     }
 }
 
 int main(){
-    string filename;
-    cin >> filename;
-    auto map = decode_map(filename);
+    auto g = init();
 
-    if(!map.has_value()){
-        cerr << "Error: " << map.error() << endl;
+    if(!g.has_value()){
+        cerr << "Error: " << g.error() << endl;
         return 1;
     }
 
-    cout << "Map decoded successfully" << endl;
-    map.value().print();
+    Map map = g.value().map;
+
+    cerr << "Map decoded successfully" << endl;
+    map.print();
+
+    cerr << "Map marshalled:\n" << observer::marshall_map(map) << endl;
+    runner::sendCommand("TO OBSERVER", observer::marshall_map(map));
+    runner::sendCommand("END");
 }
