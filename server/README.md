@@ -35,7 +35,6 @@ Obsahuje informácie o jednom vojakovi
     - shoot() - create bullet/s?
     - calculate fov()
     - take damage()
-    - die()
 
 
 ### Map
@@ -52,6 +51,9 @@ Informácie o teréne
     - is transparent()
     - is inside()
     - is solid()
+    - is blocking()
+    - is player()
+    - get player()
 
 ### Bullet
 

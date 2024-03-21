@@ -1,6 +1,7 @@
 #include "bot.h"
-#include "point.h"
+
 #include "marching.h"
+#include "point.h"
 
 std::vector<Point> Bot::get_visible(const Map& map) const {
     return fov(position, vision_range,
@@ -9,7 +10,8 @@ std::vector<Point> Bot::get_visible(const Map& map) const {
 
 std::expected<const Point, unsigned> Bot::move(const Point& target_position,
                                                const Map& map) {
-    if ((target_position - position).manhattan_dist() > 1) return std::unexpected(1);
+    if ((target_position - position).manhattan_dist() > 1)
+        return std::unexpected(1);
 
     const Point left_top = position - Point(width / 2, length / 2);
     const Point right_bottom =
@@ -25,7 +27,7 @@ std::expected<const Point, unsigned> Bot::move(const Point& target_position,
     return position;
 }
 
-void Bot::take_damage(const Bullet& bullet) {
+void Bot::take_damage(Bullet& bullet) {
     // TODO consider friendly fire
     if (bullet.get_owner_id() != owner_id){
         hp = std::min((unsigned) 0, hp - bullet.get_damage()); 
@@ -33,6 +35,6 @@ void Bot::take_damage(const Bullet& bullet) {
 }
 
 // TODO not implemented
-std::expected<const Bullet, unsigned> Bot::shoot(const Point& target_position) {
+std::expected<Bullet, unsigned> Bot::shoot(const Point& target_position) {
     return std::unexpected(42);
 }

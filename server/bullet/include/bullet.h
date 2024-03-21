@@ -1,5 +1,5 @@
 #pragma once
-
+#include <set>
 #include <vector>
 #include "point.h"
 #include "helper_classes.h"
@@ -18,8 +18,8 @@ public:
     
     // TODO not implemented
     /// @brief Do a step of the bullet
-    /// @return intersected positions
-    std::vector<Point> tick();
+    /// @return hit bots ordered from the closest
+    std::vector<BotID> tick(Map&);
 
     /// @brief Get the bullet's damage
     unsigned get_damage() const {return damage;}
@@ -38,4 +38,5 @@ private:
     float remaining_range;
     const Point source;
     const Point target;
+    std::set<BotID> already_hit_players;
 };
