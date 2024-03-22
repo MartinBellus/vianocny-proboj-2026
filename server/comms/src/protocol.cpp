@@ -37,5 +37,7 @@ void runner::sendCommand(const string command,const vector<string> &args, const 
     cout << command;
     for(string s : args)
         cout << " " << s;
-    cout << "\n" << payload << "\n" << dot << endl;
+    if(payload != "")
+        cout << "\n" << payload;
+    cout << "\n" << dot << endl;
 }

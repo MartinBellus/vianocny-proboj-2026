@@ -7,6 +7,7 @@
 
 using namespace std;
 
+/// @warning THIS IS TEST IMPLEMENTATION
 void Map::print() const{
     for(unsigned r = 0;r < height; r++){
         for(unsigned c = 0;c < width; c++){
@@ -32,20 +33,24 @@ void Map::print() const{
     }
 }
 
-int main(){
-    auto g = init();
+/// @warning THIS IS TEST IMPLEMENTATION
+void Game::run(){
+    runner.init_observer(map, bots);
+    for(auto i : bots){
+        runner.init_player(i, map);
+    }
+    map.print();
+    runner::sendCommand("END");
+}
 
-    if(!g.has_value()){
-        cerr << "Error: " << g.error() << endl;
+int main(){
+    auto _g = init();
+
+    if(!_g.has_value()){
+        cerr << "Error: " << _g.error() << endl;
         return 1;
     }
+    Game g = _g.value();
 
-    Map map = g.value().map;
-
-    cerr << "Map decoded successfully" << endl;
-    map.print();
-
-    cerr << "Map marshalled:\n" << observer::marshall_map(map) << endl;
-    runner::sendCommand("TO OBSERVER", observer::marshall_map(map));
-    runner::sendCommand("END");
+    g.run();
 }

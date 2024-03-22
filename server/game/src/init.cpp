@@ -36,17 +36,3 @@ expected<Game, unsigned> init(){
 
     return game_factory(players, map_path);
 }
-
-expected<void, unsigned> init_bot(const Bot& bot, const Game& g){
-    string player_name = bot.get_bot_name();
-    data_stream payload;
-
-    runner::sendCommand("TO PLAYER" , {player_name, "Player init"}, payload.str()); 
-    runner::Status status;
-    data_stream data = runner::read(status);
-    if(status != runner::Status::Ok){
-        cerr << "Player " << player_name << " died during init" << endl;
-        return unexpected(1);
-    }
-    return expected<void, unsigned>();
-}

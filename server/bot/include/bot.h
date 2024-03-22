@@ -55,8 +55,25 @@ class Bot {
     /// @brief Get the bot's name.
     std::string get_bot_name() const { return name; }
 
+    /// @brief Get bots position.
+    Point get_position() const { return position; }
+
+    /// @brief Get the bot's health.
+    unsigned get_health() const { return hp; }
+
+    /// @brief Get the bot's vision range.
+    unsigned short get_vision_range() const { return vision_range; }
+
+    /// @brief Get the bot's shoot cooldown remaining.
+    unsigned short get_shoot_cooldown_remaining() const {
+        return shoot_cooldown_remaining;
+    }
+
     /// @brief Check if the bot is alive.
     virtual bool is_alive() const { return hp > 0; }
+
+    /// @brief Get the bot's class.
+    virtual std::string get_class() const = 0;
 
     /// @brief Destructor
     virtual ~Bot() = default;
