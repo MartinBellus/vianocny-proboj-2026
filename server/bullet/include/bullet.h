@@ -18,7 +18,7 @@ class Bullet {
     /// @param damage Damage
     /// @param owner_id Owner id
     /// @param speed speed
-    Bullet(const Point& source, const Point& target, unsigned short damage,
+    Bullet(const Point& source, const Point& target, float damage,
            PlayerID owner_id, BotID bot_id, float speed);
 
     /// @brief Do a step of the bullet
@@ -26,7 +26,7 @@ class Bullet {
     virtual std::vector<BotID> tick(Map&, BotPositions&);
 
     /// @brief Get the bullet's damage
-    unsigned get_damage() const { return damage; }
+    float get_damage() const { return damage; }
 
     /// @brief Get the bullet's owner id
     PlayerID get_owner_id() const { return owner_id; };
@@ -37,12 +37,15 @@ class Bullet {
     friend bool operator<(const Bullet& lhs, const Bullet& rhs) {
         return lhs.source < rhs.source;
     };
+    
+    /// @brief Destructor
+    virtual ~Bullet() = 0;
 
    private:
     Vec2D position;
     Vec2D direction;
 
-    unsigned damage;
+    float damage;
     const PlayerID owner_id;
     const BotID bot_id;
     float speed;

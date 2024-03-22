@@ -5,7 +5,7 @@ OBJDIR = build
 
 #c++ compiler
 CC = g++
-CFLAGS = -std=c++23 -g3 -Wall -c
+CFLAGS = -std=c++23 -g3 -Wall -c -Wno-reorder
 CSOURCES := $(wildcard ./**/src/*.cpp) $(wildcard *.cpp)
 COBJECTS := $(CSOURCES:%.cpp=$(OBJDIR)/%.o)
 REAL_COBJECTS := $(notdir $(CSOURCES))

@@ -1,0 +1,33 @@
+
+#include "shooter_bot.h"
+#include "basic_bullet.h"
+
+constexpr unsigned short SHOOTER_BOT_WIDTH = 3;
+constexpr unsigned short SHOOTER_BOT_LENGHT = 3;
+constexpr unsigned short SHOOTER_BOT_VISION_RANGE = 15;
+constexpr unsigned short SHOOTER_BOT_HP = 100;
+constexpr unsigned short SHOOTER_BOT_SHOOT_COOLDOWN = 3;
+constexpr unsigned short SHOOTER_BOT_BULLET_SPEED = 4;
+constexpr float SHOOTER_BOT_DAMAGE = 25;
+
+ShooterBot::ShooterBot(const std::string& name, const unsigned bot_id,
+                       const unsigned short owner_id, const Point position)
+    : Bot(name, bot_id, owner_id, position) {
+        
+    width = SHOOTER_BOT_WIDTH;
+    length = SHOOTER_BOT_LENGHT;
+    vision_range = SHOOTER_BOT_VISION_RANGE;
+    hp = SHOOTER_BOT_HP;
+    shoot_cooldown_remaining = SHOOTER_BOT_SHOOT_COOLDOWN;
+    }
+
+std::expected<Bullet*, unsigned> ShooterBot::shoot(const Point target_position) {
+    if (shoot_cooldown_remaining > 0) {
+        return std::unexpected(1);
+    }
+    shoot_cooldown_remaining = SHOOTER_BOT_SHOOT_COOLDOWN;
+    
+    Bullet* bullet = new BasicBullet(position, target_position, SHOOTER_BOT_DAMAGE, owner_id, bot_id, SHOOTER_BOT_BULLET_SPEED);
+    return bullet;
+}
+    

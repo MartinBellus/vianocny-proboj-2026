@@ -26,13 +26,14 @@ class Bot {
     /// @param map current map
     /// @return New position if the move is successful, otherwise the error code
     /// (1 - too far, 2 - blocked by wall, 3 - blocked by bot)
-    virtual std::expected<const Point, unsigned> move(const Point&, const Map&,
+    virtual std::expected<const Point, unsigned> move(const Point, const Map&,
                                                       BotPositions&);
 
     /// @brief Try to shoot at the given position.
     /// @param position position to shoot at
-    /// @return Bullet if the shoot is successful, otherwise the error code
-    virtual std::expected<Bullet, unsigned> shoot(const Point&) = 0;
+    /// @return Bullet if the shoot is successful, otherwise the error code (1 -
+    /// cooldown)
+    virtual std::expected<Bullet*, unsigned> shoot(const Point) = 0;
     /// @brief Get the visible points from the bot's position.
     /// @param map current map
     /// @return Vector of visible points
@@ -40,7 +41,7 @@ class Bot {
 
     /// @brief Process the bot taking damage from a bullet.
     /// @param bullet bullet
-    virtual void take_damage(Bullet&);
+    virtual void take_damage(Bullet*);
 
     /// @brief Get the bot's width.
     unsigned short get_width() const { return width; }
@@ -57,6 +58,16 @@ class Bot {
     /// @brief Check if the bot is alive.
     virtual bool is_alive() const { return hp > 0; }
 
+    /// @brief Destructor
+    virtual ~Bot() = default;
+
+    /// @brief Called every turn
+    virtual void tick() {
+        if (shoot_cooldown_remaining > 0) {
+            shoot_cooldown_remaining--;
+        }
+    }
+
    protected:
     const std::string name;
     const BotID bot_id;
@@ -66,4 +77,5 @@ class Bot {
     unsigned short width;
     unsigned short length;
     unsigned short vision_range;
+    unsigned short shoot_cooldown_remaining;
 };

@@ -2,7 +2,7 @@
 
 #include "marching.h"
 
-Bullet::Bullet(const Point& source, const Point& target, unsigned short damage,
+Bullet::Bullet(const Point& source, const Point& target, float damage,
                PlayerID owner_id, BotID bot_id, float speed)
     : source(source),
       target(target),
