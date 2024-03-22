@@ -8,5 +8,6 @@ public:
                const unsigned short owner_id, const Point position);
 
     std::expected<Bullet*, unsigned> shoot(const Point) override;
+    std::string get_class() const override { return "ShooterBot"; }
 private:
 };

@@ -34,12 +34,8 @@ class Bullet {
     /// @brief Check whether the bullet is still flying
     virtual bool is_alive() const { return remaining_range > 0; }
 
-    friend bool operator<(const Bullet& lhs, const Bullet& rhs) {
-        return lhs.source < rhs.source;
-    };
-    
     /// @brief Destructor
-    virtual ~Bullet() = 0;
+    virtual ~Bullet() = default;
 
    private:
     Vec2D position;

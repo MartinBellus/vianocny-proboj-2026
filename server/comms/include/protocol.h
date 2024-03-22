@@ -17,22 +17,22 @@ namespace runner{
     const std::string dot = ".";
 
     /// @brief Send command without payload to runner
-    /// @param string command
+    /// @param command command, that should be executed
     void sendCommand(const std::string);
 
     /// @brief Send command with payload to runner
-    /// @param string command 
-    /// @param string payload 
+    /// @param command command, that should be executed
+    /// @param payload payload of that command
     void sendCommand(const std::string, const std::string&);
 
     /// @brief Send command with payload and arguments to runner
-    /// @param string command 
-    /// @param vector<string> arguments 
-    /// @param string payload 
+    /// @param command command, that should be executedi
+    /// @param arguments arguments of that command 
+    /// @param payload payload of that command
     void sendCommand(const std::string, const std::vector<std::string>&, const std::string&);
 
     /// @brief Read data from runner
-    /// @param Status returned status
+    /// @param status returned status (Ok, Error, Died)
     /// @return `data_stream` containing the data
     data_stream read(Status&);
 };

@@ -9,61 +9,44 @@
 
 namespace observer{
     /// @brief Create json string representation of map
-    /// @param Map map 
+    /// @param map map to be marshalled
     /// @return Json string representing the map
     std::string marshall_map(const Map&);
 
-    /// @brief Create json string representation of tile
-    /// @param TileType tile 
-    /// @param int tile score 
-    /// @return Json string representing the tile
-    std::string marshall_tile(const TileType&, int);
-
-    /// @brief Create json string representation of bot
-    //// @param Bot bot
-    /// @return Json string representing the bot
-    std::string marshall_player(const Bot&);
+    /// @brief Create json string representation of bots
+    /// @param bots list of bots to be marshalled
+    /// @return Json list of dicts representing the bots
+    std::string marshall_bots(const std::vector<Bot*>&);
 
     /// @brief Create json string representation of bullet
-    /// @param  Bullet bullet
+    /// @param  bullet bullet to be marshalled
     /// @return Json string representing the bullet
-    std::string marshall_bullet(const Bullet&);
-
-    /// @brief Create json string representation of game state
-    /// @param Game game
-    /// @return Json string of bullets and players
-    std::string marshall_game_state(const Game&);
+    std::string marshall_bullets(const std::set<Bullet*>);
 };
 
-namespace player{
+namespace client{
     // TODO not implemented
-    /// @brief Create string representation of map for player
-    /// @param Map map
+    /// @brief Create string representation of map for client
+    /// @param map map to be marshalled
     /// @return String representation of the map
     std::string marshall_map(const Map&);
 
     // TODO not implemented
-    /// @brief Create string representation of tile for player
-    /// @param TileType tile
-    /// @param int tile score
+    /// @brief Create string representation of tile for client
+    /// @param tile tile to be marshalled
+    /// @param score score of the tile
     /// @return String representation of the tile
     std::string marshall_tile(const TileType&, int);
 
     // TODO not implemented
-    /// @brief Create string representation of bot for player
-    //// @param Bot bot
+    /// @brief Create string representation of bot for client
+    //// @param bot bot to be marshalled
     /// @return String representation of the bot
-    std::string marshall_player(const Bot&);
+    std::string marshall_bot(const Bot*);
 
     // TODO not implemented
-    /// @brief Create string representation of bullet for player
-    /// @param  Bullet bullet
+    /// @brief Create string representation of bullet for client
+    /// @param  bullet bullet to be marshalled
     /// @return String representation of the bullet
-    std::string marshall_bullet(const Bullet&);
-
-    // TODO not implemented
-    /// @brief Create string representation of game state for player
-    /// @param Game game
-    /// @return String representation of the game state
-    std::string marshall_game_state(const Game&);
+    std::string marshall_bullet(const Bullet*);
 };

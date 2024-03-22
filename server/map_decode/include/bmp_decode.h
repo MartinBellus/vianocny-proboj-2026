@@ -12,4 +12,7 @@ struct Pixel{
     auto operator<=> (const Pixel&) const = default;
 };
 
+/// @brief Read BMP file and return its content
+/// @param path path to the BMP file
+/// @return 2d vector of image Pixels or error code
 std::expected<std::vector<std::vector<Pixel>>, unsigned> read_bmp(std::string);

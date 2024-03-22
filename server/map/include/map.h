@@ -13,22 +13,22 @@ public:
         : width(width), height(height), tiles(height, std::vector<TileType>(width)), scoring_zones(height, std::vector<int>(width)) {}
 
     /// @brief Check if given point is inside the map.
-    /// @param  Point point
+    /// @param  point
     /// @return `true` if the point is inside the map, otherwise `false`
     bool is_inside(const Point&) const;
 
     /// @brief Check if given point is transparent.
-    /// @param Point point
+    /// @param point
     /// @return `true` if the point is transparent, otherwise `false`
     bool is_transparent(const Point&) const;
 
     /// @brief Check if given point can be walked on.
-    /// @param  Point point
+    /// @param point
     /// @return `true` if the point is solid, otherwise `false`
     bool is_solid(const Point&) const;
 
     /// @brief Check if given point blocks bullets.
-    /// @param Point point 
+    /// @param point 
     /// @return `true` if the point blocks bullets, otherwise `false`
     bool is_blocking(const Point&) const;
 
@@ -42,16 +42,18 @@ public:
     unsigned get_height() const {return height;}
 
     /// @brief Get the tile type at given point.
-    /// @param Point point
+    /// @param point
     /// @return TileType at given point or error code if the point is outside of the map
     std::expected<TileType, unsigned> tile_at(const Point&) const;
 
     /// @brief Get the score at given point.
-    /// @param Point point
+    /// @param point
     /// @return Score at given point or error code if the point is outside of the map
     std::expected<int, unsigned> score_at(const Point&) const;
 
     friend std::expected<Map, unsigned> decode_map(std::string);
+
+    friend class Runner;
 
 protected:
     const unsigned width;

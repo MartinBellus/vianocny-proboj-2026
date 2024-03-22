@@ -30,4 +30,3 @@ std::expected<Bullet*, unsigned> ShooterBot::shoot(const Point target_position) 
     Bullet* bullet = new BasicBullet(position, target_position, SHOOTER_BOT_DAMAGE, owner_id, bot_id, SHOOTER_BOT_BULLET_SPEED);
     return bullet;
 }
-    
