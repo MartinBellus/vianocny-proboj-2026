@@ -13,7 +13,7 @@ REAL_COBJECTS := $(REAL_COBJECTS:%.cpp=$(OBJDIR)/%.o)
 
 #linker
 LINKER = g++
-LFLAGS = -lmagic
+LFLAGS = 
 INCLUDE = $(addprefix -I, $(wildcard ./**/include))
 
 
