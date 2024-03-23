@@ -41,3 +41,5 @@ std::vector<BotID> Bullet::tick(Map& map, BotPositions& bot_positions) {
     
     return hit_bots;
 }
+
+Bullet::~Bullet() {}

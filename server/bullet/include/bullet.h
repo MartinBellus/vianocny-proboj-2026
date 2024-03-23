@@ -35,7 +35,7 @@ class Bullet {
     virtual bool is_alive() const { return remaining_range > 0; }
 
     /// @brief Destructor
-    virtual ~Bullet() = default;
+    virtual ~Bullet() = 0;
 
    private:
     Vec2D position;
