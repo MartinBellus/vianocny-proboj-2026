@@ -53,8 +53,8 @@ vector<vector<Pixel>> get_data(ifstream &file, Header &h){
 
     raw<int_Pixel> px;
     int offset = (width*sizeof(int_Pixel))%4;
-    for(int r = height-1;r >= 0; r--){
-        for(int c = 0;c < width; c++){
+    for(uint32_t r = height-1;r >= 0; r--){
+        for(uint32_t c = 0;c < width; c++){
             file.read(px.c, sizeof(px));
             ret[r][c] = {px.s.R, px.s.G, px.s.B};
         }

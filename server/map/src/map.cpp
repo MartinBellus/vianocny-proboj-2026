@@ -3,7 +3,7 @@
 using namespace std;
 
 bool Map::is_inside(const Point& point) const {
-    return point.x >= 0 && point.x < width && point.y >= 0 && point.y < height;
+    return point.x >= 0 && (unsigned) point.x < width && point.y >= 0 && (unsigned) point.y < height;
 }
 
 bool Map::is_solid(const Point& point) const {

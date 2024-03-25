@@ -6,7 +6,7 @@ OBJDIR = build
 #c++ compiler
 CC = g++
 CFLAGS = -std=c++23 -g3 -Wall -c -Wno-reorder
-CSOURCES := $(wildcard ./**/src/*.cpp) $(wildcard *.cpp)
+CSOURCES := $(wildcard **/src/*.cpp) $(wildcard *.cpp)
 COBJECTS := $(CSOURCES:%.cpp=$(OBJDIR)/%.o)
 REAL_COBJECTS := $(notdir $(CSOURCES))
 REAL_COBJECTS := $(REAL_COBJECTS:%.cpp=$(OBJDIR)/%.o)
@@ -14,7 +14,7 @@ REAL_COBJECTS := $(REAL_COBJECTS:%.cpp=$(OBJDIR)/%.o)
 #linker
 LINKER = g++
 LFLAGS = 
-INCLUDE = $(addprefix -I, $(wildcard ./**/include))
+INCLUDE = $(addprefix -I, $(wildcard **/include))
 
 
 # colors
