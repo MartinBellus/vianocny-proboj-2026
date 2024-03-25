@@ -17,10 +17,10 @@ Game::Game(const vector<std::tuple<std::string, std::string, unsigned>> &bot_nam
         
         for(auto& [bot, owner, id] : bot_names){
             if(player_ids.find(owner) == player_ids.end()){
-                player_ids[owner] = player_ctr++;
+                player_ids[owner] = (PlayerID) player_ctr++;
             }
 
-            dead_bots.push(DeadBot(id, player_ids[owner], bot, owner, 0));
+            dead_bots.push(DeadBot((BotID)id, player_ids[owner], bot, owner, 0));
             
         }
 

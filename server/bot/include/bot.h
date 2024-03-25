@@ -17,8 +17,8 @@ class Bot {
     /// @param owner_id short owner_id
     /// @param position position
 
-    Bot(const std::string& name, const unsigned bot_id,
-        const unsigned short owner_id, const Point& position)
+    Bot(const std::string& name, const BotID bot_id,
+        const PlayerID owner_id, const Point& position)
         : name(name), bot_id(bot_id), owner_id(owner_id), position(position) {}
 
     /// @brief Try to move the bot to the given position.
