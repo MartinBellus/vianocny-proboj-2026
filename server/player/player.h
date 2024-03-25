@@ -1,0 +1,17 @@
+#include "helper_classes.h"
+
+class Player{
+    PlayerID id;
+    int score;
+    std::string name;
+
+public:
+    Player(const PlayerID id, const std::string& name) : id(id), name(name), score(0) {}
+
+    PlayerID get_id() const { return id; }
+    int get_score() const { return score; }
+    std::string get_name() const { return name; }
+
+    void set_score(const int new_score) { score = new_score; }
+    void add_score(const int new_score) { score += new_score; }
+};
