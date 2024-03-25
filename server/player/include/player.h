@@ -7,6 +7,7 @@ class Player{
 
 public:
     Player(const PlayerID id, const std::string& name) : id(id), name(name), score(0) {}
+    Player() = default;
 
     PlayerID get_id() const { return id; }
     int get_score() const { return score; }

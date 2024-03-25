@@ -34,14 +34,6 @@ void Map::print() const{
 }
 
 /// @warning THIS IS TEST IMPLEMENTATION
-void Game::run(){
-    runner.init_observer(map, bots);
-    for(auto i : bots){
-        runner.init_player(i, map);
-    }
-    map.print();
-    runner::sendCommand("END");
-}
 
 int main(){
     auto _g = init();
@@ -52,5 +44,4 @@ int main(){
     }
     Game g = _g.value();
 
-    g.run();
 }
