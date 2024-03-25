@@ -84,6 +84,9 @@ class Bot {
             shoot_cooldown_remaining--;
         }
     }
+    
+    /// @brief get the bot's owner
+    PlayerID get_owner() const { return owner_id; }
 
    protected:
     const std::string name;

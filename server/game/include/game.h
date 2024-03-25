@@ -49,7 +49,9 @@ public:
     void process_bullets();
     void process_zones();
     void process_bot_turns();
+    void process_bot_turn(const BotID);
     void update_pings();
+    void purge_dead_bots();
 };
 
 /// @brief Create `Game` object from config
