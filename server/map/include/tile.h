@@ -3,7 +3,7 @@
 #include <map>
 #include <string>
 
-enum class TileType{
+enum class TileType : unsigned {
     EMPTY,
     WALL,
     WATER,

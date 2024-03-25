@@ -75,6 +75,9 @@ class Bot {
     /// @brief Get the bot's class.
     virtual std::string get_class() const = 0;
 
+    /// @brief Get the bot's class id.
+    virtual unsigned short get_class_id() const = 0;
+
     /// @brief Destructor
     virtual ~Bot() = default;
 

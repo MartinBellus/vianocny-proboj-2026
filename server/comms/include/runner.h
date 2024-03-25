@@ -27,7 +27,7 @@ public:
     /// @param bullets 
     /// @param turn_number 
     /// @return `data_stream` with bot's output or `std::nullopt` if error occured
-    std::expected<data_stream, unsigned> get_bot_turn(const Bot*, const Map&, const std::set<Bullet*>&, unsigned);
+    std::expected<Turn, unsigned> get_bot_turn(const Bot*, const Map&, const std::set<Bullet*>&, unsigned);
 
     // TODO add pings
     /// @brief Sends turn data to observer

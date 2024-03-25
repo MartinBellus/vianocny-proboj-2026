@@ -1,5 +1,7 @@
 #pragma once
+
 #include <sstream>
+#include <optional>
 #include <iostream>
 
 //using PlayerID = unsigned short;
@@ -29,4 +31,33 @@ struct DeadBot{
     bool operator<(const DeadBot& other) const{
         return respawn_time > other.respawn_time;
     }
+};
+
+struct Turn{
+    struct MoveTurn{
+        unsigned short x;
+        unsigned short y;
+        
+        MoveTurn(unsigned short x, unsigned short y)
+            : x(x), y(y) {}
+    };
+    struct ShootTurn{
+        unsigned short x;
+        unsigned short y;
+        
+        ShootTurn(unsigned short x, unsigned short y)
+            : x(x), y(y) {}
+    };
+    struct PingPosition{
+        unsigned short x;
+        unsigned short y;
+        unsigned value;
+        
+        PingPosition(unsigned short x, unsigned short y, unsigned  value)
+            : x(x), y(y), value(value){}
+    };
+    Turn() : move(std::nullopt), shoot(std::nullopt), ping(std::nullopt) {};
+    std::optional<MoveTurn> move;
+    std::optional<MoveTurn> shoot;
+    std::optional<PingPosition> ping;
 };

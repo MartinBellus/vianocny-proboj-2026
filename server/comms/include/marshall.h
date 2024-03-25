@@ -24,29 +24,33 @@ namespace observer{
     std::string marshall_bullets(const std::set<Bullet*>);
 };
 
+/// @brief Helper namespace for client marshall functions
+/// @warning Header begins with TYPE SIZE (number of lines)
 namespace client{
     // TODO not implemented
     /// @brief Create string representation of map for client
     /// @param map map to be marshalled
-    /// @return String representation of the map
+    /// @return Header followed by string representation of tile matrix
+    /// @warning Ends with newline character
     std::string marshall_map(const Map&);
 
     // TODO not implemented
-    /// @brief Create string representation of tile for client
-    /// @param tile tile to be marshalled
-    /// @param score score of the tile
-    /// @return String representation of the tile
-    std::string marshall_tile(const TileType&, int);
+    /// @brief Create string representation of bots for client
+    /// @param bots bots to be marshalled
+    /// @return Header followed by string representation of each bot
+    /// @warning Ends with newline character
+    std::string marshall_visible_bots(const std::vector<Bot*>&);
 
     // TODO not implemented
-    /// @brief Create string representation of bot for client
-    //// @param bot bot to be marshalled
-    /// @return String representation of the bot
-    std::string marshall_bot(const Bot*);
+    /// @brief Create string representation of bullets for client
+    /// @param  bullets bullets to be marshalled
+    /// @return Header followed by string representation of each bullet
+    /// @warning Ends with newline character
+    std::string marshall_bullets(const std::vector<Bullet*>&);
 
-    // TODO not implemented
-    /// @brief Create string representation of bullet for client
-    /// @param  bullet bullet to be marshalled
-    /// @return String representation of the bullet
-    std::string marshall_bullet(const Bullet*);
+    /// @brief Create string representation of my bot for client
+    /// @param bot my bot 
+    /// @return Header followed by string representation of my bot
+    /// @warning Ends with newline character
+    std::string marshall_my_bot(const Bot*);
 };

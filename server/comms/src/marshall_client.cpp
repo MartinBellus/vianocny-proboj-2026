@@ -1,0 +1,106 @@
+#include "marshall.h"
+#include "helper_classes.h"
+
+using namespace std;
+
+namespace client{
+    string marshall_tile(const TileType& tile){
+        return to_string(static_cast<unsigned>(tile));
+    }
+
+    /// @brief Marshall bot
+    /// @param bot 
+    /// @return String representation of bot. Format `x y class_id team_id`
+    string marshall_bot(const Bot* bot){
+        data_stream ret;
+
+        // Position
+        ret << bot->get_position().x << " " << bot->get_position().y << " ";
+
+        // Class
+        ret << bot->get_class_id() << " ";
+
+        // Team
+        ret << bot->get_owner_id() << "\n";
+
+        return ret.str();
+    }
+
+    string marshall_bullet(const Bullet* bullet){
+        data_stream ret;
+
+        return ret.str();
+    }
+};
+
+string client::marshall_my_bot(const Bot* bot){
+    data_stream ret;
+
+    // Construct header
+    ret << "MY_BOT 3\n";
+
+    // Bot info
+    ret << marshall_bot(bot);
+
+    // Additional stats
+    // TODO zatial len HP a cooldown
+    ret << bot->get_health() << "\n"
+        << bot->get_shoot_cooldown_remaining() << "\n";
+
+    return ret.str();
+}
+
+string client::marshall_map(const Map& map){
+    data_stream ret;
+    unsigned width = map.get_width(), height = map.get_height();
+
+    // Construct header
+    ret << "MAP " << height + 1 << "\n";
+
+    // Size of map
+    ret << width << " " << height << "\n";
+
+    // Map
+    for(unsigned i = 0; i < height; i++){
+        for(unsigned j = 0; j < width; j++){
+            auto tile = map.tile_at(Point(j, i));
+            if(tile.has_value())
+                ret << marshall_tile(tile.value());
+            else
+                ret << "0";
+            if(j != width-1)
+                ret << " ";
+        }
+        ret << "\n";
+    }
+
+    return ret.str();
+}
+
+string client::marshall_visible_bots(const vector<Bot*>& bots){
+    data_stream ret;
+
+    // Construct header
+    ret << "VISIBLE_BOTS " << bots.size() << "\n";
+
+    // Bots
+    for(unsigned i = 0; i < bots.size(); i++){
+        ret << marshall_bot(bots[i]) << "\n";
+    }
+
+    return ret.str();
+}
+
+string client::marshall_bullets(const vector<Bullet*>& bullets){
+    data_stream ret;
+
+    // Construct header
+    ret << "VISIBLE_BULLETS " << bullets.size() << "\n"; 
+
+    // Bullets
+    for(unsigned i = 0; i < bullets.size(); i++){
+        ret << marshall_bullet(bullets[i]) << "\n";
+    }
+
+    return ret.str();
+}

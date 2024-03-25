@@ -4,34 +4,57 @@
 
 using namespace std;
 
-string marshall_point(const Point& point){
-    stringstream ss;
-    ss << "[" << point.x << "," << point.y << "]";
-    return ss.str();
-}
-
-string marshall_tile(const TileType& tile, int score){
-    stringstream ss;
-    string tile_repr;
-    switch (tile){
-        case TileType::WALL:
-            tile_repr = "wall";
-            break;
-        case TileType::WATER:
-            tile_repr = "water";
-            break;
-        case TileType::BUSH:
-            tile_repr = "bush";
-            break;
-        case TileType::EMPTY:
-            tile_repr = "empty";
-            break;
-        default:
-            tile_repr = "unknown";
+namespace observer{
+    string marshall_point(const Point& point){
+        stringstream ss;
+        ss << "[" << point.x << "," << point.y << "]";
+        return ss.str();
     }
-    ss << "{\"type\":\"" << tile_repr << "\",\"score\":" << score << "}";
-    return ss.str();
-}
+
+    string marshall_tile(const TileType& tile, int score){
+        stringstream ss;
+        string tile_repr;
+        switch (tile){
+            case TileType::WALL:
+                tile_repr = "wall";
+                break;
+            case TileType::WATER:
+                tile_repr = "water";
+                break;
+            case TileType::BUSH:
+                tile_repr = "bush";
+                break;
+            case TileType::EMPTY:
+                tile_repr = "empty";
+                break;
+            default:
+                tile_repr = "unknown";
+        }
+        ss << "{\"type\":\"" << tile_repr << "\",\"score\":" << score << "}";
+        return ss.str();
+    }
+
+    string marshall_bullet(const Bullet* bullet){
+        stringstream ss;
+        ss << "{\"position\":" << "TODO"
+        << ",\"direction\":" << "TODO"
+        << ",\"owner\":\"" << bullet->get_owner_id() << "\"}";
+        return ss.str();
+    }
+
+    string marshall_bot(const Bot* bot){
+        stringstream ss;
+        ss << "{\"name\":\"" << bot->get_bot_name() << "\""
+        << ",\"class\":\"" << bot->get_class() << "\""
+        << ",\"position\":" << marshall_point(bot->get_position())
+        << ",\"health\":" << bot->get_health()
+        << ",\"width\":" << bot->get_width()
+        << ",\"length\":" << bot->get_length()
+        << ",\"vision_range\":" << bot->get_vision_range()
+        << ",\"shoot_cooldown\":" << bot->get_shoot_cooldown_remaining() << "}";
+        return ss.str();
+    }
+};
 
 string observer::marshall_map(const Map& map){
     stringstream ss;
@@ -56,19 +79,6 @@ string observer::marshall_map(const Map& map){
     return ss.str();
 }
 
-string marshall_bot(const Bot* bot){
-    stringstream ss;
-    ss << "{\"name\":\"" << bot->get_bot_name() << "\""
-     << ",\"class\":\"" << bot->get_class() << "\""
-     << ",\"position\":" << marshall_point(bot->get_position())
-     << ",\"health\":" << bot->get_health()
-     << ",\"width\":" << bot->get_width()
-     << ",\"length\":" << bot->get_length()
-     << ",\"vision_range\":" << bot->get_vision_range()
-     << ",\"shoot_cooldown\":" << bot->get_shoot_cooldown_remaining() << "}";
-    return ss.str();
-}
-
 string observer::marshall_bots(const vector<Bot*> &bots){
     stringstream ss;
     ss << "[";
@@ -78,14 +88,6 @@ string observer::marshall_bots(const vector<Bot*> &bots){
             ss << ",";
     }
     ss << "]";
-    return ss.str();
-}
-
-string marshall_bullet(const Bullet* bullet){
-    stringstream ss;
-    ss << "{\"position\":" << "TODO"
-     << ",\"direction\":" << "TODO"
-     << ",\"owner\":\"" << bullet->get_owner_id() << "\"}";
     return ss.str();
 }
 

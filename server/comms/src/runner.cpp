@@ -74,7 +74,40 @@ void Runner::send_turn_to_observer(const Map& map, const vector<Bot*> &bots, con
     runner::sendCommand("TO OBSERVER", payload.str());
 }
 
-expected<data_stream, unsigned> Runner::get_bot_turn(const Bot* bot, const Map& map, const set<Bullet*> &bullets, unsigned turn_num) {
+Turn parse_turn(data_stream &data){
+    Turn ret;
+    string line;
+    while(getline(data, line)){
+        data_stream ss(line);
+        string type;
+        ss >> type;
+        if(type == "MOVE"){
+            if(ret.move.has_value())
+                continue;
+            unsigned short x, y;
+            ss >> x >> y;
+            ret.move = {x,y};
+        }
+        if(type == "SHOOT"){
+            if(ret.shoot.has_value())
+                continue;
+            unsigned short x, y;
+            ss >> x >> y;
+            ret.shoot = {x,y};
+        }
+        if(type == "PING"){
+            if(ret.ping.has_value())
+                continue;
+            unsigned short x, y;
+            unsigned value;
+            ss >> x >> y >> value;
+            ret.ping = {x,y,value};
+        }
+    }
+    return ret;
+}
+
+expected<Turn, unsigned> Runner::get_bot_turn(const Bot* bot, const Map& map, const set<Bullet*> &bullets, unsigned turn_num) {
     string bot_name = bot->get_bot_name();
     data_stream payload, log;
     log << "[STARTING TURN " << turn_num << "]" << endl;
@@ -94,10 +127,11 @@ expected<data_stream, unsigned> Runner::get_bot_turn(const Bot* bot, const Map& 
 
 
     runner::Status status;
-    data_stream ret = runner::read(status);
+    data_stream data = runner::read(status);
     if(status != runner::Status::Ok){
         cerr << "Error in reading response from player " << bot_name << endl;
         return unexpected(1);
     }
-    return ret;
+
+    return parse_turn(data);
 }
