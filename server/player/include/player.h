@@ -1,9 +1,15 @@
+#pragma once
+
 #include "helper_classes.h"
+#include "ping.h"
 
 class Player{
     PlayerID id;
     int score;
     std::string name;
+    std::vector<Ping> pings;
+    
+    std::vector<Ping> next_pings;
 
 public:
     Player(const PlayerID id, const std::string& name) : id(id), name(name), score(0) {}
@@ -15,4 +21,13 @@ public:
 
     void set_score(const int new_score) { score = new_score; }
     void add_score(const int new_score) { score += new_score; }
+    
+    void add_ping(Point position, unsigned value, BotID bot){
+        next_pings.push_back(Ping(position, value, id, bot));
+    }
+    
+    void update_pings(){
+        pings = next_pings;
+        next_pings.clear();
+    }
 };

@@ -27,7 +27,7 @@ std::vector<BotID> Bullet::tick(Map& map, BotPositions& bot_positions) {
     for (Point p : hit_squares) {
         if (!bot_positions.contains_bot(p)) continue;
 
-        BotID bot_id = bot_positions.get_bot(p).error();
+        BotID bot_id = bot_positions.get_bot(p).value();
 
         if (ignored_bots.count(bot_id) != 0) continue;
 

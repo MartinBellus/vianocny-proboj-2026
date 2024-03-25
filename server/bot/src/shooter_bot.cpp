@@ -10,8 +10,8 @@ constexpr unsigned short SHOOTER_BOT_SHOOT_COOLDOWN = 3;
 constexpr unsigned short SHOOTER_BOT_BULLET_SPEED = 4;
 constexpr float SHOOTER_BOT_DAMAGE = 25;
 
-ShooterBot::ShooterBot(const std::string& name, const unsigned bot_id,
-                       const unsigned short owner_id, const Point position)
+ShooterBot::ShooterBot(const std::string& name, const BotID bot_id,
+                       const PlayerID owner_id, const Point position)
     : Bot(name, bot_id, owner_id, position) {
         
     width = SHOOTER_BOT_WIDTH;

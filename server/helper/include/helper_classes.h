@@ -1,8 +1,19 @@
 #pragma once
 #include <sstream>
+#include <iostream>
 
-using PlayerID = unsigned short;
-using BotID = unsigned;
+//using PlayerID = unsigned short;
+enum class PlayerID : unsigned short {};
+inline std::ostream& operator<<(std::ostream& os, const PlayerID& id){
+    return os << static_cast<unsigned short>(id);
+}
+
+//using BotID = unsigned;
+enum class BotID : unsigned {};
+inline std::ostream& operator<<(std::ostream& os, const BotID& id){
+    return os << static_cast<unsigned>(id);
+}
+
 using data_stream = std::stringstream;
 
 struct DeadBot{
