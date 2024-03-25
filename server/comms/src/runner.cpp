@@ -6,18 +6,25 @@
 
 using namespace std;
 
-void Runner::init_player(const Bot* bot, const Map&){
-    string bot_name = bot->get_bot_name();
+expected<unsigned, unsigned> Runner::init_player(const string& bot_name, const Map&){
     data_stream payload;
 
     // TODO create payload
+    // Map info
+    // Bot id
 
     runner::sendCommand("TO PLAYER" , {bot_name, "Player init"}, payload.str()); 
     runner::Status status;
+
+    // get bot class
     data_stream data = runner::read(status);
     if(status != runner::Status::Ok){
         cerr << "Player " << bot_name << " died during init" << endl;
+        return unexpected(1);
     }
+    unsigned bot_class_id;
+    data >> bot_class_id;
+    return bot_class_id;
 }
 
 void Runner::init_observer(const Map& map, const vector<Bot*> &bots){
@@ -67,7 +74,7 @@ void Runner::send_turn_to_observer(const Map& map, const vector<Bot*> &bots, con
     runner::sendCommand("TO OBSERVER", payload.str());
 }
 
-optional<data_stream> Runner::get_bot_turn(const Bot* bot, const Map& map, const set<Bullet*> &bullets, unsigned turn_num) {
+expected<data_stream, unsigned> Runner::get_bot_turn(const Bot* bot, const Map& map, const set<Bullet*> &bullets, unsigned turn_num) {
     string bot_name = bot->get_bot_name();
     data_stream payload, log;
     log << "[STARTING TURN " << turn_num << "]" << endl;
@@ -90,7 +97,7 @@ optional<data_stream> Runner::get_bot_turn(const Bot* bot, const Map& map, const
     data_stream ret = runner::read(status);
     if(status != runner::Status::Ok){
         cerr << "Error in reading response from player " << bot_name << endl;
-        return nullopt;
+        return unexpected(1);
     }
     return ret;
 }

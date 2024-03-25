@@ -11,7 +11,10 @@
 
 class Game{
 public:
-    Game(const std::vector<Bot*> &bots, const Map &map) : bots(bots), map(map), runner(Runner()) {};
+    /// @brief Game constructor
+    /// @param bots list of tuples {bot_name, team_name, bot_id}
+    /// @param map
+    Game(const std::vector<std::tuple<std::string, std::string, unsigned>> &bots, const Map &map) : map(map), runner(Runner()) {};
 
     // TODO not implemented
     /// @brief Begin the game.
