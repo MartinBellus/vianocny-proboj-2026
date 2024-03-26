@@ -3,10 +3,10 @@
 using namespace std;
 
 int gcd(int a, int b){
-    if(b == 0)
-        return a;
     if(a < b)
         swap(a, b);
+    if(b == 0)
+        return a;
     return gcd(b, a%b);
 }
 
@@ -23,10 +23,13 @@ vector<Point> ray_marching(Point source, Point dest, function <bool(Point)> isBl
     if(base_dx%2 && base_dy%2)
         skip_mod = (base_dx + base_dy)/2;
 
-    dx /= abs(dx);
-    dy /= abs(dy);
+    vector<Point> dir;
 
-    vector<Point> dir{{dx,0}, {0,dy}};
+    if(dx != 0)
+        dir.push_back({dx/abs(dx), 0});
+    if(dy != 0)
+        dir.push_back({0, dy/abs(dy)});
+
     Point cur(0,0) ;
     vector<Point> ret{source}; 
     int step = 0;
@@ -69,10 +72,13 @@ Point ray_cast(Point source, Point dest, function <bool(Point)> isBlocked, int r
     if(base_dx%2 && base_dy%2)
         skip_mod = (base_dx + base_dy)/2;
 
-    dx /= abs(dx);
-    dy /= abs(dy);
+    vector<Point> dir;
 
-    vector<Point> dir{{dx,0}, {0,dy}};
+    if(dx != 0)
+        dir.push_back({dx/abs(dx), 0});
+    if(dy != 0)
+        dir.push_back({0, dy/abs(dy)});
+
     Point cur(0,0) ;
     int step = 0;
     while(cur != dest-source){

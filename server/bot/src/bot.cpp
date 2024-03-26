@@ -5,7 +5,7 @@
 
 std::vector<Point> Bot::get_visible(const Map& map) const {
     return fov(position, vision_range,
-               [&](Point p) { return !map.is_transparent(p); });
+               [&](Point p) { return map.blocks_vision(p); });
 }
 
 std::expected<const Point, unsigned> Bot::move(const Point target_position,
@@ -21,7 +21,7 @@ std::expected<const Point, unsigned> Bot::move(const Point target_position,
     // Check if the new position is blocked by walls or other bots
     for (int x = new_left_top.x; x <= new_right_bottom.x; x++) {
         for (int y = new_left_top.y; y <= new_right_bottom.y; y++) {
-            if (map.is_solid(Point(x, y))) return std::unexpected(2);
+            if (map.blocks_movement(Point(x, y))) return std::unexpected(2);
             if (bot_positions.contains_bot(Point(x, y)))
                 return std::unexpected(3);
         }

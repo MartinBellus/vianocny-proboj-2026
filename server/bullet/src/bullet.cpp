@@ -20,7 +20,7 @@ Bullet::Bullet(const Point& source, const Point& target, float damage,
 std::vector<BotID> Bullet::tick(Map& map, BotPositions& bot_positions) {
     std::vector<BotID> hit_bots;
 
-    auto blocking_lambda = [&](Point p) { return map.is_blocking(p); };
+    auto blocking_lambda = [&](Point p) { return map.blocks_bullets(p); };
     std::vector<Point> hit_squares =
         ray_marching(source, target, blocking_lambda, speed);
 

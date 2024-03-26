@@ -17,20 +17,20 @@ public:
     /// @return `true` if the point is inside the map, otherwise `false`
     bool is_inside(const Point&) const;
 
-    /// @brief Check if given point is transparent.
+    /// @brief Check if given point blocks vision
     /// @param point
-    /// @return `true` if the point is transparent, otherwise `false`
-    bool is_transparent(const Point&) const;
+    /// @return `true` if the point blocks vision, otherwise `false`
+    bool blocks_vision(const Point&) const;
 
-    /// @brief Check if given point can be walked on.
+    /// @brief Check if given point blocks movement
     /// @param point
-    /// @return `true` if the point is solid, otherwise `false`
-    bool is_solid(const Point&) const;
+    /// @return `true` if the point blocks movement, otherwise `false`
+    bool blocks_movement(const Point&) const;
 
     /// @brief Check if given point blocks bullets.
     /// @param point 
     /// @return `true` if the point blocks bullets, otherwise `false`
-    bool is_blocking(const Point&) const;
+    bool blocks_bullets(const Point&) const;
 
     /// @brief Print map to the console
     void print() const;
