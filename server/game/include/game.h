@@ -52,6 +52,10 @@ public:
     void process_bot_turn(const BotID);
     void update_pings();
     void purge_dead_bots();
+    void process_bot_turn_move(const BotID, const Turn::MoveTurn);
+    void process_bot_turn_shoot(const BotID, const Turn::ShootTurn);
+    void process_bot_turn_ping(const BotID, const Turn::PingPosition);
+    void send_to_observer();
 };
 
 /// @brief Create `Game` object from config

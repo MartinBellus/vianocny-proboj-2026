@@ -5,6 +5,7 @@
 #include "map.h"
 #include "shooter_bot.h"
 #include "helper_classes.h"
+#include "ping.h"
 
 using namespace std;
 
@@ -16,11 +17,11 @@ Game::Game(const vector<std::tuple<std::string, std::string, unsigned>> &bot_nam
         unsigned player_ctr = 0;
         
         for(auto& [bot, owner, id] : bot_names){
-            if(player_ids.find(owner) == player_ids.end()){
+            if(player_ids.contains(owner)){
                 player_ids[owner] = (PlayerID) player_ctr++;
             }
 
-            dead_bots.push(DeadBot((BotID)id, player_ids[owner], bot, owner, 0));
+            dead_bots.emplace((BotID)id, player_ids[owner], bot, owner, 0);
             
         }
 
@@ -28,6 +29,21 @@ Game::Game(const vector<std::tuple<std::string, std::string, unsigned>> &bot_nam
             players[id] = Player(id, player);
         }
 
+}
+
+void Game::run() {
+    turn = 0;
+
+    process_respawns();
+
+    vector<Bot*> bot_ptrs;
+    for(auto& [id, bot] : bots){
+        bot_ptrs.push_back(bot);
+    }
+    runner.init_observer(map, bot_ptrs);
+}
+
+void Game::game_end() {
 }
 
 void Game::tick(){
@@ -41,8 +57,19 @@ void Game::tick(){
     process_bot_turns();
     update_pings();
     purge_dead_bots();
+
+    send_to_observer();
     turn++;
 }
+
+void Game::send_to_observer() {
+    vector<Bot*> bot_ptrs;
+    for(auto& [id, bot] : bots){
+        bot_ptrs.push_back(bot);
+    }
+    runner.send_turn_to_observer(map, bot_ptrs, bullets);
+}
+
 
 void Game::process_bullets(){
     for(auto& bullet : bullets){
@@ -102,9 +129,10 @@ void Game::spawn_bot(const DeadBot& dead_bot){
     
     unsigned bot_class = res.value();
 
-    Bot* bot = nullptr;
+    Bot* bot;
     
     // TODO generate bot spawn position (and replace the current Point(0, 0) with it)
+
     switch(bot_class){
         case 0:
             bot = new ShooterBot(dead_bot.bot_name, dead_bot.bot_id, dead_bot.owner_id, Point(0, 0));
@@ -138,6 +166,70 @@ void Game::purge_dead_bots(){
     bots = new_bots;
 }
 
+void Game::process_bot_turn_move(const BotID id, const Turn::MoveTurn turn) {
+    Bot* bot = bots[id];
+
+    const Point dest = Point(turn.x, turn.y);
+
+    auto response = bot->move(dest, map, bot_positions);
+
+    if(!response.has_value()) {
+        const char* errors[] = {"too far", "blocked by wall", "blocked by another bot"};
+
+        cerr << "Bot " << bot->get_bot_name() << " failed to move: " << errors[response.error()] << "\n";
+
+        return;
+    }
+
+    const Point destination = response.value();
+
+    cerr << "Bot " << bot->get_bot_name() << " moved to " << destination.x << ", " << destination.y << "\n";
+}
+
+void Game::process_bot_turn_shoot(const BotID id, const Turn::ShootTurn turn) {
+    Bot* bot = bots[id];
+
+    const Point dest = Point(turn.x, turn.y);
+
+    auto response = bot->shoot(dest);
+
+    if(!response.has_value()) {
+        const char* errors[] = {"cooldown"};
+
+        cerr << "Bot " << bot->get_bot_name() << " failed to shoot: " << errors[response.error()] << "\n";
+
+        return;
+    }
+
+    auto bullet = response.value();
+
+    bullets.insert(bullet);
+
+    cerr << "Bot " << bot->get_bot_name() << " shot at " << dest.x << ", " << dest.y << "\n";
+}
+
+void Game::process_bot_turn_ping(const BotID id, const Turn::PingPosition turn) {
+    // TODO should there be any conditions for pinging?
+    // TODO should opponents be able to see pings in log? might spoil
+
+    constexpr unsigned MAX_PING_VALUE = 10;
+
+    const Bot* bot = bots[id];
+
+    const PlayerID owner = bot->get_owner();
+
+    if(turn.value > MAX_PING_VALUE){
+        cerr << "Bot " << bot->get_bot_name() << " tried to ping with value " << turn.value << " which is too high\n";
+        return;
+    }
+
+    const Point dst(turn.x, turn.y);
+
+    players[owner].add_ping(dst, turn.value, id);
+
+    cerr << "Bot " << bot->get_bot_name() << " pinged at " << dst.x << ", " << dst.y << " with value " << turn.value << "\n";
+}
+
 void Game::process_bot_turns(){
     for(auto& [id, bot] : bots){
         process_bot_turn(id);
@@ -150,7 +242,42 @@ void Game::process_bot_turn(const BotID id){
 
     cerr << "Bot " << bot->get_bot_name() << " is taking is turn\n";
 
-    //TODO
+    auto response = runner.get_bot_turn(bot, map, bullets, turn);
+
+    if(!response.has_value()) {
+        cerr << "Invalid turn response - code " << response.error() << "\n";
+        return;
+    }
+
+    auto turn = response.value();
+
+    // TODO reorder move types
+    // TODO decide if shooting and moving should be possible at the same time
+
+    // process moving
+
+    if(turn.move.has_value()) {
+        auto move = turn.move.value();
+
+        process_bot_turn_move(id, move);
+
+    }
+
+    // process shooting
+
+    if(turn.shoot.has_value()) {
+        auto shoot = turn.shoot.value();
+
+        process_bot_turn_shoot(id, shoot);
+    }
+
+    // process pinging
+
+    if(turn.ping.has_value()) {
+        auto ping = turn.ping.value();
+
+        process_bot_turn_ping(id, ping);
+    }
 }
 
 void Game::update_pings(){
