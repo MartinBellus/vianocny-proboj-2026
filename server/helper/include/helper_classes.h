@@ -58,6 +58,6 @@ struct Turn{
     };
     Turn() : move(std::nullopt), shoot(std::nullopt), ping(std::nullopt) {};
     std::optional<MoveTurn> move;
-    std::optional<MoveTurn> shoot;
+    std::optional<ShootTurn> shoot;
     std::optional<PingPosition> ping;
 };
