@@ -46,7 +46,13 @@ namespace client{
     /// @param  bullets bullets to be marshalled
     /// @return Header followed by string representation of each bullet
     /// @warning Ends with newline character
-    std::string marshall_bullets(const std::vector<Bullet*>&);
+    std::string marshall_visible_bullets(const std::vector<Bullet*>&);
+
+    /// @brief Create string representation of visible points for client
+    /// @param visible_points 
+    /// @return Header followed by string representation of each point
+    /// @warning Ends with newline character
+    std::string marshall_visible_points(const std::vector<Point>&);
 
     /// @brief Create string representation of my bot for client
     /// @param bot my bot 

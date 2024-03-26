@@ -78,15 +78,20 @@ expected<Turn, unsigned> Runner::get_bot_turn(const Bot* bot, const Map& map, co
     string bot_name = bot->get_bot_name();
     data_stream payload, log;
     runner::Status status;
-    log << "[STARTING TURN " << turn_num << "]" << endl;
+    log << "[STARTING TURN " << turn_num << "]" << "\n";
 
     // TODO construct payload
     payload << "TURN" << "\n";
+    payload << turn_num << "\n";
     // My bot info
     payload << client::marshall_my_bot(bot);
 
     // Visible points
-    vector<Point> visible_points = bot->get_visible(map);
+    vector<Point> _visible_points = bot->get_visible(map), visible_points;
+    for(auto p : _visible_points)
+        if(map.is_inside(p)) visible_points.push_back(p);
+
+    payload << client::marshall_visible_points(visible_points);
 
     // Visible bots
     // Visible bullets

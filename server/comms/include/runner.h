@@ -21,13 +21,12 @@ public:
     /// @param map
     void init_observer(const Map&, const std::vector<Bot*>&);
 
-    // TODO parse bot turn, create structs for different actions
-    /// @brief Sends game state to bot and reads his response
+    /// @brief Sends game state to bot, reads his response and parses it
     /// @param current_bot  
     /// @param map 
     /// @param bullets 
     /// @param turn_number 
-    /// @return `data_stream` with bot's output or `std::nullopt` if error occured
+    /// @return Parsed turn or error code
     std::expected<Turn, unsigned> get_bot_turn(const Bot*, const Map&, const std::set<Bullet*>&, unsigned);
 
     // TODO add pings

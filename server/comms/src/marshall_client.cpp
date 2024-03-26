@@ -91,7 +91,7 @@ string client::marshall_visible_bots(const vector<Bot*>& bots){
     return ret.str();
 }
 
-string client::marshall_bullets(const vector<Bullet*>& bullets){
+string client::marshall_visible_bullets(const vector<Bullet*>& bullets){
     data_stream ret;
 
     // Construct header
@@ -102,5 +102,16 @@ string client::marshall_bullets(const vector<Bullet*>& bullets){
         ret << marshall_bullet(bullets[i]) << "\n";
     }
 
+    return ret.str();
+}
+
+string client::marshall_visible_points(const vector<Point>& points){
+    data_stream ret;
+
+    // Construct header
+    ret << "VISIBLE_POINTS " << points.size() << "\n";
+    for(auto point : points){
+        ret << point.x << " " << point.y << "\n";
+    }
     return ret.str();
 }
