@@ -36,4 +36,6 @@ public:
     /// @param bullets
     /// @param pings
     void send_turn_to_observer(const Map&, const std::vector<Bot*>&, const std::set<Bullet*>&);
+private:
+    void read_player(const std::string&);
 };
