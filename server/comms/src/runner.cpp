@@ -8,13 +8,18 @@ using namespace std;
 
 expected<unsigned, unsigned> Runner::init_player(const string& bot_name, const Map&){
     data_stream payload;
+    runner::Status status;
 
     // TODO create payload
     // Map info
     // Bot id
 
     runner::sendCommand("TO PLAYER" , {bot_name, "Player init"}, payload.str()); 
-    runner::Status status;
+    runner::read(status);
+    if(status != runner::Status::Ok){
+        cerr << "Runner could not send data to " << bot_name << endl;
+        return unexpected(1);
+    }
 
     // get bot class
     data_stream data = runner::read(status);
@@ -29,6 +34,7 @@ expected<unsigned, unsigned> Runner::init_player(const string& bot_name, const M
 
 void Runner::init_observer(const Map& map, const vector<Bot*> &bots){
     data_stream payload;
+    runner::Status status;
 
     // TODO construct payload
     payload << "{";
@@ -48,10 +54,16 @@ void Runner::init_observer(const Map& map, const vector<Bot*> &bots){
     payload << "}";
     
     runner::sendCommand("TO OBSERVER", payload.str());
+    runner::read(status);
+ 
+    if(status != runner::Status::Ok){
+        cerr << "Could not send data to observer" << endl;
+    }
 }
 
 void Runner::send_turn_to_observer(const Map& map, const vector<Bot*> &bots, const set<Bullet*> &bullets){
     data_stream payload;
+    runner::Status status;
 
     // TODO construct payload
     payload << "{";
@@ -72,6 +84,11 @@ void Runner::send_turn_to_observer(const Map& map, const vector<Bot*> &bots, con
     payload << "}";
     
     runner::sendCommand("TO OBSERVER", payload.str());
+    runner::read(status);
+
+    if(status != runner::Status::Ok){
+        cerr << "Could not send data to observer" << endl;
+    }
 }
 
 Turn parse_turn(data_stream &data){
@@ -110,6 +127,7 @@ Turn parse_turn(data_stream &data){
 expected<Turn, unsigned> Runner::get_bot_turn(const Bot* bot, const Map& map, const set<Bullet*> &bullets, unsigned turn_num) {
     string bot_name = bot->get_bot_name();
     data_stream payload, log;
+    runner::Status status;
     log << "[STARTING TURN " << turn_num << "]" << endl;
 
     // TODO construct payload
@@ -124,9 +142,14 @@ expected<Turn, unsigned> Runner::get_bot_turn(const Bot* bot, const Map& map, co
     // Teammate pings
 
     runner::sendCommand("TO PLAYER" , {bot_name, log.str()}, payload.str());
+    runner::read(status);
+
+    if(status != runner::Status::Ok){
+        cerr << "Runner could not send data to " << bot_name << endl;
+        return unexpected(1);
+    }
 
 
-    runner::Status status;
     data_stream data = runner::read(status);
     if(status != runner::Status::Ok){
         cerr << "Error in reading response from player " << bot_name << endl;
