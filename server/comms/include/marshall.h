@@ -6,11 +6,12 @@
 #include "tile.h"
 #include "game.h"
 #include "bot.h"
+#include "ping.h"
 
 namespace observer{
     /// @brief Create json string representation of map
     /// @param map map to be marshalled
-    /// @return Json string representing the map
+    /// @return List of dict representing the map
     std::string marshall_map(const Map&);
 
     /// @brief Create json string representation of bots
@@ -18,30 +19,32 @@ namespace observer{
     /// @return Json list of dicts representing the bots
     std::string marshall_bots(const std::vector<Bot*>&);
 
-    /// @brief Create json string representation of bullet
-    /// @param  bullet bullet to be marshalled
-    /// @return Json string representing the bullet
+    /// @brief Create json string representation of bullets
+    /// @param  bullets bullets to be marshalled
+    /// @return Json list representing the bullets
     std::string marshall_bullets(const std::set<Bullet*>);
+
+    /// @brief Create json string representation of pings
+    /// @param pings pings to be marshalled 
+    /// @return 
+    std::string marshall_pings(const std::vector<Ping>&);
 };
 
 /// @brief Helper namespace for client marshall functions
 /// @warning Header begins with TYPE SIZE (number of lines)
 namespace client{
-    // TODO not implemented
     /// @brief Create string representation of map for client
     /// @param map map to be marshalled
     /// @return Header followed by string representation of tile matrix
     /// @warning Ends with newline character
     std::string marshall_map(const Map&);
 
-    // TODO not implemented
     /// @brief Create string representation of bots for client
     /// @param bots bots to be marshalled
     /// @return Header followed by string representation of each bot
     /// @warning Ends with newline character
     std::string marshall_visible_bots(const std::vector<Bot*>&);
 
-    // TODO not implemented
     /// @brief Create string representation of bullets for client
     /// @param  bullets bullets to be marshalled
     /// @return Header followed by string representation of each bullet
@@ -53,6 +56,12 @@ namespace client{
     /// @return Header followed by string representation of each point
     /// @warning Ends with newline character
     std::string marshall_visible_points(const std::vector<Point>&);
+
+    /// @brief Create string representation of pings for client
+    /// @param team_pings 
+    /// @return Header followed by string representation of each ping
+    /// @warning Ends with newline character
+    std::string marshall_pings(const std::vector<Ping>&);
 
     /// @brief Create string representation of my bot for client
     /// @param bot my bot 

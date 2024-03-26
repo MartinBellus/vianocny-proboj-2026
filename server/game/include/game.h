@@ -19,13 +19,11 @@ public:
     /// @brief Game constructor
     /// @param bots list of tuples {bot_name, team_name, bot_id}
     /// @param map
-    Game(const std::vector<std::tuple<std::string, std::string, unsigned>> &bots, const Map &map);
+    Game(const std::vector<BotName> &bots, const Map &map);
 
-    // TODO not implemented
     /// @brief Begin the game.
     void run();
 
-    // TODO not implemented
     /// @brief Process one turn of the game.
     void tick();
 

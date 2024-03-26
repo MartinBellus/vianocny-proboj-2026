@@ -4,6 +4,7 @@
 #include "bot.h"
 #include "bullet.h"
 #include "protocol.h"
+#include "ping.h"
 #include <expected>
 #include <set>
 
@@ -22,12 +23,16 @@ public:
     void init_observer(const Map&, const std::vector<Bot*>&);
 
     /// @brief Sends game state to bot, reads his response and parses it
-    /// @param current_bot  
+    /// @param current_bot 
     /// @param map 
-    /// @param bullets 
-    /// @param turn_number 
-    /// @return Parsed turn or error code
-    std::expected<Turn, unsigned> get_bot_turn(const Bot*, const Map&, const std::set<Bullet*>&, unsigned);
+    /// @param visible_bots 
+    /// @param visible_bullets 
+    /// @param pings 
+    /// @param turn_num 
+    /// @return Parsed Turn struct or error code
+    std::expected<Turn, unsigned> get_bot_turn(const Bot*, const Map&, const
+        std::vector<Bot*>&, const std::vector<Bullet*>&, const std::vector<Ping>&,
+        unsigned);
 
     // TODO add pings
     /// @brief Sends turn data to observer
@@ -35,7 +40,12 @@ public:
     /// @param bots
     /// @param bullets
     /// @param pings
-    void send_turn_to_observer(const Map&, const std::vector<Bot*>&, const std::set<Bullet*>&);
+    /// @param turn_num
+    void send_turn_to_observer(const Map&, const std::vector<Bot*>&, const std::set<Bullet*>&, const std::vector<Ping>&, unsigned);
+
+    /// @brief Sends scores after game ends
+    /// @param scores Map of player names and their scores 
+    void send_scores(const std::map<std::string, int>&);
 private:
     /// @brief Request and read response from player
     /// @param player_name 

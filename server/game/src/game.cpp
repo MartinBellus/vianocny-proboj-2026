@@ -9,7 +9,7 @@
 
 using namespace std;
 
-Game::Game(const vector<std::tuple<std::string, std::string, unsigned>> &bot_names, const Map& map)
+Game::Game(const vector<BotName> &bot_names, const Map& map)
     : map(map), bot_positions(map.get_width(), map.get_height()), runner(Runner()){
 
         std::map<std::string, PlayerID> player_ids;
@@ -21,7 +21,7 @@ Game::Game(const vector<std::tuple<std::string, std::string, unsigned>> &bot_nam
                 player_ids[owner] = (PlayerID) player_ctr++;
             }
 
-            dead_bots.emplace((BotID)id, player_ids[owner], bot, owner, 0);
+            dead_bots.emplace(id, player_ids[owner], bot, owner, 0);
             
         }
 
@@ -67,7 +67,9 @@ void Game::send_to_observer() {
     for(auto& [id, bot] : bots){
         bot_ptrs.push_back(bot);
     }
-    runner.send_turn_to_observer(map, bot_ptrs, bullets);
+    // TODO construct vector of all pings
+    vector<Ping> pings;
+    runner.send_turn_to_observer(map, bot_ptrs, bullets, pings, turn);
 }
 
 
@@ -241,8 +243,17 @@ void Game::process_bot_turn(const BotID id){
     Bot* bot = bots[id];
 
     cerr << "Bot " << bot->get_bot_name() << " is taking is turn\n";
+    
+    // TODO calculate visible bots
+    vector<Bot*> visible_bots;
 
-    auto response = runner.get_bot_turn(bot, map, bullets, turn);
+    // TODO calculate visible bullets
+    vector<Bullet*> visible_bullets;
+
+    // TODO get pings
+    vector<Ping> pings;
+
+    auto response = runner.get_bot_turn(bot, map, visible_bots, visible_bullets, pings, turn);
 
     if(!response.has_value()) {
         cerr << "Invalid turn response - code " << response.error() << "\n";
@@ -293,7 +304,7 @@ expected<Game, unsigned> game_factory(vector<string> players, string map_path){
     if(!map.has_value())
         return unexpected(1);
 
-    vector<tuple<string, string, unsigned>> bots;
+    vector<BotName> bots;
     for(auto& player : players){
         size_t delimiter_pos = player.find(delimiter);
         if(delimiter_pos == string::npos)
@@ -304,7 +315,7 @@ expected<Game, unsigned> game_factory(vector<string> players, string map_path){
         getline(player_data, team_name, delimiter);
         player_data >> bot_id;
 
-        bots.push_back({player, team_name, bot_id});
+        bots.push_back({player, team_name, (BotID) bot_id});
     }
 
     return Game(bots, map.value());

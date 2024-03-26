@@ -15,5 +15,5 @@ const std::map<TileType, int> tile_properties = {
     {TileType::EMPTY, 0b000},
     {TileType::WALL, 0b111},
     {TileType::WATER, 0b010},
-    {TileType::BUSH, 0b001}
+    {TileType::BUSH, 0b000}
 };

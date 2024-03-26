@@ -30,6 +30,14 @@ class Bullet {
 
     /// @brief Get the bullet's owner id
     PlayerID get_owner_id() const { return owner_id; };
+
+    /// @brief Get position of the bullet
+    /// @return position
+    Vec2D get_position() const { return position; }
+
+    /// @brief Get direction of the bullet
+    /// @return Direction with magnitude equal to speed
+    Vec2D get_direction() const { return direction; }
     
     /// @brief Check whether the bullet is still flying
     virtual bool is_alive() const { return remaining_range > 0; }

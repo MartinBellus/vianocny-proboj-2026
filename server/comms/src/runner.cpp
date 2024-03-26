@@ -74,7 +74,9 @@ Turn parse_turn(data_stream &data){
     return ret;
 }
 
-expected<Turn, unsigned> Runner::get_bot_turn(const Bot* bot, const Map& map, const set<Bullet*> &bullets, unsigned turn_num) {
+expected<Turn, unsigned> Runner::get_bot_turn(const Bot* bot, const Map& map,
+        const vector<Bot*>& bots, const vector<Bullet*> &bullets, const vector<Ping>
+        &pings, unsigned turn_num) {
     string bot_name = bot->get_bot_name();
     data_stream payload, log;
     runner::Status status;
@@ -94,8 +96,13 @@ expected<Turn, unsigned> Runner::get_bot_turn(const Bot* bot, const Map& map, co
     payload << client::marshall_visible_points(visible_points);
 
     // Visible bots
+    payload << client::marshall_visible_bots(bots);
+
     // Visible bullets
+    payload << client::marshall_visible_bullets(bullets);
+
     // Teammate pings
+    payload << client::marshall_pings(pings);
 
     runner::sendCommand("TO PLAYER" , {bot_name, log.str()}, payload.str());
     runner::read(status);
@@ -123,6 +130,9 @@ void Runner::init_observer(const Map& map, const vector<Bot*> &bots){
     // TODO construct payload
     payload << "{";
 
+    // Turn number
+    payload << "\"turn\":0" << ",";
+
     // Map info
     payload << "\"map\":" << observer::marshall_map(map) << ",";
 
@@ -145,12 +155,15 @@ void Runner::init_observer(const Map& map, const vector<Bot*> &bots){
     }
 }
 
-void Runner::send_turn_to_observer(const Map& map, const vector<Bot*> &bots, const set<Bullet*> &bullets){
+void Runner::send_turn_to_observer(const Map& map, const vector<Bot*> &bots, const set<Bullet*> &bullets, const vector<Ping> &pings, unsigned turn_num){
     data_stream payload;
     runner::Status status;
 
     // TODO construct payload
     payload << "{";
+
+    // Turn number
+    payload << "\"turn\":" << turn_num << ",";
 
     // Map info
     payload << "\"map\":" << observer::marshall_map(map) << ",";
@@ -161,9 +174,8 @@ void Runner::send_turn_to_observer(const Map& map, const vector<Bot*> &bots, con
     // Bullets info
     payload << "\"bullets\":" << observer::marshall_bullets(bullets) << ",";
 
-    // TODO pings
     // Pings info
-    payload << "\"pings\":null";
+    payload << "\"pings\":" << observer::marshall_pings(pings);
 
     payload << "}";
     
@@ -172,5 +184,21 @@ void Runner::send_turn_to_observer(const Map& map, const vector<Bot*> &bots, con
 
     if(status != runner::Status::Ok){
         cerr << "Could not send data to observer" << endl;
+    }
+}
+
+void Runner::send_scores(const map<string, int>& scores){
+    data_stream payload;
+    runner::Status status;
+
+    for(auto &[player, score] : scores){
+        payload << player << " " << score << "\n";
+    }
+
+    runner::sendCommand("SCORES", payload.str());
+    runner::read(status);
+
+    if(status != runner::Status::Ok){
+        cerr << "Could not send scores to runner" << endl;
     }
 }

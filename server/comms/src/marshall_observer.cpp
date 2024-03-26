@@ -11,6 +11,7 @@ namespace observer{
         return ss.str();
     }
 
+    // TODO mozno chcem posielat int
     string marshall_tile(const TileType& tile, int score){
         stringstream ss;
         string tile_repr;
@@ -34,10 +35,17 @@ namespace observer{
         return ss.str();
     }
 
+    string marshall_vec2d(const Vec2D& vec){
+        stringstream ss;
+        ss << "[" << vec.x << "," << vec.y << "]";
+        return ss.str();
+    }
+
+    // TODO co vsetko treba posielat?
     string marshall_bullet(const Bullet* bullet){
         stringstream ss;
-        ss << "{\"position\":" << "TODO"
-        << ",\"direction\":" << "TODO"
+        ss << "{\"position\":" << marshall_vec2d(bullet->get_position())
+        << ",\"direction\":" << marshall_vec2d(bullet->get_direction())
         << ",\"owner\":\"" << bullet->get_owner_id() << "\"}";
         return ss.str();
     }
@@ -45,7 +53,7 @@ namespace observer{
     string marshall_bot(const Bot* bot){
         stringstream ss;
         ss << "{\"name\":\"" << bot->get_bot_name() << "\""
-        << ",\"class\":\"" << bot->get_class() << "\""
+        << ",\"class\":\"" << bot->get_class() << "\""  // TODO mozno class_id
         << ",\"position\":" << marshall_point(bot->get_position())
         << ",\"health\":" << bot->get_health()
         << ",\"width\":" << bot->get_width()
@@ -102,3 +110,18 @@ string observer::marshall_bullets(const set<Bullet*> bullets){
     ss << "]";
     return ss.str();
 }
+
+string observer::marshall_pings(const vector<Ping>& pings){
+    stringstream ss;
+    ss << "[";
+    for(unsigned i = 0; i < pings.size(); i++){
+        ss << "{\"position\":" << marshall_point(pings[i].get_position()) << ","
+        << "\"value\":" << pings[i].get_value() << ","
+        << "\"bot\":" << pings[i].get_bot() << ","
+        << "\"player\":" << pings[i].get_player() << "}";
+        if(i != pings.size()-1)
+            ss << ",";
+    }
+    ss << "]";
+    return ss.str();
+};

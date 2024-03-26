@@ -33,6 +33,15 @@ struct DeadBot{
     }
 };
 
+struct BotName{
+    std::string name;
+    std::string team;
+    BotID id;
+    
+    BotName(std::string name, std::string team, BotID id)
+        : name(name), team(team), id(id) {}
+};
+
 struct Turn{
     struct MoveTurn{
         unsigned short x;
