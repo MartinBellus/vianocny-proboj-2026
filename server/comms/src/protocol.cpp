@@ -5,8 +5,7 @@ using namespace runner;
 
 data_stream runner::read(Status &s){
     string status;
-    cin >> status;
-    cin.ignore();
+    getline(cin, status);
     if(status == "OK"){
         s = Status::Ok;
     }else if(status == "DIED"){

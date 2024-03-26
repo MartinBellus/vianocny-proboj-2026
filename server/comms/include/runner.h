@@ -3,6 +3,7 @@
 #include "helper_classes.h"
 #include "bot.h"
 #include "bullet.h"
+#include "protocol.h"
 #include <expected>
 #include <set>
 
@@ -37,5 +38,9 @@ public:
     /// @param pings
     void send_turn_to_observer(const Map&, const std::vector<Bot*>&, const std::set<Bullet*>&);
 private:
-    void read_player(const std::string&);
+    /// @brief Request and read response from player
+    /// @param player_name 
+    /// @param status 
+    /// @return data_stream containing player's response
+    data_stream read_player(const std::string&, runner::Status&);
 };

@@ -6,8 +6,9 @@
 
 using namespace std;
 
-void Runner::read_player(const string& player){
+data_stream Runner::read_player(const string& player, runner::Status& status){
     runner::sendCommand("READ PLAYER", {player}, "");
+    return runner::read(status);
 }
 
 expected<unsigned, unsigned> Runner::init_player(const string& bot_name, const Map& map){
@@ -29,8 +30,8 @@ expected<unsigned, unsigned> Runner::init_player(const string& bot_name, const M
     }
 
     // get bot class
-    read_player(bot_name);
-    data_stream data = runner::read(status);
+    data_stream data = read_player(bot_name, status);
+
     if(status != runner::Status::Ok){
         cerr << "Player " << bot_name << " died during init" << endl;
         return unexpected(1);
@@ -38,65 +39,6 @@ expected<unsigned, unsigned> Runner::init_player(const string& bot_name, const M
     unsigned bot_class_id;
     data >> bot_class_id;
     return bot_class_id;
-}
-
-void Runner::init_observer(const Map& map, const vector<Bot*> &bots){
-    data_stream payload;
-    runner::Status status;
-
-    // TODO construct payload
-    payload << "{";
-
-    // Map info
-    payload << "\"map\":" << observer::marshall_map(map) << ",";
-
-    // Players info
-    payload << "\"bots\":" << observer::marshall_bots(bots) << ",";
-
-    // Bullets info
-    payload << "\"bullets\":null" << ",";
-
-    // Pings info
-    payload << "\"pings\":null";
-
-    payload << "}";
-    
-    runner::sendCommand("TO OBSERVER", payload.str());
-    runner::read(status);
- 
-    if(status != runner::Status::Ok){
-        cerr << "Could not send data to observer" << endl;
-    }
-}
-
-void Runner::send_turn_to_observer(const Map& map, const vector<Bot*> &bots, const set<Bullet*> &bullets){
-    data_stream payload;
-    runner::Status status;
-
-    // TODO construct payload
-    payload << "{";
-
-    // Map info
-    payload << "\"map\":" << observer::marshall_map(map) << ",";
-
-    // Players info
-    payload << "\"bots\":" << observer::marshall_bots(bots) << ",";
-
-    // Bullets info
-    payload << "\"bullets\":" << observer::marshall_bullets(bullets) << ",";
-
-    // TODO pings
-    // Pings info
-    payload << "\"pings\":null";
-
-    payload << "}";
-    
-    runner::sendCommand("TO OBSERVER", payload.str());
-    runner::read(status);
-
-    if(status != runner::Status::Ok){
-        cerr << "Could not send data to observer" << endl;
-    }
 }
 
 Turn parse_turn(data_stream &data){
@@ -159,12 +101,71 @@ expected<Turn, unsigned> Runner::get_bot_turn(const Bot* bot, const Map& map, co
     }
 
 
-    read_player(bot_name);
-    data_stream data = runner::read(status);
+    data_stream data = read_player(bot_name, status);
+
     if(status != runner::Status::Ok){
         cerr << "Error in reading response from player " << bot_name << endl;
         return unexpected(1);
     }
 
     return parse_turn(data);
+}
+
+void Runner::init_observer(const Map& map, const vector<Bot*> &bots){
+    data_stream payload;
+    runner::Status status;
+
+    // TODO construct payload
+    payload << "{";
+
+    // Map info
+    payload << "\"map\":" << observer::marshall_map(map) << ",";
+
+    // Players info
+    payload << "\"bots\":" << observer::marshall_bots(bots) << ",";
+
+    // Bullets info
+    payload << "\"bullets\":null" << ",";
+
+    // Pings info
+    payload << "\"pings\":null";
+
+    payload << "}";
+    
+    runner::sendCommand("TO OBSERVER", payload.str());
+    runner::read(status);
+ 
+    if(status != runner::Status::Ok){
+        cerr << "Could not send data to observer" << endl;
+    }
+}
+
+void Runner::send_turn_to_observer(const Map& map, const vector<Bot*> &bots, const set<Bullet*> &bullets){
+    data_stream payload;
+    runner::Status status;
+
+    // TODO construct payload
+    payload << "{";
+
+    // Map info
+    payload << "\"map\":" << observer::marshall_map(map) << ",";
+
+    // Players info
+    payload << "\"bots\":" << observer::marshall_bots(bots) << ",";
+
+    // Bullets info
+    payload << "\"bullets\":" << observer::marshall_bullets(bullets) << ",";
+
+    // TODO pings
+    // Pings info
+    payload << "\"pings\":null";
+
+    payload << "}";
+    
+    runner::sendCommand("TO OBSERVER", payload.str());
+    runner::read(status);
+
+    if(status != runner::Status::Ok){
+        cerr << "Could not send data to observer" << endl;
+    }
 }
