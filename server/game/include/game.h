@@ -17,7 +17,7 @@
 class Game{
 public:
     /// @brief Game constructor
-    /// @param bots list of tuples {bot_name, team_name, bot_id}
+    /// @param bots list of parsed BotNames
     /// @param map
     Game(const std::vector<BotName> &bots, const Map &map);
 

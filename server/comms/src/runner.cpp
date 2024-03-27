@@ -11,16 +11,17 @@ data_stream Runner::read_player(const string& player, runner::Status& status){
     return runner::read(status);
 }
 
-expected<unsigned, unsigned> Runner::init_player(const string& bot_name, const Map& map){
+expected<unsigned, unsigned> Runner::init_player(const string& bot_name, const Map& map, unsigned turn_num){
     data_stream payload;
     runner::Status status;
 
     // TODO create payload
-    payload << "INIT" << "\n";
+    payload << "INIT " << turn_num << "\n";
     // Map info
     payload << client::marshall_map(map);
     // Bot id
     // Team id
+    // TODO info o zonach, spawnpointoch, pocet timov?
 
     runner::sendCommand("TO PLAYER" , {bot_name, "Player init"}, payload.str()); 
     runner::read(status);
@@ -83,8 +84,7 @@ expected<Turn, unsigned> Runner::get_bot_turn(const Bot* bot, const Map& map,
     log << "[STARTING TURN " << turn_num << "]" << "\n";
 
     // TODO construct payload
-    payload << "TURN" << "\n";
-    payload << turn_num << "\n";
+    payload << "TURN " << turn_num << "\n";
     // My bot info
     payload << client::marshall_my_bot(bot);
 
@@ -103,6 +103,8 @@ expected<Turn, unsigned> Runner::get_bot_turn(const Bot* bot, const Map& map,
 
     // Teammate pings
     payload << client::marshall_pings(pings);
+
+    // TODO info o zonach?
 
     runner::sendCommand("TO PLAYER" , {bot_name, log.str()}, payload.str());
     runner::read(status);
@@ -145,7 +147,7 @@ void Runner::init_observer(const Map& map, const vector<Bot*> &bots){
     // Pings info
     payload << "\"pings\":null";
 
-    payload << "}";
+    payload << "}\n";
     
     runner::sendCommand("TO OBSERVER", payload.str());
     runner::read(status);
@@ -177,7 +179,7 @@ void Runner::send_turn_to_observer(const Map& map, const vector<Bot*> &bots, con
     // Pings info
     payload << "\"pings\":" << observer::marshall_pings(pings);
 
-    payload << "}";
+    payload << "}\n";
     
     runner::sendCommand("TO OBSERVER", payload.str());
     runner::read(status);

@@ -15,8 +15,9 @@ public:
     /// @brief Sends basic data to bot (map, bot data) and get his class
     /// @param bot Pointer to bot to be initialized
     /// @param map
+    /// @param turn_num
     /// @return Class id or error code
-    std::expected<unsigned, unsigned> init_player(const std::string&, const Map&);
+    std::expected<unsigned, unsigned> init_player(const std::string&, const Map&, unsigned);
 
     /// @brief Sends map data and player data to observer
     /// @param map

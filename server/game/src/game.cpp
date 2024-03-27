@@ -123,7 +123,7 @@ void Game::spawn_bot(const DeadBot& dead_bot){
     
     cerr << "Spawning bot " << dead_bot.bot_name << " for player " << players[dead_bot.owner_id].get_name() << "\n";
     
-    auto res = runner.init_player(dead_bot.bot_name, map);
+    auto res = runner.init_player(dead_bot.bot_name, map, turn);
     if(!res.has_value()){
         cerr << "Bot initialization failed\n";
         return;
