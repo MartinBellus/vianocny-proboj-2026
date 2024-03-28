@@ -8,6 +8,8 @@ export function createCanvas (id: string, data: Turn[]): Konva.Stage {
         width: window.innerWidth,
         height: window.innerHeight,
         draggable: true,
+        offsetX: -MAP_CELLSIZE / 2,
+        offsetY: -MAP_CELLSIZE / 2
     })
 
     const mapLayer = new Konva.Layer();

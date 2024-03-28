@@ -1,12 +1,67 @@
 import Konva from "konva";
-import { GameMap } from "./observer";
+import { GameMap, TileType } from "./observer";
 
 
 export const MAP_CELLSIZE = 20;
 export function createMap(mapLayer: Konva.Layer, map: GameMap) {
     const grp = new Konva.Group();
-    
-    // vytvorenie mapy
+    const mapInst: MapTile[][] = [];
+
+
+    for (let i = 0; i < map.height; i++) {
+        mapInst.push([])
+        for (let j = 0; j < map.width; j++) {
+            mapInst[i].push(new MapTile(map.tiles[i][j].type, i, j))
+            mapLayer.add(mapInst[i][j].group)
+        }
+    }
 
     mapLayer.add(grp);
+}
+
+
+export class MapTile {
+    group: Konva.Group
+    size = MAP_CELLSIZE
+    constructor(type: TileType, x: number, y: number) {
+        this.group = new Konva.Group({
+            x: x * this.size,
+            y: y * this.size,
+            width: this.size,
+            height: this.size,
+        });
+        const img = new Konva.Rect({
+            x: -this.size / 2,
+            y: -this.size / 2,
+            width: this.size,
+            height: this.size,
+            fill: this.getColor(type)
+        })
+        const pingText = new Konva.Text({
+            fill: 'black',
+            x: -10,
+            y: -10,
+            width: 10,
+            height: 20,
+            fontSize: 5,
+            text: '100',
+            align: 'center',
+            verticalAlign: 'center'
+        })
+
+        this.group.add(img, pingText)
+    }
+
+    getColor(type: TileType) {
+        switch(type){
+            case 'bush':
+                return 'green'
+            case 'empty':
+                return 'gray'
+            case 'wall':
+                return 'white'
+            case 'water':
+                return 'lightblue'
+        }
+    }
 }

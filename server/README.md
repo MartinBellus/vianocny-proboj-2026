@@ -68,7 +68,7 @@ Header `PINGS #počet_riadkov`. Nasleduje `#počet_riadkov` riadkov, na každom 
 Observer dostáva pred začiatkom hry a na konci každého kola stav hry reprezentovaný ako json dict. Formát správy pred začiatkom a po kole sa líši len v tom, že niektoré polia sú `null`.
 
 Štruktúra každej správy:
-```
+```json
 {
     "turn" : int,
     "map" : {

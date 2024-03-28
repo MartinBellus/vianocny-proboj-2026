@@ -38,6 +38,7 @@ controls.style.display = 'none';
 
 fileInput.addEventListener('change', async () => {
   const game = await loadGame(fileInput.files![0])
+  
   createCanvas('canvas', game);
   turnSlider.style.display = 'flex';
   slider.max = game.length.toString();
