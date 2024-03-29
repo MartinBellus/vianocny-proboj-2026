@@ -23,6 +23,7 @@ export function createMap(mapLayer: Konva.Layer, map: GameMap) {
 export class MapTile {
     group: Konva.Group
     size = MAP_CELLSIZE
+    pingText: Konva.Text
     constructor(type: TileType, x: number, y: number) {
         this.group = new Konva.Group({
             x: x * this.size,
@@ -46,8 +47,11 @@ export class MapTile {
             fontSize: 5,
             text: '100',
             align: 'center',
-            verticalAlign: 'center'
+            verticalAlign: 'center',
+            id: 'ping',
+            visible: false
         })
+        this.pingText = pingText
 
         this.group.add(img, pingText)
     }
@@ -62,6 +66,14 @@ export class MapTile {
                 return 'white'
             case 'water':
                 return 'lightblue'
+        }
+    }
+
+    setPing(value: number | undefined) {
+        if(!value) this.pingText.visible(false)
+        else {
+            this.pingText.visible(true)
+            this.pingText.text(value.toString())
         }
     }
 }

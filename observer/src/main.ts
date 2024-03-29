@@ -1,6 +1,6 @@
 import './style.css'
 import { createCanvas } from './canvas'
-import { loadGame } from './observer'
+import { Turn, loadGame } from './observer'
 import Playback from './playback';
 import 'material-icons/iconfont/material-icons.css';
 
@@ -38,14 +38,7 @@ controls.style.display = 'none';
 
 fileInput.addEventListener('change', async () => {
   const game = await loadGame(fileInput.files![0])
-  
-  createCanvas('canvas', game);
-  turnSlider.style.display = 'flex';
-  slider.max = game.length.toString();
-  setSlider(0);
-  new Playback(game, setSlider, slider, null);
-  controls.style.display = 'flex';
-  fileInput.parentElement!.remove();
+  init(game)
 })
 
 function setSlider(value: number) {
@@ -58,16 +51,21 @@ function setSlider(value: number) {
 const urlParams = new URLSearchParams(window.location.search);
 if (urlParams.get('file')) {
   fetch(urlParams.get('file')!).then(async (response) => {
-    turnSlider.style.display = 'flex';
     const game = await loadGame(await response.blob());
+    const playback = init(game)
+    if (urlParams.get('autoplay')) {
+      playback.togglePlay();
+    }
+  })
+}
+
+function init(game: Turn[]): Playback {
+  turnSlider.style.display = 'flex';
     createCanvas('canvas', game);
     slider.max = game.length.toString();
     setSlider(0);
     const playback = new Playback(game, setSlider, slider, urlParams.get('back'));
     controls.style.display = 'flex';
-    if (urlParams.get('autoplay')) {
-      playback.togglePlay();
-    }
     fileInput.parentElement!.remove();
-  })
+    return playback
 }

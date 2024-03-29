@@ -1,13 +1,15 @@
+import { Bot } from "./bot";
 import { leaderboard } from "./leaderboard";
 import { GameMap, Turn } from "./observer";
 
 
 export default class Playback {
     currentTurn: number = 0;
-    turnTime = 0.2;
+    static turnTime = 0.2;
     playing = false;
     playInterval: number | null = null;
     playButton: HTMLButtonElement;
+    bots: Record<string, Bot> = {};
     static turn: Turn;
     static map: GameMap;
     constructor(private data: Turn[], private setSlider: (value: number) => void, slider: HTMLInputElement, private backUrl: string | null) {
@@ -85,7 +87,7 @@ export default class Playback {
                 this.stop();
             }
             this.next();
-        }, this.turnTime * 1000);
+        }, Playback.turnTime * 1000);
     }
 
     stop() {
@@ -100,6 +102,24 @@ export default class Playback {
         const turn = this.data[this.currentTurn];
         Playback.turn = turn;
         this.setSlider(this.currentTurn);
-        leaderboard(turn.players);
+        // leaderboard(turn.players);
+ 
+        const updated = new Set()
+        console.log(turn);
+        
+        for (const bot of turn.bots) {
+            updated.add(bot.name)
+            if(this.bots[bot.name] == undefined){
+                this.bots[bot.name] = new Bot(bot)
+            } else {
+                this.bots[bot.name].move(bot)
+            }
+        }
+
+        for (const bot of Object.keys(this.bots)) {
+            if(updated.has(bot)) continue
+            this.bots[bot].destroy()
+            delete this.bots[bot]
+        }
     }
 }

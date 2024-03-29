@@ -3,7 +3,10 @@ import pako from 'pako';
 export interface Turn {
     players: Player[];
     map: GameMap;
-    // asi sem pojde mapa / dalsie veci od playera
+    turn: number;
+    bots: BotData[];
+    bullets: BulletData[];
+    pings: PingData[];
 }
 
 export interface Player {
@@ -21,6 +24,35 @@ export interface GameMap {
 
 export interface MapTile {
     type: TileType
+}
+
+export interface BotData {
+    name: string
+    class: string
+    position: Point
+    health: number
+    width: number
+    length: number
+    vision_range: number
+    shoot_cooldown: number
+}
+
+export interface BulletData {
+    position: Point
+    direction: Point
+    owner: number
+}
+
+export interface PingData {
+    position: Point
+    value: number
+    bot: number
+    player: number
+}
+
+interface Point {
+    x: number
+    y: number
 }
 
 export type TileType = 'wall' | 'bush' | 'water' | 'empty'
