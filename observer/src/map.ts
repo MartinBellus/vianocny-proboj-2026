@@ -60,13 +60,13 @@ export class MapTile {
 
     getColor(type: TileType) {
         switch(type){
-            case 0b011:
+            case 3:
                 return 'green'
-            case 0b000:
+            case 0:
                 return 'gray'
-            case 0b111:
+            case 1:
                 return 'white'
-            case 0b010:
+            case 2:
                 return 'lightblue'
         }
     }
