@@ -1,7 +1,6 @@
 .vscode
 server/build
 server/server
-test_maps
 hra
 config.json
 games.json    

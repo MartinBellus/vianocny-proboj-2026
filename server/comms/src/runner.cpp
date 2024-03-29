@@ -172,7 +172,7 @@ void Runner::send_turn_to_observer(const Map& map, const vector<Bot*> &bots, con
     payload << "\"turn\":" << turn_num << ",";
 
     // Map info
-    payload << "\"map\":" << observer::marshall_map(map) << ",";
+    payload << "\"map\":" << "\"null\"" << ",";
 
     // Players info
     payload << "\"bots\":" << observer::marshall_bots(bots) << ",";

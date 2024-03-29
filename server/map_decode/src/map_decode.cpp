@@ -13,7 +13,7 @@ using namespace std;
 expected<pair<TileType, int>, unsigned> decode_tile(const Pixel &p){
     auto it = color_map.find(p);
     if(it == color_map.end()){
-        cerr << (int) p.R << " " << (int) p.G << " " << (int) p.B << endl;
+        cerr << "Invalid color: " << (int) p.R << " " << (int) p.G << " " << (int) p.B << endl;
         return unexpected(42);
     }
     return it->second;

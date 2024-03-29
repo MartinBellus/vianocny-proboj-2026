@@ -41,7 +41,8 @@ int main(){
         return 1;
     }
     Game g = _g.value();
-    for(int i = 0;i < 2;i++)
+    g.run();
+    for(int i = 0;i < 20;i++)
         g.tick();
     runner::sendCommand("END");
     while(1);

@@ -76,8 +76,7 @@ Observer dostáva pred začiatkom hry a na konci každého kola stav hry repreze
         "height" : int,
         "tiles" : [
             {
-                "type" : ,
-                "score" : int
+                "type" : int
             }
             ...
             ],
