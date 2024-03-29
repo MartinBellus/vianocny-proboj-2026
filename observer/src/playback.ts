@@ -1,4 +1,5 @@
 import { Bot } from "./bot";
+import { playerLayer } from "./canvas";
 import { leaderboard } from "./leaderboard";
 import { GameMap, Turn } from "./observer";
 
@@ -111,6 +112,7 @@ export default class Playback {
             updated.add(bot.name)
             if(this.bots[bot.name] == undefined){
                 this.bots[bot.name] = new Bot(bot)
+                playerLayer.add(this.bots[bot.name].shape)               
             } else {
                 this.bots[bot.name].move(bot)
             }

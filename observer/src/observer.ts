@@ -29,7 +29,7 @@ export interface MapTile {
 export interface BotData {
     name: string
     class: string
-    position: Point
+    position: [number, number],
     health: number
     width: number
     length: number

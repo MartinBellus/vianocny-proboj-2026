@@ -4,3 +4,5 @@ server/server
 hra
 config.json
 games.json    
+players/testing/echo
+players/testing/move

@@ -2,6 +2,8 @@ import Konva from 'konva';
 import { Turn } from './observer';
 import { MAP_CELLSIZE, createMap } from './map';
 
+export let playerLayer: Konva.Layer
+
 export function createCanvas (id: string, data: Turn[]): Konva.Stage {
     const stage = new Konva.Stage({
         container: document.getElementById(id)! as HTMLDivElement,
@@ -13,7 +15,7 @@ export function createCanvas (id: string, data: Turn[]): Konva.Stage {
     })
 
     const mapLayer = new Konva.Layer();
-    const playerLayer = new Konva.Layer();
+    playerLayer = new Konva.Layer();
 
     stage.add(mapLayer, playerLayer);
     createMap(mapLayer, data[0].map);
