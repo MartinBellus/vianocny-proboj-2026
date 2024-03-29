@@ -6,16 +6,18 @@ export const MAP_CELLSIZE = 20;
 export function createMap(mapLayer: Konva.Layer, map: GameMap) {
     const grp = new Konva.Group();
     const mapInst: MapTile[][] = [];
+    console.log(map);
+    
 
-
-    for (let i = 0; i < map.height; i++) {
+    for (let i = 0; i < map.width; i++) {
         mapInst.push([])
-        for (let j = 0; j < map.width; j++) {
-            mapInst[i].push(new MapTile(map.tiles[i][j].type, i, j))
-            mapLayer.add(mapInst[i][j].group)
+        for (let j = 0; j < map.height; j++) {
+            mapInst[i].push(new MapTile(map.tiles[i][j].type, j, i))
+            grp.add(mapInst[i][j].group)
         }
     }
 
+    grp.cache()
     mapLayer.add(grp);
 }
 
@@ -58,13 +60,13 @@ export class MapTile {
 
     getColor(type: TileType) {
         switch(type){
-            case 'bush':
+            case 0b011:
                 return 'green'
-            case 'empty':
+            case 0b000:
                 return 'gray'
-            case 'wall':
+            case 0b111:
                 return 'white'
-            case 'water':
+            case 0b010:
                 return 'lightblue'
         }
     }

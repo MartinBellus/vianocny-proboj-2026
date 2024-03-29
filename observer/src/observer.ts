@@ -55,7 +55,7 @@ interface Point {
     y: number
 }
 
-export type TileType = 'wall' | 'bush' | 'water' | 'empty'
+export type TileType = 0 | 0b111 | 0b010 | 0b011
 
 interface Score {
     final_score: number;
