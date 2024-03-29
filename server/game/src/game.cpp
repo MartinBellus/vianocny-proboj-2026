@@ -178,7 +178,7 @@ void Game::process_bot_turn_move(const BotID id, const Turn::MoveTurn turn) {
     if(!response.has_value()) {
         const char* errors[] = {"too far", "blocked by wall", "blocked by another bot"};
 
-        cerr << "Bot " << bot->get_bot_name() << " failed to move: " << errors[response.error()] << "\n";
+        cerr << "Bot " << bot->get_bot_name() << " failed to move: " << errors[response.error() - 1] << "\n";
 
         return;
     }
