@@ -14,6 +14,7 @@ struct Point{
     Point rotate(double) const;
     friend Point operator+(const Point &, const Point&);
     friend Point operator-(const Point &, const Point&);
+    friend Point operator/(const Point &, int);
     auto operator<=>(const Point&) const = default;
     friend std::ostream& operator<<(std::ostream &, const Point&);
 };
@@ -23,3 +24,5 @@ struct Point{
 /// @param rhs 
 /// @return Dot product of `lhs` and `rhs`
 int dot(const Point&, const Point&);
+
+int gcd(int, int);

@@ -30,6 +30,10 @@ namespace client{
         data_stream ret;
 
         // TODO co vsetko chcu vidiet hraci?
+        // position direcition owner_id bot_id
+        ret << bullet->get_position().x << " " << bullet->get_position().y << " "
+            << bullet->get_direction().x << " " << bullet->get_direction().y << " "
+            << bullet->get_owner_id() << " " << bullet->get_bot_id() << "\n";
 
         return ret.str();
     }

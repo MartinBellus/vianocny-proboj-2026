@@ -37,7 +37,6 @@ expected<Map, unsigned> decode_map(string filename){
                 return unexpected(tile.error());
             }
             ret.tiles[r][c] = tile.value().first;
-            ret.scoring_zones[r][c] = tile.value().second;
         }
     }
     return ret;

@@ -29,6 +29,10 @@ Point operator-(const Point &lhs, const Point& rhs){
     return Point(lhs.x - rhs.x, lhs.y - rhs.y);
 }
 
+Point operator/(const Point &lhs, int rhs){
+    return Point(lhs.x / rhs, lhs.y / rhs);
+}
+
 bool operator==(const Point& lhs, const Point& rhs){
     return lhs.x == rhs.x && lhs.y == rhs.y;
 }
@@ -40,4 +44,12 @@ ostream& operator<<(ostream &os, const Point& a){
 
 int dot(const Point& lhs, const Point& rhs){
     return lhs.x*rhs.x + lhs.y*rhs.y;
+}
+
+int gcd(int a,int b){
+    if(a < b)
+        swap(a,b);
+    if(b == 0)
+        return a;
+    return gcd(b, a%b);
 }

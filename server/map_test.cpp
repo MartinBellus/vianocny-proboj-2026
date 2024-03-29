@@ -11,8 +11,6 @@ using namespace std;
 void Map::print() const{
     for(unsigned r = 0;r < height; r++){
         for(unsigned c = 0;c < width; c++){
-            if(scoring_zones[r][c] > 0)
-                cerr << "\033[1;43m";
             switch (tiles[r][c]){
                 case TileType::EMPTY:
                     cerr << " ";

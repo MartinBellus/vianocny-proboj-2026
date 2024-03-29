@@ -19,8 +19,8 @@ expected<unsigned, unsigned> Runner::init_player(const string& bot_name, const M
     payload << "INIT " << turn_num << "\n";
     // Map info
     payload << client::marshall_map(map);
-    // Bot id
-    // Team id
+    // Spawn point info (my team id, my bot id, spawn point locations)
+    // Zone info (position, radius, owner_id)
     // TODO info o zonach, spawnpointoch, pocet timov?
 
     runner::sendCommand("TO PLAYER" , {bot_name, "Player init"}, payload.str()); 
@@ -147,6 +147,10 @@ void Runner::init_observer(const Map& map, const vector<Bot*> &bots){
     // Pings info
     payload << "\"pings\":null";
 
+    // Zones
+
+    // Spawn points
+
     payload << "}\n";
     
     runner::sendCommand("TO OBSERVER", payload.str());
@@ -178,6 +182,10 @@ void Runner::send_turn_to_observer(const Map& map, const vector<Bot*> &bots, con
 
     // Pings info
     payload << "\"pings\":" << observer::marshall_pings(pings);
+
+    // Zones
+
+    // Spawn points
 
     payload << "}\n";
     

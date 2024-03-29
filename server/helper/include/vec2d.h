@@ -40,6 +40,9 @@ struct Vec2D{
         y /= rhs;
         return *this;
     }
+    float operator*(const Vec2D& rhs) const{
+        return x*rhs.x + y*rhs.y;
+    }
     
     float length() const{
         return std::sqrt(x*x + y*y);

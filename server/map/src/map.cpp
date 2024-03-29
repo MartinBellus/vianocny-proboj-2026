@@ -24,10 +24,3 @@ expected<TileType, unsigned> Map::tile_at(const Point& point) const {
     }
     return tiles[point.y][point.x];
 }
-
-expected<int, unsigned> Map::score_at(const Point& point) const {
-    if(!is_inside(point)){
-        return unexpected(42);
-    }
-    return scoring_zones[point.y][point.x];
-}

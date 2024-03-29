@@ -10,7 +10,7 @@ class Map{
 public: 
     /// @brief Constructor
     Map(const unsigned width, const unsigned height)
-        : width(width), height(height), tiles(height, std::vector<TileType>(width)), scoring_zones(height, std::vector<int>(width)) {}
+        : width(width), height(height), tiles(height, std::vector<TileType>(width)) {}
 
     /// @brief Check if given point is inside the map.
     /// @param  point
@@ -46,11 +46,6 @@ public:
     /// @return TileType at given point or error code if the point is outside of the map
     std::expected<TileType, unsigned> tile_at(const Point&) const;
 
-    /// @brief Get the score at given point.
-    /// @param point
-    /// @return Score at given point or error code if the point is outside of the map
-    std::expected<int, unsigned> score_at(const Point&) const;
-
     friend std::expected<Map, unsigned> decode_map(std::string);
 
     friend class Runner;
@@ -59,7 +54,6 @@ protected:
     const unsigned width;
     const unsigned height;
     std::vector<std::vector<TileType>> tiles;
-    std::vector<std::vector<int>> scoring_zones;
 };
 
 /// @brief Open `filename` and decode map from it.

@@ -2,15 +2,7 @@
 
 using namespace std;
 
-int gcd(int a, int b){
-    if(a < b)
-        swap(a, b);
-    if(b == 0)
-        return a;
-    return gcd(b, a%b);
-}
-
-vector<Point> ray_marching(Point source, Point dest, function <bool(Point)> isBlocked, int range){
+vector<Point> ray_marching(const Point& source, const Point& mid, const Point& dest, function <bool(const Point&)> isBlocked, int range){
     int dx = (dest - source).x, dy = (dest - source).y;
     Point norm = Point(dx, dy).ort();
 
@@ -30,10 +22,10 @@ vector<Point> ray_marching(Point source, Point dest, function <bool(Point)> isBl
     if(dy != 0)
         dir.push_back({0, dy/abs(dy)});
 
-    Point cur(0,0) ;
-    vector<Point> ret{source}; 
-    int step = 0;
-    while(cur != dest-source){
+    Point cur = mid - source;
+    vector<Point> ret{mid}; 
+    int step = cur.manhattan_dist();
+    while(1){
         step++;
         int mn = 1<<30;
         Point nxt;
@@ -45,10 +37,10 @@ vector<Point> ray_marching(Point source, Point dest, function <bool(Point)> isBl
             }
         }
 
-        if(cur.dist2() > (long long) range*range)
-            break;
-
         cur = nxt;
+
+        if((cur - mid + source).dist2() > (long long) range*range)
+            break;
 
         if(step%period != skip_mod)
             ret.push_back(cur + source);
@@ -59,7 +51,7 @@ vector<Point> ray_marching(Point source, Point dest, function <bool(Point)> isBl
     return ret;
 }
 
-Point ray_cast(Point source, Point dest, function <bool(Point)> isBlocked, int range){
+Point ray_cast(const Point& source, const Point& dest, function <bool(const Point&)> isBlocked, int range){
     int dx = (dest - source).x, dy = (dest - source).y;
     Point norm = Point(dx, dy).ort();
 
@@ -93,10 +85,10 @@ Point ray_cast(Point source, Point dest, function <bool(Point)> isBlocked, int r
             }
         }
 
+        cur = nxt;
+
         if(cur.dist2() > (long long) range*range)
             break;
-
-        cur = nxt;
 
         if(step%period != skip_mod && isBlocked(cur + source))
             break;
@@ -104,7 +96,7 @@ Point ray_cast(Point source, Point dest, function <bool(Point)> isBlocked, int r
     return cur + source;
 }
 
-vector<Point> fov(Point source,int range, function <bool(Point)> isBlocked){
+vector<Point> fov(const Point& source,int range, function <bool(const Point&)> isBlocked){
     vector<Point> ret;
     for(int x = -range; x <= range; x++){
         for(int y = -range; y <= range; y++){
