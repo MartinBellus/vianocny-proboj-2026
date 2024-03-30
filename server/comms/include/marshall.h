@@ -26,8 +26,18 @@ namespace observer{
 
     /// @brief Create json string representation of pings
     /// @param pings pings to be marshalled 
-    /// @return 
+    /// @return List of pings
     std::string marshall_pings(const std::vector<Ping>&);
+
+    /// @brief Create json string representation of zones
+    /// @param zones zones to be marshalled 
+    /// @return List of zones
+    std::string marshall_zones(const std::vector<Zone>&);
+
+    // TODO
+    /// @brief Create json string representation of spawn points
+    /// @return List of spawn points
+    std::string marshall_spawn_points();
 };
 
 /// @brief Helper namespace for client marshall functions
@@ -68,4 +78,16 @@ namespace client{
     /// @return Header followed by string representation of my bot
     /// @warning Ends with newline character
     std::string marshall_my_bot(const Bot*);
+
+    /// @brief Create string representation of zones
+    /// @param zones 
+    /// @return Header followed by string representation of each zone (coords, radius, owner)
+    /// @warning Ends with newline character
+    std::string marshall_zones(const std::vector<Zone>&);
+
+    // TODO
+    /// @brief Create string representation of spawn points
+    /// @return Header followed by representation of spawn point (coords, team id)
+    /// @warning Ends with newline character
+    std::string marshall_spawn_points();
 };

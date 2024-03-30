@@ -37,6 +37,16 @@ namespace client{
 
         return ret.str();
     }
+
+    string marshall_zone(Zone zone){
+        data_stream ret;
+
+        ret << zone.get_position().x << " " << zone.get_position().y << " "
+        << zone.get_radius(); 
+        // TODO add owner
+
+        return ret.str();
+    }
 };
 
 string client::marshall_my_bot(const Bot* bot){
@@ -134,5 +144,18 @@ string client::marshall_pings(const vector<Ping>& pings){
         ret << pos.x << " " << pos.y << " " << pings[i].get_value() << " " << pings[i].get_bot() << "\n";
     }
 
+    return ret.str();
+}
+
+string client::marshall_zones(const vector<Zone>& zones){
+    data_stream ret;
+
+    // Construct header
+    ret << "ZONES " << zones.size() << "\n";
+
+    // Zones
+    for(unsigned i = 0;i < zones.size(); i++)
+        ret << marshall_zone(zones[i]) << "\n";
+    
     return ret.str();
 }

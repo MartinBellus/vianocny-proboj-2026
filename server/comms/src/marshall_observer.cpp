@@ -46,6 +46,22 @@ namespace observer{
         << ",\"shoot_cooldown\":" << bot->get_shoot_cooldown_remaining() << "}";
         return ss.str();
     }
+
+    string marshall_ping(const Ping& ping){
+        stringstream ss;
+        ss << "{\"position\":" << marshall_point(ping.get_position()) << ","
+        << "\"value\":" << ping.get_value() << ","
+        << "\"bot\":" << ping.get_bot() << ","
+        << "\"player\":" << ping.get_player() << "}";
+        return ss.str();
+    }
+
+    string marshall_zone(const Zone& zone){
+        stringstream ss;
+        ss << "{\"position\":" << marshall_point(zone.get_position()) << ","
+        << "\"radius\":" << zone.get_radius() << "}";
+        return ss.str();
+    }
 };
 
 string observer::marshall_map(const Map& map){
@@ -98,13 +114,22 @@ string observer::marshall_pings(const vector<Ping>& pings){
     stringstream ss;
     ss << "[";
     for(unsigned i = 0; i < pings.size(); i++){
-        ss << "{\"position\":" << marshall_point(pings[i].get_position()) << ","
-        << "\"value\":" << pings[i].get_value() << ","
-        << "\"bot\":" << pings[i].get_bot() << ","
-        << "\"player\":" << pings[i].get_player() << "}";
+        ss << marshall_ping(pings[i]);
         if(i != pings.size()-1)
             ss << ",";
     }
     ss << "]";
     return ss.str();
 };
+
+string observer::marshall_zones(vector<Zone>& zones){
+    stringstream ss;
+    ss << "[";
+    for(unsigned i = 0;i < zones.size();i++){
+        ss << marshall_zone(zones[i]);
+        if(i != zones.size() - 1)
+            ss << ",";
+    }
+    ss << "]";
+    return ss.str();
+}
