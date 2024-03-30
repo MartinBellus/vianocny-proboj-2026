@@ -21,6 +21,7 @@ Na jednej mape proti sebe zpravidla bojuje 2 alebo viac tímov, v každom sa nac
 
 Cieľom vášho tímu je teda obsadiť a udržať tieto **zóny** a poprípade popri tom eliminovať nejakých botov z iných tímov.
 
+% TODO toto neviem ci uplne plati
 Hra sa hrá na kolá, v jednom kole vie každý bot spraviť jednu akciu.
 
 ## Ako vyzerá mapa ?

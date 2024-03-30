@@ -28,8 +28,8 @@ namespace observer{
     string marshall_bullet(const Bullet* bullet){
         stringstream ss;
         // TODO add bullet id
-        ss << "{\"position\":" << marshall_vec2d(bullet->get_real_position())
-        << ",\"direction\":" << marshall_vec2d(bullet->get_real_direction())
+        ss << "{\"position\":" << marshall_vec2d(bullet->get_position())
+        << ",\"direction\":" << marshall_vec2d(bullet->get_direction())
         << ",\"owner\":\"" << bullet->get_owner_id() << "\"}";
         return ss.str();
     }

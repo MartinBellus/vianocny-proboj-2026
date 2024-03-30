@@ -36,11 +36,11 @@ class Bullet {
 
     /// @brief Get tile coordinates that the bullet is currently on
     /// @return tile coordinates
-    Point get_position() const { return position;}
+    Vec2D get_position() const { return position;}
 
     /// @brief Get direction of bullet
     /// @return Point (dx, dy) in reduced form
-    Point get_direction() const;
+    Point get_reduced_direction() const;
 
     /// @brief Get real position of the bullet using orthogonal projection on direction line
     /// @return position
@@ -48,7 +48,7 @@ class Bullet {
 
     /// @brief Get direction of the bullet
     /// @return Direction with magnitude equal to speed
-    Vec2D get_real_direction() const { return direction; }
+    Vec2D get_direction() const { return direction; }
     
     /// @brief Check whether the bullet is still flying
     virtual bool is_alive() const { return remaining_range > 0; }
@@ -56,8 +56,13 @@ class Bullet {
     /// @brief Destructor
     virtual ~Bullet() = 0;
 
+    /// @brief Get the square the bullet belongs to (for visibility purposes)
+    Point get_square() const {
+        return {(int)round(position.x), (int)round(position.y)};
+    }
+
    private:
-    Point position;
+    Vec2D position;
     Vec2D direction;
     // TODO add bullet id
 
