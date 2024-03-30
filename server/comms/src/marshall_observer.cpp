@@ -122,7 +122,7 @@ string observer::marshall_pings(const vector<Ping>& pings){
     return ss.str();
 };
 
-string observer::marshall_zones(vector<Zone>& zones){
+string observer::marshall_zones(const vector<Zone>& zones){
     stringstream ss;
     ss << "[";
     for(unsigned i = 0;i < zones.size();i++){
