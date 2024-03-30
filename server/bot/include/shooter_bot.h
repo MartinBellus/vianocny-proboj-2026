@@ -5,7 +5,7 @@
 class ShooterBot : public Bot{
 public:
     ShooterBot(const std::string& name, const BotID bot_id,
-               const PlayerID owner_id, const Point position);
+               const PlayerID owner_id, const Point position, BotPositions& bot_positions);
 
     std::expected<Bullet*, unsigned> shoot(const Point) override;
     std::string get_class() const override { return "ShooterBot"; }

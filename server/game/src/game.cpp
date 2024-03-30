@@ -137,7 +137,7 @@ void Game::spawn_bot(const DeadBot& dead_bot){
 
     switch(bot_class){
         case 0:
-            bot = new ShooterBot(dead_bot.bot_name, dead_bot.bot_id, dead_bot.owner_id, Point(0, 0));
+            bot = new ShooterBot(dead_bot.bot_name, dead_bot.bot_id, dead_bot.owner_id, Point(0, 0), bot_positions);
             break;
         default:
             cerr << "Invalid bot class, spawning failed\n";
@@ -244,11 +244,13 @@ void Game::process_bot_turn(const BotID id){
 
     cerr << "Bot " << bot->get_bot_name() << " is taking is turn\n";
     
-    // TODO calculate visible bots
+    // TODO add bots that just shot in bush or are close enough
+    auto visible_bots_s = bot->get_visible_bots(map, bot_positions);
     vector<Bot*> visible_bots;
+    for(auto i:visible_bots_s) visible_bots.push_back(bots[i]);
 
-    // TODO calculate visible bullets
-    vector<Bullet*> visible_bullets;
+    // TODO add just spawned bullets
+    vector<Bullet*> visible_bullets = bot->get_visible_bullets(map, bullets);
 
     // TODO get pings
     vector<Ping> pings;

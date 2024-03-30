@@ -18,8 +18,7 @@ class Bot {
     /// @param position position
 
     Bot(const std::string& name, const BotID bot_id,
-        const PlayerID owner_id, const Point& position)
-        : name(name), bot_id(bot_id), owner_id(owner_id), position(position) {}
+        const PlayerID owner_id, const Point& position, BotPositions& bot_positions);
 
     /// @brief Try to move the bot to the given position.
     /// @param position target position
@@ -91,10 +90,18 @@ class Bot {
     /// @brief get the bot's owner
     PlayerID get_owner() const { return owner_id; }
 
+    /// @brief get list of bots visible by this bot
+    /// @return set of PlayerIDs of visible bots
+    std::set<BotID> get_visible_bots(const Map& map, const BotPositions& bot_positions);
+
+    /// @brief get list of bullets visible by bot
+    /// @return set of pointers to visible bullets
+    std::vector<Bullet*> get_visible_bullets(const Map& map, const std::set<Bullet*> bullets);
+
    protected:
     const std::string name;
     const BotID bot_id;
-    unsigned hp;
+    float hp;
     const PlayerID owner_id;
     Point position;
     unsigned short width;
