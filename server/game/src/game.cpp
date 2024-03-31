@@ -17,7 +17,9 @@ Game::Game(const vector<BotName> &bot_names, const Map& map)
         unsigned player_ctr = 0;
         
         for(auto& [bot, owner, id] : bot_names){
-            if(player_ids.contains(owner)){
+
+            cerr << "Bot named " << bot << " owned by " << owner << ", ID: " << id << endl;
+            if(!player_ids.contains(owner)){
                 player_ids[owner] = (PlayerID) player_ctr++;
             }
 
@@ -181,9 +183,9 @@ void Game::process_bot_turn_move(const BotID id, const Turn::MoveTurn turn) {
     auto response = bot->move(dest, map, bot_positions);
 
     if(!response.has_value()) {
-        const char* errors[] = {"too far", "blocked by wall", "blocked by another bot"};
+        const char* errors[] = {"unused", "too far", "blocked by wall", "blocked by another bot"};
 
-        cerr << "Bot " << bot->get_bot_name() << " failed to move: " << errors[response.error() - 1] << "\n";
+        cerr << "Bot " << bot->get_bot_name() << " failed to move: " << errors[response.error()] << "\n";
 
         return;
     }
@@ -201,7 +203,7 @@ void Game::process_bot_turn_shoot(const BotID id, const Turn::ShootTurn turn) {
     auto response = bot->shoot(dest);
 
     if(!response.has_value()) {
-        const char* errors[] = {"cooldown"};
+        const char* errors[] = {"unused", "cooldown"};
 
         cerr << "Bot " << bot->get_bot_name() << " failed to shoot: " << errors[response.error()] << "\n";
 
