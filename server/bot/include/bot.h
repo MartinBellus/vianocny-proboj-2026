@@ -18,7 +18,7 @@ class Bot {
     /// @param position position
 
     Bot(const std::string& name, const BotID bot_id,
-        const PlayerID owner_id, const Point& position, BotPositions& bot_positions);
+        const PlayerID owner_id);
 
     /// @brief Try to move the bot to the given position.
     /// @param position target position
@@ -27,6 +27,13 @@ class Bot {
     /// (1 - too far, 2 - blocked by wall, 3 - blocked by bot)
     virtual std::expected<const Point, unsigned> move(const Point, const Map&,
                                                       BotPositions&);
+
+    /// @brief Just change the bots position - don't check requirements for move turn (still check if the spot is free)
+    /// @param position target position
+    /// @param map current map
+    /// @return New position if the move is successful, otherwise the error code
+    /// (1 - too far, 2 - blocked by wall, 3 - blocked by bot)
+    virtual std::expected<const Point, unsigned> change_position(const Point, const Map&, BotPositions&);
 
     /// @brief Try to shoot at the given position.
     /// @param position position to shoot at

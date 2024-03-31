@@ -3,20 +3,25 @@
 #include "marching.h"
 #include "point.h"
 
-std::vector<Point> Bot::get_visible(const Map& map) const {
+std::vector<Point> Bot::get_visible(const Map &map) const {
     return fov(position, vision_range,
                [&](Point p) { return map.blocks_vision(p); });
 }
 
 std::expected<const Point, unsigned> Bot::move(const Point target_position,
-                                               const Map& map,
-                                               BotPositions& bot_positions) {
+                                               const Map &map,
+                                               BotPositions &bot_positions) {
     if ((target_position - position).manhattan_dist() > 1)
         return std::unexpected(1);
 
+    return change_position(target_position, map, bot_positions);
+}
+
+std::expected<const Point, unsigned> Bot::change_position(const Point target_position, const Map &map,
+                                                          BotPositions &bot_positions) {
     const Point new_left_top = target_position - Point(width / 2, length / 2);
     const Point new_right_bottom =
-        position + Point((width - 1) / 2, (length - 1) / 2);
+            position + Point((width - 1) / 2, (length - 1) / 2);
 
     // Check if the new position is blocked by walls or other bots
     for (int x = new_left_top.x; x <= new_right_bottom.x; x++) {
@@ -31,7 +36,7 @@ std::expected<const Point, unsigned> Bot::move(const Point target_position,
 
     const Point old_left_top = position - Point(width / 2, length / 2);
     const Point old_right_bottom =
-        position + Point((width - 1) / 2, (length - 1) / 2);
+            position + Point((width - 1) / 2, (length - 1) / 2);
 
     // Remove the bot from the old position
     for (int x = old_left_top.x; x <= old_right_bottom.x; x++) {
@@ -51,7 +56,7 @@ std::expected<const Point, unsigned> Bot::move(const Point target_position,
     return position;
 }
 
-void Bot::take_damage(Bullet* bullet) {
+void Bot::take_damage(Bullet *bullet) {
     // TODO consider friendly fire
     if (bullet->get_owner_id() != owner_id) {
         hp = std::min(0.f, hp - bullet->get_damage());
@@ -63,10 +68,10 @@ std::set<BotID> Bot::get_visible_bots(const Map &map, const BotPositions &bot_po
     std::set<BotID> result;
     auto visible_positions = get_visible(map);
 
-    for(auto i:visible_positions) {
+    for (auto i: visible_positions) {
         auto val = bot_positions.get_bot(i);
 
-        if(val.has_value()) result.insert(val.value());
+        if (val.has_value()) result.insert(val.value());
     }
 
     return result;
@@ -74,16 +79,16 @@ std::set<BotID> Bot::get_visible_bots(const Map &map, const BotPositions &bot_po
 
 std::vector<Bullet *> Bot::get_visible_bullets(const Map &map, const std::set<Bullet *> bullets) {
     // TODO don't forget to also show new bullets
-    std::vector<Bullet*> result;
+    std::vector<Bullet *> result;
 
     // TODO recalculates fov, maybe cache if performance is an issue
     auto visible_positions = get_visible(map);
     std::set<Point> visible_position_set(visible_positions.begin(), visible_positions.end());
 
-    for(auto i:bullets) {
+    for (auto i: bullets) {
         auto position = i->get_square();
 
-        if(visible_position_set.contains(position)) {
+        if (visible_position_set.contains(position)) {
             result.push_back(i);
         }
     }
@@ -91,17 +96,10 @@ std::vector<Bullet *> Bot::get_visible_bullets(const Map &map, const std::set<Bu
     return result;
 }
 
-Bot::Bot(const std::string& name, const BotID bot_id,
-    const PlayerID owner_id, const Point& position, BotPositions& bot_positions)
-    : name(name), bot_id(bot_id), owner_id(owner_id), position(position) {
-
-    auto left_top = position - Point(width / 2, length / 2);
-    auto right_bottom = position + Point((width - 1) / 2, (length - 1) / 2);
-
-    for(int x = left_top.x; x <= right_bottom.x; x++) {
-        for(int y = left_top.y; y <= right_bottom.y; y++) {
-            bot_positions.add(Point(x, y), bot_id);
-        }
-    }
-
+Bot::Bot(const std::string &name, const BotID bot_id,
+         const PlayerID owner_id)
+    : name(name), bot_id(bot_id), owner_id(owner_id){
 }
+
+
+

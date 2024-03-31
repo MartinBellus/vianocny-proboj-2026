@@ -131,20 +131,25 @@ void Game::spawn_bot(const DeadBot& dead_bot){
     
     unsigned bot_class = res.value();
 
-    Bot* bot;
+    expected<Bot*,unsigned> bot;
     
     // TODO generate bot spawn position (and replace the current Point(0, 0) with it)
 
     switch(bot_class){
         case 0:
-            bot = new ShooterBot(dead_bot.bot_name, dead_bot.bot_id, dead_bot.owner_id, Point(0, 0), bot_positions);
+            bot = ShooterBot::make(dead_bot.bot_name, dead_bot.bot_id, dead_bot.owner_id, Point(3, 3), map, bot_positions);
             break;
         default:
             cerr << "Invalid bot class, spawning failed\n";
             return; // invalid bot class -> do not spawn
     }
+
+    if(!bot.has_value()) {
+        cerr << "SERVER ERROR : Failed to instantiate bot object - error " << bot.error() <<"\n";
+        return;
+    }
     
-    bots[dead_bot.bot_id] = bot;
+    bots[dead_bot.bot_id] = bot.value();
 }
 
 void Game::purge_dead_bots(){
