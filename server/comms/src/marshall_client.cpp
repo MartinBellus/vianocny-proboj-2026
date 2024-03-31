@@ -21,7 +21,7 @@ namespace client{
         ret << bot->get_class_id() << " ";
 
         // Team
-        ret << bot->get_owner_id() << "\n";
+        ret << bot->get_owner_id();
 
         return ret.str();
     }
@@ -33,7 +33,7 @@ namespace client{
         // position direcition owner_id bot_id
         ret << bullet->get_position().x << " " << bullet->get_position().y << " "
             << bullet->get_direction().x << " " << bullet->get_direction().y << " "
-            << bullet->get_owner_id() << " " << bullet->get_bot_id() << "\n";
+            << bullet->get_owner_id() << " " << bullet->get_bot_id();
 
         return ret.str();
     }
@@ -47,6 +47,15 @@ namespace client{
 
         return ret.str();
     }
+
+    string marshall_ping(Ping ping){
+        data_stream ret;
+
+        Point pos = ping.get_position();
+
+        ret << pos.x << " " << pos.y << " " << ping.get_value() << " " << ping.get_bot();
+        return ret.str();
+    }
 };
 
 string client::marshall_my_bot(const Bot* bot){
@@ -56,7 +65,7 @@ string client::marshall_my_bot(const Bot* bot){
     ret << "MY_BOT 3\n";
 
     // Bot info
-    ret << marshall_bot(bot);
+    ret << marshall_bot(bot) << "\n";
 
     // Additional stats
     // TODO zatial len HP a cooldown
@@ -140,8 +149,7 @@ string client::marshall_pings(const vector<Ping>& pings){
 
     // Pings
     for(unsigned i = 0; i < pings.size(); i++){
-        Point pos = pings[i].get_position();
-        ret << pos.x << " " << pos.y << " " << pings[i].get_value() << " " << pings[i].get_bot() << "\n";
+        ret << marshall_ping(pings[i]) << "\n";
     }
 
     return ret.str();
