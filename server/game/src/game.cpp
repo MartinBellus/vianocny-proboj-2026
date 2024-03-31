@@ -136,11 +136,11 @@ void Game::spawn_bot(const DeadBot& dead_bot){
     // TODO generate bot spawn position (and replace the current Point(0, 0) with it)
 
     switch(bot_class){
-        case 0:
+        case 1:
             bot = ShooterBot::make(dead_bot.bot_name, dead_bot.bot_id, dead_bot.owner_id, Point(3, 3), map, bot_positions);
             break;
         default:
-            cerr << "Invalid bot class, spawning failed\n";
+            cerr << "Invalid bot class : " << bot_class << ", spawning failed\n";
             return; // invalid bot class -> do not spawn
     }
 

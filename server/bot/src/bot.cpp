@@ -21,7 +21,7 @@ std::expected<const Point, unsigned> Bot::change_position(const Point target_pos
                                                           BotPositions &bot_positions) {
     const Point new_left_top = target_position - Point(width / 2, length / 2);
     const Point new_right_bottom =
-            position + Point((width - 1) / 2, (length - 1) / 2);
+            target_position + Point((width - 1) / 2, (length - 1) / 2);
 
     // Check if the new position is blocked by walls or other bots
     for (int x = new_left_top.x; x <= new_right_bottom.x; x++) {
