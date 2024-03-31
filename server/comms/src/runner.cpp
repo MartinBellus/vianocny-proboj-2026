@@ -81,7 +81,7 @@ expected<Turn, unsigned> Runner::get_bot_turn(const Bot* bot, const Map& map,
     string bot_name = bot->get_bot_name();
     data_stream payload, log;
     runner::Status status;
-    log << "[STARTING TURN " << turn_num << "]" << "\n";
+    log << "[STARTING TURN " << turn_num << "]";
 
     // TODO construct payload
     payload << "TURN " << turn_num << "\n";
