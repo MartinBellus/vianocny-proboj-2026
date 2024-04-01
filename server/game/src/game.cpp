@@ -306,6 +306,9 @@ void Game::process_bot_turn(const BotID id){
 
         process_bot_turn_ping(id, ping);
     }
+
+    // TODO determine when to call tick
+    bot->tick();
 }
 
 void Game::update_pings(){
