@@ -1,6 +1,6 @@
 # Komunikačný protokol
 
-POZOR súradnice ľavého dolného políčka sú (0, 0) a x-ová súradnica rastie smerom doprava a y-ová smerom hore.
+POZOR súradnice ľavého horného políčka sú (0, 0) a x-ová súradnica rastie smerom doprava a y-ová smerom dole.
 
 ## Client <-> Server
 
