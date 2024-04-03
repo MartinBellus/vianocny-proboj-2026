@@ -2,6 +2,8 @@
 
 #include "marching.h"
 
+unsigned Bullet::id_counter = 0;
+
 Bullet::Bullet(const Point& source, const Point& target, float damage,
                PlayerID owner_id, BotID bot_id, float speed)
     : source(source),
@@ -9,7 +11,10 @@ Bullet::Bullet(const Point& source, const Point& target, float damage,
       damage(damage),
       owner_id(owner_id),
       bot_id(bot_id),
-      speed(speed) {
+      speed(speed),
+      bullet_id((BulletID) id_counter++)
+
+{
 
     position = Vec2D(source.x, source.y);
     direction = Vec2D(target.x - source.x, target.y - source.y).normalize()*speed;

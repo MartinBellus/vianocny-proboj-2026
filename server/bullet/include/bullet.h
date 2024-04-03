@@ -61,6 +61,10 @@ class Bullet {
         return {(int)round(position.x), (int)round(position.y)};
     }
 
+    BulletID get_id() const {
+        return bullet_id;
+    }
+
    private:
     Vec2D position;
     Vec2D direction;
@@ -74,4 +78,7 @@ class Bullet {
     const Point source;
     const Point target;
     std::set<BotID> ignored_bots; // owning bot and bots that were already hit
+    const BulletID bullet_id;
+
+    static unsigned id_counter;
 };

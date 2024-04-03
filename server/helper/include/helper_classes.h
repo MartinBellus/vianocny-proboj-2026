@@ -16,6 +16,8 @@ inline std::ostream& operator<<(std::ostream& os, const BotID& id){
     return os << static_cast<unsigned>(id);
 }
 
+enum class BulletID : unsigned {};
+
 using data_stream = std::stringstream;
 
 struct DeadBot{
