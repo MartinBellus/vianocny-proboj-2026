@@ -29,6 +29,7 @@ expected<Map, unsigned> decode_map(string filename){
     unsigned width = pixels.value()[0].size(), height = pixels.value().size();
 
     Map ret(width, height);
+    vector<pair<Point, int>> zone_positions, spawn_positions; 
 
     for(unsigned r = 0;r < height; r++){
         for(unsigned c = 0;c < width; c++){
@@ -37,6 +38,16 @@ expected<Map, unsigned> decode_map(string filename){
                 return unexpected(tile.error());
             }
             ret.tiles[r][c] = tile.value().first;
+            switch(tile.value().first){
+                case TileType::ZONE:
+                    zone_positions.push_back({Point(c, r), tile.value().second});
+                    break;
+                case TileType::SPAWN:
+                    spawn_positions.push_back({Point(c, r), tile.value().second});
+                    break;
+                default:
+                    break;
+            }
         }
     }
     return ret;

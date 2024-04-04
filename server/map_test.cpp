@@ -8,31 +8,6 @@
 using namespace std;
 
 /// @warning THIS IS TEST IMPLEMENTATION
-void Map::print() const{
-    for(unsigned r = 0;r < height; r++){
-        for(unsigned c = 0;c < width; c++){
-            switch (tiles[r][c]){
-                case TileType::EMPTY:
-                    cerr << " ";
-                    break;
-                case TileType::WALL:
-                    cerr << "#";
-                    break;
-                case TileType::WATER:
-                    cerr << "~";
-                    break;
-                case TileType::BUSH:
-                    cerr << "B";
-                    break;
-            }
-            cerr << "\033[0m";
-        }
-        cerr << endl;
-    }
-}
-
-/// @warning THIS IS TEST IMPLEMENTATION
-
 int main(){
     auto _g = init();
 
