@@ -1,17 +1,16 @@
 #pragma once
 
 #include<vector>
-#include "point.h"
 #include<functional>
 
-/// @brief Continue marching from `current_point` on path `starting_point` -> `end_point`.
-/// @param starting_point 
-/// @param current_point
-/// @param end_point 
-/// @param isBlocked function, that tells, if Point p blocked 
-/// @param max_ray_range 
-/// @return Vector of points, that the ray passes through in order
-std::vector<Point> ray_marching(const Point&, const Point&, const Point&, std::function <bool(const Point&)> = [](const Point& p){return false;}, int = 1<<30);
+#include "point.h"
+#include "bullet.h"
+
+/// @brief Find all points, that the bullet passes through after one tick
+/// @param bullet
+/// @param isBlocked function, that tells, if Point p blocked
+/// @return Vector of points, that the bullet passes through in correct order
+std::vector<Point> update_bullet(const Bullet*, std::function <bool(const Point&)> = [](const Point& p){return false;});
 
 /// @brief Get the last point of the ray from `start point` to `end point`
 /// @param starting_point 

@@ -42,10 +42,6 @@ class Bullet {
     /// @return Point (dx, dy) in reduced form
     Point get_reduced_direction() const;
 
-    /// @brief Get real position of the bullet using orthogonal projection on direction line
-    /// @return position
-    Vec2D get_real_position() const;
-
     /// @brief Get direction of the bullet
     /// @return Direction with magnitude equal to speed
     Vec2D get_direction() const { return direction; }
@@ -61,6 +57,11 @@ class Bullet {
         return {(int)round(position.x), (int)round(position.y)};
     }
 
+    /// @brief Get the target of the bullet
+    Point get_target() const {
+        return target;
+    }
+
     BulletID get_id() const {
         return bullet_id;
     }
@@ -68,7 +69,6 @@ class Bullet {
    private:
     Vec2D position;
     Vec2D direction;
-    // TODO add bullet id
 
     float damage;
     const PlayerID owner_id;
