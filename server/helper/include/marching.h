@@ -6,11 +6,14 @@
 #include "point.h"
 #include "bullet.h"
 
-/// @brief Find all points, that the bullet passes through after one tick
-/// @param bullet
-/// @param isBlocked function, that tells, if Point p blocked
-/// @return Vector of points, that the bullet passes through in correct order
-std::vector<Point> update_bullet(const Bullet*, std::function <bool(const Point&)> = [](const Point& p){return false;});
+/// @brief Get all squares, that are intersected by line segment defined by `current`, `last`, `offset` and `reduced_dir`
+/// @param current square, that bullet is currently in
+/// @param last last square, that bullet will be in
+/// @param offset any Point, whose middle lies on the line (bullet target can be used)
+/// @param reduced_dir (dx, dy) in reduced form (gcd(dx, dy) = 1)
+/// @param isBlocked function, that returns true if square is blocked
+/// @return Vector of squares, that are intersected by the line segment in correct order
+std::vector<Point> ray_marching(const Point&, const Point&, const Point&, const Point&, std::function <bool(const Point&)> = [](const Point& p){return false;});
 
 /// @brief Get the last point of the ray from `start point` to `end point`
 /// @param starting_point 

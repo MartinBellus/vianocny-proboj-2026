@@ -2,13 +2,6 @@
 
 using namespace std;
 
-/// @brief Get all squares, that are intersected by line segment defined by `current`, `last`, `offset` and `reduced_dir`
-/// @param current square, that bullet is currently in
-/// @param last last square, that bullet will be in
-/// @param offset any Point, whose middle lies on the line (bullet target can be used)
-/// @param reduced_dir (dx, dy) in reduced form (gcd(dx, dy) = 1)
-/// @param isBlocked function, that returns true if square is blocked
-/// @return Vector of squares, that are intersected by the line segment in correct order
 vector<Point> ray_marching(const Point& current, const Point& last, const Point& offset, const Point& reduced_dir, function <bool(const Point&)> isBlocked){
     int dx = reduced_dir.x, dy = reduced_dir.y;
     Point norm = reduced_dir.ort();
@@ -55,13 +48,6 @@ vector<Point> ray_marching(const Point& current, const Point& last, const Point&
             break;
     }
     return ret;
-}
-
-vector<Point> update_bullet(const Bullet* bullet, function <bool(const Point&)> isBlocked){
-    Point current = bullet->get_square();
-    Vec2D _last = bullet->get_position() + bullet->get_direction();
-    Point last = Point((int)round(_last.x), (int)round(_last.y));
-    return ray_marching(current, last, bullet->get_target(), bullet->get_reduced_direction(), isBlocked);
 }
 
 Point ray_cast(const Point& source, const Point& dest, function <bool(const Point&)> isBlocked, int range){

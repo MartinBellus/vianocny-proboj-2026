@@ -26,7 +26,7 @@ std::vector<BotID> Bullet::tick(Map& map, BotPositions& bot_positions) {
     std::vector<BotID> hit_bots;
 
     auto blocking_lambda = [&](Point p) { return map.blocks_bullets(p); };
-    std::vector<Point> hit_squares = update_bullet(this, blocking_lambda);
+    std::vector<Point> hit_squares = get_hit_squares(blocking_lambda);
         
     for (Point p : hit_squares) {
         if (!bot_positions.contains_bot(p)) continue;
@@ -44,6 +44,13 @@ std::vector<BotID> Bullet::tick(Map& map, BotPositions& bot_positions) {
     position += direction;
     
     return hit_bots;
+}
+
+std::vector<Point> Bullet::get_hit_squares(std::function<bool(const Point&)> isBlocked){
+    Point current = get_square();
+    Vec2D _last = position + direction;
+    Point last = Point((int)round(_last.x), (int)round(_last.y));
+    return ray_marching(current, last, target, get_reduced_direction(), isBlocked);
 }
 
 Point Bullet::get_reduced_direction() const{
