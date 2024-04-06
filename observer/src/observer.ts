@@ -38,9 +38,10 @@ export interface BotData {
 }
 
 export interface BulletData {
-    position: Point
-    direction: Point
+    position: [number, number]
+    direction: [number, number]
     owner: number
+    id: number
 }
 
 export interface PingData {

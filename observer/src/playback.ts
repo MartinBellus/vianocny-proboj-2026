@@ -1,4 +1,5 @@
 import { Bot } from "./bot";
+import { Bullet } from "./bullet";
 import { playerLayer } from "./canvas";
 import { leaderboard } from "./leaderboard";
 import { GameMap, Turn } from "./observer";
@@ -11,6 +12,7 @@ export default class Playback {
     playInterval: number | null = null;
     playButton: HTMLButtonElement;
     bots: Record<string, Bot> = {};
+    bullets: Record<number, Bullet> = {};
     static turn: Turn;
     static map: GameMap;
     constructor(private data: Turn[], private setSlider: (value: number) => void, slider: HTMLInputElement, private backUrl: string | null) {
@@ -105,23 +107,60 @@ export default class Playback {
         this.setSlider(this.currentTurn);
         // leaderboard(turn.players);
  
-        const updated = new Set()
         console.log(turn);
+        if(this.currentTurn > 0){
+            this.renderBots(turn);
+            this.renderBullets(turn)
+        } else{
+            for (const bot of Object.keys(this.bots)) {
+                this.bots[bot].destroy()
+            }
+            this.bots = {}
+            for (const bullet of Object.keys(this.bullets)) {
+                this.bullets[parseInt(bullet)].destroy()
+            }
+            this.bullets = {}
+        }
+    }
+
+    private renderBots(turn: Turn) {
+        const updated = new Set()
         
         for (const bot of turn.bots) {
-            updated.add(bot.name)
-            if(this.bots[bot.name] == undefined){
-                this.bots[bot.name] = new Bot(bot)
-                playerLayer.add(this.bots[bot.name].shape)               
+            updated.add(bot.name);
+            if (this.bots[bot.name] == undefined) {
+                this.bots[bot.name] = new Bot(bot);
+                playerLayer.add(this.bots[bot.name].shape);
             } else {
-                this.bots[bot.name].move(bot)
+                this.bots[bot.name].move(bot);
             }
         }
 
         for (const bot of Object.keys(this.bots)) {
-            if(updated.has(bot)) continue
-            this.bots[bot].destroy()
-            delete this.bots[bot]
+            if (updated.has(bot)) continue;
+            this.bots[bot].destroy();
+            delete this.bots[bot];
+        }
+    }
+
+    private renderBullets(turn: Turn) {
+        const updated = new Set()
+        
+        for (const bullet of turn.bullets) {
+            updated.add(bullet.id);
+            if(this.bullets[bullet.id] == undefined) {
+                this.bullets[bullet.id] = new Bullet(bullet)
+                playerLayer.add(this.bullets[bullet.id].shape)
+            } else {
+                this.bullets[bullet.id].move(bullet.position)
+            }
+        }
+        
+        for (const bullet of Object.keys(this.bullets)) {
+            const id = parseInt(bullet)
+            if (updated.has(id)) continue;
+            this.bullets[id].destroy();
+            delete this.bullets[id];
         }
     }
 }
