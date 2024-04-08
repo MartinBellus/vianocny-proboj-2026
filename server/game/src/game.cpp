@@ -52,6 +52,8 @@ void Game::run() {
         bot_ptrs.push_back(bot);
     }
     runner.init_observer(map, bot_ptrs);
+
+    spawn_zones();
 }
 
 void Game::game_end() {
@@ -86,6 +88,17 @@ void Game::send_to_observer() {
     // TODO construct vector of all pings
     vector<Ping> pings;
     runner.send_turn_to_observer(map, bot_ptrs, bullets, pings, turn);
+}
+
+void Game::spawn_zones() {
+    // TODO magic constant 5 - zone radius
+    constexpr unsigned ZONE_RADIUS = 5;
+
+    unsigned zone_id_ctr = 1;
+    for(auto [position, score] : map.get_zone_info()) {
+        auto zone = Zone(position, ZONE_RADIUS, zone_id_ctr++, score);
+        zones.push_back(zone);
+    }
 }
 
 
