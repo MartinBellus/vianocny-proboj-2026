@@ -32,7 +32,10 @@ std::vector<BotID> Bullet::tick(Map& map, BotPositions& bot_positions) {
     std::vector<Point> hit_squares = get_hit_squares(blocking_lambda);
         
     for (Point p : hit_squares) {
-        if(map.blocks_bullets(p)) alive = false;
+        if(map.blocks_bullets(p)) {
+            alive = false;
+            break;
+        }
 
         if (!bot_positions.contains_bot(p)) continue;
 
