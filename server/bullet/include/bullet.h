@@ -2,6 +2,7 @@
 
 #include <set>
 #include <vector>
+#include <functional>
 
 #include "bot_positions.h"
 #include "helper_classes.h"
@@ -42,10 +43,6 @@ class Bullet {
     /// @return Point (dx, dy) in reduced form
     Point get_reduced_direction() const;
 
-    /// @brief Get real position of the bullet using orthogonal projection on direction line
-    /// @return position
-    Vec2D get_real_position() const;
-
     /// @brief Get direction of the bullet
     /// @return Direction with magnitude equal to speed
     Vec2D get_direction() const { return direction; }
@@ -61,24 +58,33 @@ class Bullet {
         return {(int)round(position.x), (int)round(position.y)};
     }
 
+    /// @brief Get the target of the bullet
+    Point get_target() const {
+        return target;
+    }
+
     BulletID get_id() const {
         return bullet_id;
     }
 
    private:
-    Vec2D position;
-    Vec2D direction;
-    // TODO add bullet id
+       /// @brief Find all squares, that the bullet passes through after one tick
+       /// @param isBlocked function, that tells, if Point p blocked
+       /// @return Vector of points, that the bullet passes through in correct order
+       std::vector<Point> get_hit_squares(std::function<bool(const Point &)> = [](const Point &p) { return false;});
 
-    float damage;
-    const PlayerID owner_id;
-    const BotID bot_id;
-    float speed;
-    float remaining_range;
-    const Point source;
-    const Point target;
-    std::set<BotID> ignored_bots; // owning bot and bots that were already hit
-    const BulletID bullet_id;
+       Vec2D position;
+       Vec2D direction;
 
-    static unsigned id_counter;
+       float damage;
+       const PlayerID owner_id;
+       const BotID bot_id;
+       float speed;
+       float remaining_range;
+       const Point source;
+       const Point target;
+       std::set<BotID> ignored_bots; // owning bot and bots that were already hit
+       const BulletID bullet_id;
+
+       static unsigned id_counter;
 };
