@@ -126,12 +126,11 @@ void Game::process_respawns(){
 void Game::process_zones(){
     for(auto& zone : zones){
         auto points = zone.tick(bot_positions);
-        
-        for(auto& [bot_id, pts] : points){
-            PlayerID owner = bots[bot_id]->get_owner();
-            players[owner].add_score(pts);
+
+        for(auto &[player, pts] : points) {
+            players[player].add_score(pts);
         }
-        
+
     }
 }
 

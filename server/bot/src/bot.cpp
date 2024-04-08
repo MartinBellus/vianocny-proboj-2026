@@ -48,7 +48,7 @@ std::expected<const Point, unsigned> Bot::change_position(const Point target_pos
     // Add the bot to the new position
     for (int x = new_left_top.x; x <= new_right_bottom.x; x++) {
         for (int y = new_left_top.y; y <= new_right_bottom.y; y++) {
-            bot_positions.add(Point(x, y), bot_id);
+            bot_positions.add(Point(x, y), bot_id, owner_id);
         }
     }
 

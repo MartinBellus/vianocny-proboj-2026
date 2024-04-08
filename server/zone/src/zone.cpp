@@ -1,26 +1,51 @@
 #include "zone.h"
 
-std::vector<std::pair<BotID, int>> Zone::tick(BotPositions& bot_positions){
-    std::vector<std::pair<BotID, int>> score_changes;
-    
-    // iterate over all positions within the radius
-    
-    // TODO decide behaviour, currently just adds 1 point to all bots in the zone
+std::map<PlayerID, int> Zone::get_player_counts(BotPositions& bot_positions) {
+    std::map<PlayerID, int> contained_player_counts;
 
     auto [x,y] = position;
-    
+
+    // iterate over all positions within the radius
+
     for(int i = x - radius; i <= x + radius; i++){
         for(int j = y - radius; j <= y + radius; j++){
             Point p = {i, j};
             if((p - position).euclidean_dist() > radius){
                 continue;
             }
-            
-            auto bot = bot_positions.get_bot(p);
-            if(bot.has_value()){
-                score_changes.push_back({bot.value(), 1});
+
+            auto player = bot_positions.get_owner(p);
+            if(player.has_value()){
+                contained_player_counts[player.value()]++;
             }
         }
     }
+
+    return contained_player_counts;
+}
+
+std::vector<std::pair<PlayerID, int>> Zone::tick(BotPositions& bot_positions){
+    std::vector<std::pair<PlayerID, int>> score_changes;
+
+    int max_count = 0;
+    std::optional<PlayerID> max_count_player_id;
+
+    auto player_counts = get_player_counts(bot_positions);
+
+    for(auto& [id, cnt] : player_counts) {
+        if(cnt > max_count) {
+            max_count = cnt;
+            max_count_player_id = id;
+        }
+        else if(cnt == max_count) {
+            // if there is an equal number of top players, none receives points
+            max_count_player_id = std::nullopt;
+        }
+    }
+
+    if(max_count_player_id.has_value()) {
+        score_changes.emplace_back(max_count_player_id.value(), score);
+    }
+
     return score_changes;
 }
