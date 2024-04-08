@@ -5,14 +5,17 @@
 unsigned Bullet::id_counter = 0;
 
 Bullet::Bullet(const Point& source, const Point& target, float damage,
-               PlayerID owner_id, BotID bot_id, float speed)
+               PlayerID owner_id, BotID bot_id, float speed, unsigned lifetime)
     : source(source),
       target(target),
       damage(damage),
       owner_id(owner_id),
       bot_id(bot_id),
       speed(speed),
-      bullet_id((BulletID) id_counter++)
+      bullet_id((BulletID) id_counter++),
+      alive(true),
+        remaining_turns(lifetime)
+
 
 {
 
@@ -29,6 +32,8 @@ std::vector<BotID> Bullet::tick(Map& map, BotPositions& bot_positions) {
     std::vector<Point> hit_squares = get_hit_squares(blocking_lambda);
         
     for (Point p : hit_squares) {
+        if(map.blocks_bullets(p)) alive = false;
+
         if (!bot_positions.contains_bot(p)) continue;
 
         BotID bot_id = bot_positions.get_bot(p).value();
@@ -40,7 +45,10 @@ std::vector<BotID> Bullet::tick(Map& map, BotPositions& bot_positions) {
         hit_bots.push_back(bot_id);
     }
 
-    remaining_range = std::max(0.0f, remaining_range - speed);
+    remaining_turns--;
+
+    if(remaining_turns <= 0) alive = false;
+
     position += direction;
     
     return hit_bots;

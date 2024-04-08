@@ -20,7 +20,7 @@ class Bullet {
     /// @param owner_id Owner id
     /// @param speed speed
     Bullet(const Point& source, const Point& target, float damage,
-           PlayerID owner_id, BotID bot_id, float speed);
+           PlayerID owner_id, BotID bot_id, float speed, unsigned lifetime);
 
     /// @brief Do a step of the bullet
     /// @return hit bots ordered from the closest
@@ -48,7 +48,7 @@ class Bullet {
     Vec2D get_direction() const { return direction; }
     
     /// @brief Check whether the bullet is still flying
-    virtual bool is_alive() const { return remaining_range > 0; }
+    virtual bool is_alive() const { return alive; }
 
     /// @brief Destructor
     virtual ~Bullet() = 0;
@@ -80,11 +80,12 @@ class Bullet {
        const PlayerID owner_id;
        const BotID bot_id;
        float speed;
-       float remaining_range;
        const Point source;
        const Point target;
        std::set<BotID> ignored_bots; // owning bot and bots that were already hit
        const BulletID bullet_id;
+        unsigned remaining_turns;
+       bool alive;
 
        static unsigned id_counter;
 };
