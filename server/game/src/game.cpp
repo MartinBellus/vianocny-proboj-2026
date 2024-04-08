@@ -252,7 +252,6 @@ void Game::process_bot_turn_shoot(const BotID id, const Turn::ShootTurn turn) {
 
 void Game::process_bot_turn_ping(const BotID id, const Turn::PingPosition turn) {
     // TODO should there be any conditions for pinging?
-    // TODO should opponents be able to see pings in log? might spoil
 
     constexpr unsigned MAX_PING_VALUE = 10;
 
@@ -261,7 +260,9 @@ void Game::process_bot_turn_ping(const BotID id, const Turn::PingPosition turn) 
     const PlayerID owner = bot->get_owner();
 
     if(turn.value > MAX_PING_VALUE){
+        #ifdef SHOW_PINGS_IN_OBSERVER
         cerr << "Bot " << bot->get_bot_name() << " tried to ping with value " << turn.value << " which is too high\n";
+        #endif
         return;
     }
 
@@ -269,7 +270,9 @@ void Game::process_bot_turn_ping(const BotID id, const Turn::PingPosition turn) 
 
     players[owner].add_ping(dst, turn.value, id);
 
+#ifdef SHOW_PINGS_IN_OBSERVER
     cerr << "Bot " << bot->get_bot_name() << " pinged at " << dst.x << ", " << dst.y << " with value " << turn.value << "\n";
+#endif
 }
 
 void Game::process_bot_turns(){

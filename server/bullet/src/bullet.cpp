@@ -22,7 +22,6 @@ Bullet::Bullet(const Point& source, const Point& target, float damage,
     position = Vec2D(source.x, source.y);
     direction = Vec2D(target.x - source.x, target.y - source.y).normalize()*speed;
     ignored_bots.insert(bot_id); // don't hit the bot that fired the bullet
-    // TODO set range
 }
 
 std::vector<BotID> Bullet::tick(Map& map, BotPositions& bot_positions) {
