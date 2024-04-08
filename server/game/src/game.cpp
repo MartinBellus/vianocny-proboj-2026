@@ -292,8 +292,9 @@ void Game::process_bot_turn(const BotID id){
     // TODO add just spawned bullets
     vector<Bullet*> visible_bullets = bot->get_visible_bullets(map, bullets);
 
-    // TODO get pings
-    vector<Ping> pings;
+    Player& player = players[bot->get_owner()];
+
+    vector<Ping> pings = player.get_pings();
 
     auto response = runner.get_bot_turn(bot, map, visible_bots, visible_bullets, pings, turn);
 
