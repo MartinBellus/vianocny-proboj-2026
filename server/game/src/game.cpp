@@ -6,6 +6,7 @@
 #include "shooter_bot.h"
 #include "helper_classes.h"
 #include "ping.h"
+#include "string"
 
 using namespace std;
 
@@ -54,6 +55,11 @@ void Game::run() {
 }
 
 void Game::game_end() {
+    std::map<std::string, int> scores;
+    for(auto& [id, player]:players) {
+        scores[player.get_name()] = player.get_score();
+    }
+    runner.send_scores(scores);
 }
 
 void Game::tick(){
