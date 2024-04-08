@@ -46,6 +46,12 @@ public:
     /// @return TileType at given point or error code if the point is outside of the map
     std::expected<TileType, unsigned> tile_at(const Point&) const;
 
+    /// @brief Get spawn point positions and ???.
+    std::vector<std::pair<Point,int>> get_spawn_info() const {return spawn_info;}
+
+    /// @brief Get zone positions and scores.
+    std::vector<std::pair<Point, int>> get_zone_info() const {return zone_info;}
+
     friend std::expected<Map, unsigned> decode_map(std::string);
 
     friend class Runner;
@@ -54,6 +60,8 @@ protected:
     const unsigned width;
     const unsigned height;
     std::vector<std::vector<TileType>> tiles;
+    std::vector<std::pair<Point,int>> spawn_info;
+    std::vector<std::pair<Point, int>> zone_info;
 };
 
 /// @brief Open `filename` and decode map from it.
