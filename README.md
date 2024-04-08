@@ -49,6 +49,7 @@ Toto je jediná forma komunikácie medzi vašimi botmi. Váš bot môže raz za 
 
 Každý bot dokáže zo svojho stredu vystreliť náboj, ktorý poletí po priamke priamo na cieľové políčko. Následne niekoľko ťahov musí prebíjať, teda nedokáže strieľať.
 Náboj zasiahne eventuálne všetky políčka, ktoré sa pretínajú s polpriamkou začínajúcou v strede bota a prechádzajúcou cez koncový bod. Náboju to ale trvá, preto v jednom kole prejde len časť z týchto políčok. Ak niekedy narazí na hráča alebo stenu, tak svoj let skončí a vyhodnotí sa zasiahnutie cieľa týmto nábojom.
+% TODO toto tiež neplatí - bullety majú range
 
 % obrazom bulletu
 

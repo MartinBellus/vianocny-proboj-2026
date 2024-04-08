@@ -85,8 +85,15 @@ void Game::send_to_observer() {
     for(auto& [id, bot] : bots){
         bot_ptrs.push_back(bot);
     }
-    // TODO construct vector of all pings
     vector<Ping> pings;
+
+    #ifdef SHOW_PINGS_IN_OBSERVER
+        for(auto& [id, player] : players) {
+            auto players_pings = player.get_pings();
+            pings.insert(pings.end(), players_pings.begin(), players_pings.end());
+        }
+    #endif
+
     runner.send_turn_to_observer(map, bot_ptrs, bullets, pings, turn);
 }
 
