@@ -8,5 +8,7 @@ class BasicBullet : public Bullet {
                 PlayerID owner_id, BotID bot_id, float speed, unsigned lifetime)
         : Bullet(source, target, damage, owner_id, bot_id, speed, lifetime){};
 
+    // TODO priradit type bulletkam
+    int get_type() const override { return 1; }
     ~BasicBullet() override = default;
 };

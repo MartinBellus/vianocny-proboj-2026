@@ -32,8 +32,13 @@ namespace client{
         // TODO co vsetko chcu vidiet hraci?
         // position direcition owner_id bot_id
         ret << bullet->get_position().x << " " << bullet->get_position().y << " "
-            << bullet->get_direction().x << " " << bullet->get_direction().y << " "
-            << bullet->get_owner_id() << " " << bullet->get_bot_id();
+            << bullet->get_reduced_direction().x << " " << bullet->get_reduced_direction().y << " "
+            << bullet->get_target().x << " " << bullet->get_target().y << " "
+            << bullet->get_speed() << " "
+            << bullet->get_lifetime() << " "
+            << bullet->get_damage() << " "
+            << bullet->get_type() << " "
+            << bullet->get_owner_id();
 
         return ret.str();
     }

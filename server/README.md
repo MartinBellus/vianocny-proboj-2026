@@ -55,7 +55,15 @@ Header `VISIBLE_BOTS #počet_riadkov`. Nasleduje `#počet_riadkov` riadkov, na k
 
 #### Visible bullets
 
-Header `VISIBLE_BULLETS #počet_riadkov`. Nasleduje `#počet_riadkov` riadkov, každý z nich reprezentuje jeden náboj, na ktorý client dovidí. Ako presne vyzerá riadok nie je ešte šepecifikované.
+Header `VISIBLE_BULLETS #počet_riadkov`. Nasleduje `#počet_riadkov` riadkov, každý z nich reprezentuje jeden náboj, na ktorý client dovidí. Náboj je reprezentovaný 9 číslami `cur_x cur_y dir_x dir_y target_x target_y speed ttl damage bullet_type team_id`.
+- `cur_x cur_y` súradnice, na ktorých sa náboj aktuálne nachádza. Typ: 32 bitový float.
+- `dir_x dir_y` rozdiel `source - target` v základnom tvare (teda `gcd(dir_x, dir_y) = 1`), potrebné na výpočet dráhy náboja. Typ: int
+- `target_x target_y` políčko, na ktoré bol náboj pôvodne vystrelený, potrebné na výpočet dráhy náboja. Náboj toto políčko môže aj preletieť. Typ: int
+- `speed` počet políčok, ktoré prejde náboj za jedno kolo. Typ: 32 bitový float
+- `ttl` ticks to live, počet tickov, ktoré ešte bude tento náboj existovať.
+- `damage` Typ: 32 bitový float
+- `bullet_type` typ náboja
+- `team_id` id tímu, ktorý tento náboj vystrelil
 
 #### Pings
 

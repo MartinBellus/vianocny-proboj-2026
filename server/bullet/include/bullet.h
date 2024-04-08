@@ -46,9 +46,18 @@ class Bullet {
     /// @brief Get direction of the bullet
     /// @return Direction with magnitude equal to speed
     Vec2D get_direction() const { return direction; }
+
+    /// @brief Get number of tiles the bullet travels in one tick
+    float get_speed() const { return speed; }
+
+    /// @brief Get number of remaining turns the bullet will fly
+    float get_lifetime() const { return remaining_turns; }
     
     /// @brief Check whether the bullet is still flying
     virtual bool is_alive() const { return alive; }
+
+    /// @brief Get type of bullet
+    virtual int get_type() const = 0;
 
     /// @brief Destructor
     virtual ~Bullet() = 0;
