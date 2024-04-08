@@ -48,9 +48,9 @@ std::vector<BotID> Bullet::tick(Map& map, BotPositions& bot_positions) {
 
 std::vector<Point> Bullet::get_hit_squares(std::function<bool(const Point&)> isBlocked){
     Point current = get_square();
-    Vec2D _last = position + direction;
-    Point last = Point((int)round(_last.x), (int)round(_last.y));
-    return ray_marching(current, last, target, get_reduced_direction(), isBlocked);
+    Vec2D bullet_finish_pos = position + direction;
+    Point bullet_finish_pos_rounded = Point((int)round(bullet_finish_pos.x), (int)round(bullet_finish_pos.y));
+    return ray_marching(current, bullet_finish_pos_rounded, target, get_reduced_direction(), isBlocked);
 }
 
 Point Bullet::get_reduced_direction() const{
