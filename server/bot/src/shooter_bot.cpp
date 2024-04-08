@@ -33,6 +33,9 @@ ShooterBot::ShooterBot(const std::string& name, const BotID bot_id,
     }
 
 std::expected<Bullet*, unsigned> ShooterBot::shoot(const Point target_position) {
+    if (target_position == position) {
+        return std::unexpected(2);
+    }
     if (shoot_cooldown_remaining > 0) {
         return std::unexpected(1);
     }

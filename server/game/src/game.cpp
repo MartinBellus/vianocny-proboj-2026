@@ -217,7 +217,7 @@ void Game::process_bot_turn_shoot(const BotID id, const Turn::ShootTurn turn) {
     auto response = bot->shoot(dest);
 
     if(!response.has_value()) {
-        const char* errors[] = {"unused", "cooldown"};
+        const char* errors[] = {"unused", "cooldown", "attempt to shoot at own position"};
 
         cerr << "Bot " << bot->get_bot_name() << " failed to shoot: " << errors[response.error()] << "\n";
 

@@ -38,7 +38,7 @@ class Bot {
     /// @brief Try to shoot at the given position.
     /// @param position position to shoot at
     /// @return Bullet if the shoot is successful, otherwise the error code (1 -
-    /// cooldown)
+    /// cooldown, 2 - shooting at own position)
     virtual std::expected<Bullet*, unsigned> shoot(const Point) = 0;
     /// @brief Get the visible points from the bot's position.
     /// @param map current map
