@@ -11,17 +11,22 @@ data_stream Runner::read_player(const string& player, runner::Status& status){
     return runner::read(status);
 }
 
-expected<unsigned, unsigned> Runner::init_player(const string& bot_name, const Map& map, unsigned turn_num){
+expected<unsigned, unsigned> Runner::init_player(const string& bot_name, int bot_id, int team_id, const Map& map, const vector<Zone>& zones, unsigned turn_num){
     data_stream payload;
     runner::Status status;
 
     // TODO create payload
     payload << "INIT " << turn_num << "\n";
+
     // Map info
     payload << client::marshall_map(map);
+
     // Spawn point info (my team id, my bot id, spawn point locations)
+    // TODO placeholder
+    payload << client::marshall_spawn_info(map.get_spawn_info(), bot_id, team_id);
+
     // Zone info (position, radius, owner_id)
-    // TODO info o zonach, spawnpointoch, pocet timov?
+    payload << client::marshall_zones(zones);
 
     runner::sendCommand("TO PLAYER" , {bot_name, "Player init"}, payload.str()); 
     runner::read(status);
@@ -77,7 +82,7 @@ Turn parse_turn(data_stream &data){
 
 expected<Turn, unsigned> Runner::get_bot_turn(const Bot* bot, const Map& map,
         const vector<Bot*>& bots, const vector<Bullet*> &bullets, const vector<Ping>
-        &pings, unsigned turn_num) {
+        &pings, const vector<Zone>& zones, unsigned turn_num) {
     string bot_name = bot->get_bot_name();
     data_stream payload, log;
     runner::Status status;
@@ -105,6 +110,7 @@ expected<Turn, unsigned> Runner::get_bot_turn(const Bot* bot, const Map& map,
     payload << client::marshall_pings(pings);
 
     // TODO info o zonach?
+    payload << client::marshall_zones(zones);
 
     runner::sendCommand("TO PLAYER" , {bot_name, log.str()}, payload.str());
     runner::read(status);

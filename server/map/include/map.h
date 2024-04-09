@@ -54,8 +54,6 @@ public:
 
     friend std::expected<Map, unsigned> decode_map(std::string);
 
-    friend class Runner;
-
 protected:
     const unsigned width;
     const unsigned height;

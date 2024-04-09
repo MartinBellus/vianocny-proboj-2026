@@ -5,6 +5,7 @@
 #include "bullet.h"
 #include "protocol.h"
 #include "ping.h"
+#include "zone.h"
 #include <expected>
 #include <set>
 
@@ -13,11 +14,14 @@ public:
     Runner(){};
     
     /// @brief Sends basic data to bot (map, bot data) and get his class
-    /// @param bot Pointer to bot to be initialized
+    /// @param bot_name Full name of the bot
+    /// @param bot_id
+    /// @param team_id
     /// @param map
+    /// @param zones
     /// @param turn_num
     /// @return Class id or error code
-    std::expected<unsigned, unsigned> init_player(const std::string&, const Map&, unsigned);
+    std::expected<unsigned, unsigned> init_player(const std::string&, int, int, const Map&, const std::vector<Zone>&, unsigned);
 
     /// @brief Sends map data and player data to observer
     /// @param map
@@ -29,11 +33,12 @@ public:
     /// @param visible_bots 
     /// @param visible_bullets 
     /// @param pings 
+    /// @param zones
     /// @param turn_num 
     /// @return Parsed Turn struct or error code
     std::expected<Turn, unsigned> get_bot_turn(const Bot*, const Map&, const
         std::vector<Bot*>&, const std::vector<Bullet*>&, const std::vector<Ping>&,
-        unsigned);
+        const std::vector<Zone>&, unsigned);
 
     // TODO add pings
     /// @brief Sends turn data to observer

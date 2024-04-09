@@ -85,9 +85,11 @@ namespace client{
     /// @warning Ends with newline character
     std::string marshall_zones(const std::vector<Zone>&);
 
-    // TODO
     /// @brief Create string representation of spawn points
+    /// @param spawn_points Pair (coords, team id)
+    /// @param bot_id
+    /// @param team_id
     /// @return Header followed by representation of spawn point (coords, team id)
     /// @warning Ends with newline character
-    std::string marshall_spawn_points();
+    std::string marshall_spawn_info(const std::vector<std::pair<Point, int>>&, int, int);
 };

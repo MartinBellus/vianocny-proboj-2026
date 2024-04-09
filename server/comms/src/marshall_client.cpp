@@ -30,7 +30,6 @@ namespace client{
         data_stream ret;
 
         // TODO co vsetko chcu vidiet hraci?
-        // position direcition owner_id bot_id
         ret << bullet->get_position().x << " " << bullet->get_position().y << " "
             << bullet->get_reduced_direction().x << " " << bullet->get_reduced_direction().y << " "
             << bullet->get_target().x << " " << bullet->get_target().y << " "
@@ -47,7 +46,10 @@ namespace client{
         data_stream ret;
 
         ret << zone.get_position().x << " " << zone.get_position().y << " "
-        << zone.get_radius(); 
+        << zone.get_radius() << " "
+        // TODO add zone score
+        // << zone.get_score(); 
+        << 10;
         // TODO add owner
 
         return ret.str();
@@ -170,5 +172,23 @@ string client::marshall_zones(const vector<Zone>& zones){
     for(unsigned i = 0;i < zones.size(); i++)
         ret << marshall_zone(zones[i]) << "\n";
     
+    return ret.str();
+}
+
+string client::marshall_spawn_info(const vector<pair<Point, int>>& spawn_info, int bot_id, int team_id){
+    data_stream ret;
+
+    // Construct header
+    ret << "SPAWN_INFO " << spawn_info.size() + 1 << "\n";
+
+    // My bot_id and team_id
+    ret << bot_id << " " << team_id << "\n";
+
+    // Spawn info
+    for(unsigned i = 0; i < spawn_info.size(); i++){
+        // TODO mozno aj bot_id
+        ret << spawn_info[i].first.x << " " << spawn_info[i].first.y << " " << spawn_info[i].second << "\n";
+    }
+
     return ret.str();
 }

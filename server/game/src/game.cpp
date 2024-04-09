@@ -158,7 +158,8 @@ void Game::spawn_bot(const DeadBot& dead_bot){
     
     cerr << "Spawning bot " << dead_bot.bot_name << " for player " << players[dead_bot.owner_id].get_name() << "\n";
     
-    auto res = runner.init_player(dead_bot.bot_name, map, turn);
+    // TODO remove placeholder 0
+    auto res = runner.init_player(dead_bot.bot_name, 0, 0, map, zones, turn);
     if(!res.has_value()){
         cerr << "Bot initialization failed\n";
         return;
@@ -299,7 +300,7 @@ void Game::process_bot_turn(const BotID id){
 
     vector<Ping> pings = player.get_pings();
 
-    auto response = runner.get_bot_turn(bot, map, visible_bots, visible_bullets, pings, turn);
+    auto response = runner.get_bot_turn(bot, map, visible_bots, visible_bullets, pings, zones, turn);
 
     if(!response.has_value()) {
         cerr << "Invalid turn response - code " << response.error() << "\n";
