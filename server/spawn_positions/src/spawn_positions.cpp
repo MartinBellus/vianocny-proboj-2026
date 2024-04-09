@@ -5,7 +5,7 @@
 #include <numeric>
 
 namespace {
-    std::vector<std::vector<Point>> get_clusters(std::vector<Point> positions, int k) {
+    std::vector<std::vector<Point>> get_clusters(std::vector<Point> positions, unsigned k) {
         std::vector<bool> used(positions.size(), false); 
         
         std::vector<std::vector<Point>> clusters;
@@ -43,8 +43,8 @@ namespace {
 
 unsigned SpawnPositions::init(std::vector<Point> positions,
                                std::vector<std::vector<BotID>> bot_ids) {
-    int n = positions.size();
-    int k = n / bot_ids.size();
+    unsigned n = positions.size();
+    unsigned k = n / bot_ids.size();
     for (auto &i : bot_ids) {
         if(i.size() != k){
             return 1;
@@ -53,8 +53,8 @@ unsigned SpawnPositions::init(std::vector<Point> positions,
 
     auto clusters = get_clusters(positions, k);
     
-    for(int i=0; i<n/k; i++){
-        for(int j=0; j<k; j++){
+    for(unsigned i=0; i<n/k; i++){
+        for(unsigned j=0; j<k; j++){
             data[bot_ids[i][j]] = clusters[i][j];
         }
     }
