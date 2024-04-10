@@ -33,4 +33,20 @@ class BotPositions {
     void add(const Point& p, BotID bot, PlayerID player) { data[p] = {bot, player}; }
 
     void remove(const Point& p) { data.erase(p); }
+    
+    void clear_rect(const Point& left_top, const Point& right_bottom) {
+        for (int x = left_top.x; x <= right_bottom.x; x++) {
+            for (int y = left_top.y; y <= right_bottom.y; y++) {
+                data.erase(Point(x, y));
+            }
+        }
+    }
+    
+    void fill_rect(const Point& left_top, const Point& right_bottom, BotID bot, PlayerID player) {
+        for (int x = left_top.x; x <= right_bottom.x; x++) {
+            for (int y = left_top.y; y <= right_bottom.y; y++) {
+                data[Point(x, y)] = {bot, player};
+            }
+        }
+    }
 };

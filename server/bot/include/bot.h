@@ -104,6 +104,10 @@ class Bot {
     /// @brief get list of bullets visible by bot
     /// @return set of pointers to visible bullets
     std::vector<Bullet*> get_visible_bullets(const Map& map, const std::set<Bullet*> bullets);
+    
+    /// @brief Called on death, clear the bot from the map
+    void die(BotPositions& bot_positions);
+
 
    protected:
     const std::string name;
@@ -115,4 +119,9 @@ class Bot {
     unsigned short length;
     unsigned short vision_range;
     unsigned short shoot_cooldown_remaining;
+    
+    Point get_left_top(Point center) const { return center - Point(width / 2, length / 2); }
+    Point get_right_bottom(Point center) const { return center + Point((width - 1) / 2, (length - 1) / 2); }
+    Point get_left_top() const { return get_left_top(position); }
+    Point get_right_bottom() const { return get_right_bottom(position); }
 };

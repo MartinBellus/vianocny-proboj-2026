@@ -19,9 +19,8 @@ std::expected<const Point, unsigned> Bot::move(const Point target_position,
 
 std::expected<const Point, unsigned> Bot::change_position(const Point target_position, const Map &map,
                                                           BotPositions &bot_positions) {
-    const Point new_left_top = target_position - Point(width / 2, length / 2);
-    const Point new_right_bottom =
-            target_position + Point((width - 1) / 2, (length - 1) / 2);
+    const Point new_left_top = get_left_top(target_position);
+    const Point new_right_bottom = get_right_bottom(target_position);
 
     // Check if the new position is blocked by walls or other bots
     for (int x = new_left_top.x; x <= new_right_bottom.x; x++) {
@@ -34,23 +33,16 @@ std::expected<const Point, unsigned> Bot::change_position(const Point target_pos
         }
     }
 
-    const Point old_left_top = position - Point(width / 2, length / 2);
-    const Point old_right_bottom =
-            position + Point((width - 1) / 2, (length - 1) / 2);
+    const Point old_left_top = get_left_top();
+    const Point old_right_bottom = get_right_bottom();
 
     // Remove the bot from the old position
-    for (int x = old_left_top.x; x <= old_right_bottom.x; x++) {
-        for (int y = old_left_top.y; y <= old_right_bottom.y; y++) {
-            bot_positions.remove(Point(x, y));
-        }
-    }
+    
+    bot_positions.clear_rect(old_left_top, old_right_bottom);
 
     // Add the bot to the new position
-    for (int x = new_left_top.x; x <= new_right_bottom.x; x++) {
-        for (int y = new_left_top.y; y <= new_right_bottom.y; y++) {
-            bot_positions.add(Point(x, y), bot_id, owner_id);
-        }
-    }
+    
+    bot_positions.fill_rect(new_left_top, new_right_bottom, bot_id, owner_id);
 
     position = target_position;
     return position;
@@ -99,6 +91,10 @@ std::vector<Bullet *> Bot::get_visible_bullets(const Map &map, const std::set<Bu
 Bot::Bot(const std::string &name, const BotID bot_id,
          const PlayerID owner_id)
     : name(name), bot_id(bot_id), owner_id(owner_id){
+}
+
+void Bot::die(BotPositions &bot_positions) {
+    bot_positions.clear_rect(get_left_top(), get_right_bottom());
 }
 
 
