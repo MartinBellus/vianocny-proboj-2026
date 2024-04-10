@@ -23,7 +23,7 @@ expected<unsigned, unsigned> Runner::init_player(const string& bot_name, int bot
 
     // Spawn point info (my team id, my bot id, spawn point locations)
     // TODO placeholder
-    payload << client::marshall_spawn_info(map.get_spawn_info(), bot_id, team_id);
+    payload << client::marshall_spawn_info({}, bot_id, team_id);
 
     // Zone info (position, radius, owner_id)
     payload << client::marshall_zones(zones);
