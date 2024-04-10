@@ -45,11 +45,3 @@ ostream& operator<<(ostream &os, const Point& a){
 int dot(const Point& lhs, const Point& rhs){
     return lhs.x*rhs.x + lhs.y*rhs.y;
 }
-
-int gcd(int a,int b){
-    if(a < b)
-        swap(a,b);
-    if(b == 0)
-        return a;
-    return gcd(b, a%b);
-}

@@ -2,6 +2,7 @@
 
 #include<vector>
 #include<functional>
+#include<numeric>
 
 #include "point.h"
 #include "bullet.h"

@@ -24,5 +24,3 @@ struct Point{
 /// @param rhs 
 /// @return Dot product of `lhs` and `rhs`
 int dot(const Point&, const Point&);
-
-int gcd(int, int);

@@ -1,5 +1,4 @@
 #include "bullet.h"
-
 #include "marching.h"
 
 unsigned Bullet::id_counter = 0;
@@ -65,7 +64,7 @@ std::vector<Point> Bullet::get_hit_squares(std::function<bool(const Point&)> isB
 
 Point Bullet::get_reduced_direction() const{
     Point dir = target - source;
-    int _gcd = gcd(dir.x, dir.y);
+    int _gcd = std::gcd(dir.x, dir.y);
     if(_gcd == 0)
         return Point(0,0);
     return dir/_gcd;
