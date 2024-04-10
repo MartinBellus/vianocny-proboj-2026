@@ -45,6 +45,8 @@ Game::Game(const vector<BotName> &bot_names, const Map& map)
 void Game::run() {
     turn = 0;
 
+    spawn_zones();
+
     process_respawns();
 
     vector<Bot*> bot_ptrs;
@@ -52,8 +54,6 @@ void Game::run() {
         bot_ptrs.push_back(bot);
     }
     runner.init_observer(map, bot_ptrs);
-
-    spawn_zones();
 }
 
 void Game::game_end() {
