@@ -197,6 +197,8 @@ void Game::purge_dead_bots(){
         if(bot->is_alive()){
             new_bots[id] = bot;
         } else {
+            bot->die(bot_positions);
+
             DeadBot dead_bot = DeadBot(id, bot->get_owner(), bot->get_bot_name(), players[bot->get_owner()].get_name(), turn + RESPAWN_PERIOD);
             
             dead_bots.push(dead_bot);
