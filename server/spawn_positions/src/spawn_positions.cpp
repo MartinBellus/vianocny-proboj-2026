@@ -5,8 +5,8 @@
 #include <queue>
 
 namespace {
-std::vector<std::vector<Point>> get_clusters(std::vector<Point> positions,
-                                             std::vector<unsigned> cluster_sizes) {
+std::vector<std::vector<Point>> get_clusters(
+    std::vector<Point> positions, std::vector<unsigned> cluster_sizes) {
     std::vector<bool> used(positions.size(), false);
 
     std::vector<std::vector<Point>> clusters;
@@ -14,6 +14,8 @@ std::vector<std::vector<Point>> get_clusters(std::vector<Point> positions,
     int n = positions.size();
 
     for (int i = 0; i < n; i++) {
+        if (cluster_sizes.size() == clusters.size()) break;
+
         if (used[i]) continue;
 
         std::vector<Point> cluster;
@@ -23,7 +25,7 @@ std::vector<std::vector<Point>> get_clusters(std::vector<Point> positions,
             q;
         q.push({0, i});
 
-        while (cluster.size() < cluster_sizes[i] && !q.empty()) {
+        while (cluster.size() < cluster_sizes[clusters.size()] && !q.empty()) {
             auto [_, idx] = q.top();
             q.pop();
 
