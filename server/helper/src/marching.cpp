@@ -6,7 +6,7 @@ vector<Point> ray_marching(const Point& current, const Point& last, const Point&
     int dx = reduced_dir.x, dy = reduced_dir.y;
     Point norm = reduced_dir.ort();
 
-    if(dx == 0 && dy == 0)
+    if((dx == 0 && dy == 0) || isBlocked(current))
         return {current};
 
     vector<Point> dir;
@@ -26,7 +26,11 @@ vector<Point> ray_marching(const Point& current, const Point& last, const Point&
 
     Point cur = current - offset;
     vector<Point> ret{current}; 
-    int step = cur.manhattan_dist();
+    int step = cur.manhattan_dist()%period;
+
+    if(dot(cur, reduced_dir) < 0)
+        step = period - step;
+
     while(cur != last - offset){
         step++;
         int mn = 1<<30;
@@ -41,11 +45,12 @@ vector<Point> ray_marching(const Point& current, const Point& last, const Point&
 
         cur = nxt;
 
-        if(step%period != skip_mod)
+        if(step%period != skip_mod){
             ret.push_back(cur + offset);
+            if (isBlocked(cur + offset))
+                break;
+        }
 
-        if(isBlocked(cur + offset))
-            break;
     }
     return ret;
 }
@@ -54,7 +59,7 @@ Point ray_cast(const Point& source, const Point& dest, function <bool(const Poin
     int dx = (dest - source).x, dy = (dest - source).y;
     Point norm = Point(dx, dy).ort();
 
-    if(dx == 0 && dy == 0)
+    if((dx == 0 && dy == 0) || isBlocked(source))
         return source;
 
     int _gcd = gcd(abs(dx), abs(dy));
