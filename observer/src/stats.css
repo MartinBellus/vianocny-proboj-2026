@@ -1,0 +1,38 @@
+.stats {
+    position: fixed;
+    right: 0;
+    top: 0;
+    max-width: 20vw;
+    width: 250px;
+    padding: 0.6rem;
+    margin: 10px;
+    border-radius: 0.3rem;
+    background-color: rgb(36, 34, 34);
+    box-shadow: 0 0 5px black;
+    z-index: 10;
+}
+
+.stats h3 {
+    font-size: 1.5rem;
+    margin: 0;
+}
+
+.coords {
+    opacity: 0.5;
+}
+
+.close {
+    border-radius: 50%;
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    width: 1.5rem;
+    height: 1.5rem;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: rgb(114, 25, 25);
+    color: rgb(189, 165, 165);
+    outline: none;
+}
