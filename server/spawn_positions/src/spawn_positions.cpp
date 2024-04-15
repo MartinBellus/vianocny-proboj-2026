@@ -1,4 +1,5 @@
 #include "spawn_positions.h"
+#include <iostream>
 
 #include <cassert>
 #include <numeric>
@@ -49,9 +50,16 @@ std::vector<std::vector<Point>> get_clusters(
 
 unsigned SpawnPositions::init(std::vector<Point> positions,
                               std::vector<std::vector<BotID>> bot_ids) {
+    unsigned n_bots = 0;
     std::vector<unsigned> cluster_sizes;
     for (auto bots : bot_ids) {
+        n_bots += bots.size();
         cluster_sizes.push_back(bots.size());
+    }
+
+    if(n_bots > positions) {
+        std::cerr << "FATAL ERROR: There are more bots than spawnpoints.";
+        exit(1);
     }
 
     auto clusters = get_clusters(positions, cluster_sizes);
