@@ -9,9 +9,9 @@ export function createMap(mapLayer: Konva.Layer, map: GameMap) {
     console.log(map);
     
 
-    for (let i = 0; i < map.width; i++) {
+    for (let i = 0; i < map.height; i++) {
         mapInst.push([])
-        for (let j = 0; j < map.height; j++) {
+        for (let j = 0; j < map.width; j++) {
             mapInst[i].push(new MapTile(map.tiles[i][j].type, j, i))
             grp.add(mapInst[i][j].group)
         }
