@@ -7,6 +7,7 @@
 #include "helper_classes.h"
 #include "ping.h"
 #include "string"
+#include "spawn_positions.h"
 
 using namespace std;
 
@@ -22,6 +23,8 @@ Game::Game(const vector<BotName> &bot_names, const Map& map)
 
         std::map<std::string, PlayerID> player_ids;
         
+        std::map<PlayerID, std::vector<BotID>> bots_by_owner;
+        
         unsigned player_ctr = 0;
         unsigned bot_ctr = 0;
         
@@ -32,14 +35,26 @@ Game::Game(const vector<BotName> &bot_names, const Map& map)
                 player_ids[owner] = (PlayerID) player_ctr++;
             }
 
+            bots_by_owner[player_ids[owner]].push_back((BotID)bot_ctr);
+
             dead_bots.emplace((BotID)bot_ctr++ , player_ids[owner], bot, owner, 0);
             
+            
         }
+        
 
         for(auto& [player, id]: player_ids){
             players[id] = Player(id, player);
         }
-
+        
+        std::vector<std::vector<BotID>> bot_teams;
+        for(auto& [_, bots] : bots_by_owner){
+            bot_teams.push_back(bots);
+        }
+        
+        auto spawn_squares = map.get_spawn_info();
+        
+        spawn_positions.init(spawn_squares, bot_teams);
 }
 
 void Game::run() {
@@ -170,10 +185,12 @@ void Game::spawn_bot(const DeadBot& dead_bot){
     expected<Bot*,unsigned> bot;
     
     // TODO generate bot spawn position (and replace the current Point(0, 0) with it)
+    
+    Point spawn_position = spawn_positions.get_position(dead_bot.bot_id);
 
     switch(bot_class){
         case 1:
-            bot = ShooterBot::make(dead_bot.bot_name, dead_bot.bot_id, dead_bot.owner_id, Point(3, 3), map, bot_positions);
+            bot = ShooterBot::make(dead_bot.bot_name, dead_bot.bot_id, dead_bot.owner_id, spawn_position, map, bot_positions);
             break;
         default:
             cerr << "Invalid bot class : " << bot_class << ", spawning failed\n";

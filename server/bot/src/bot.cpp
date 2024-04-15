@@ -71,6 +71,7 @@ std::set<BotID> Bot::get_visible_bots(const Map &map, const BotPositions &bot_po
 
 std::vector<Bullet *> Bot::get_visible_bullets(const Map &map, const std::set<Bullet *> bullets) {
     // TODO don't forget to also show new bullets
+    // TODO or should all bullets be visible?
     std::vector<Bullet *> result;
 
     // TODO recalculates fov, maybe cache if performance is an issue

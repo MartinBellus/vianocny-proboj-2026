@@ -13,6 +13,7 @@
 #include "player.h"
 #include "runner.h"
 #include "zone.h"
+#include "spawn_positions.h"
 
 class Game{
 public:
@@ -27,7 +28,6 @@ public:
     /// @brief Process one turn of the game.
     void tick();
 
-    // TODO not implemented
     /// @brief Send results to runner and end the game.
     void game_end();
 
@@ -40,6 +40,7 @@ public:
     Map map;
     Runner runner;
     BotPositions bot_positions;
+    SpawnPositions spawn_positions;
     unsigned turn = 0;
     
     void process_respawns();

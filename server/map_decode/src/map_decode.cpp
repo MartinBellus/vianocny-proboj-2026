@@ -42,7 +42,7 @@ expected<Map, unsigned> decode_map(string filename){
                     ret.zone_info.push_back({Point(c, r), tile.value().second});
                     break;
                 case TileType::SPAWN:
-                    ret.spawn_info.push_back({Point(c, r), tile.value().second});
+                    ret.spawn_info.push_back({Point(c, r)});
                     break;
                 default:
                     break;
