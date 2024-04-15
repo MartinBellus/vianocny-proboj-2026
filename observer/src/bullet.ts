@@ -13,6 +13,7 @@ export class Bullet {
             x: data.position[0] * MAP_CELLSIZE,
             y: data.position[1] * MAP_CELLSIZE,
             rotation: angle + 90,
+            opacity: 0
         })
         this.shape.add(new Konva.Rect({
             width: 4,
@@ -27,6 +28,7 @@ export class Bullet {
         this.tween?.finish();
         this.tween = new Konva.Tween({
             node: this.shape,
+            opacity: 1, 
             duration: Playback.turnTime,
             x: newPos[0] * MAP_CELLSIZE,
             y: newPos[1] * MAP_CELLSIZE,
