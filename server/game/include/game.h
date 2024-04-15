@@ -56,6 +56,7 @@ public:
     void process_bot_turn_ping(const BotID, const Turn::PingPosition);
     void send_to_observer();
     void spawn_zones();
+    void purge_bullets();
 };
 
 /// @brief Create `Game` object from config

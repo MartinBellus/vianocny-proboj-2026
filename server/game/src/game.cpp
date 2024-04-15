@@ -92,6 +92,7 @@ void Game::tick(){
     purge_dead_bots();
 
     send_to_observer();
+    purge_bullets();
     turn++;
 }
 
@@ -132,7 +133,9 @@ void Game::process_bullets(){
             bots[hit]->take_damage(bullet);
         }
     }
-    
+}
+
+void Game::purge_bullets() {
     // purge dead bullets
     std::set<Bullet *> new_bullets;
     for(auto& bullet : bullets){
@@ -145,6 +148,7 @@ void Game::process_bullets(){
 
     bullets = new_bullets;
 }
+
 
 void Game::process_respawns(){
     while(!dead_bots.empty()){
