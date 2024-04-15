@@ -57,7 +57,7 @@ unsigned SpawnPositions::init(std::vector<Point> positions,
         cluster_sizes.push_back(bots.size());
     }
 
-    if(n_bots > positions) {
+    if(n_bots > positions.size()) {
         std::cerr << "FATAL ERROR: There are more bots than spawnpoints.";
         exit(1);
     }
