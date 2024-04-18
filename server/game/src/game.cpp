@@ -15,6 +15,8 @@ using namespace std;
 Game::Game(const vector<BotName> &bot_names, const Map& map, int turn_limit, int seed)
     : map(map), bot_positions(map.get_width(), map.get_height()), runner(Runner()), turn_limit(turn_limit){
 
+        std::cerr << "Seed: " << seed << "\n";
+
         auto rng = std::default_random_engine {(unsigned long)seed};
 
         auto bot_names_cp = bot_names;
