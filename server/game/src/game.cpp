@@ -13,10 +13,9 @@ using namespace std;
 
 // TODO handle turn_limit and seed
 Game::Game(const vector<BotName> &bot_names, const Map& map, int turn_limit, int seed)
-    : map(map), bot_positions(map.get_width(), map.get_height()), runner(Runner()){
+    : map(map), bot_positions(map.get_width(), map.get_height()), runner(Runner()), turn_limit(turn_limit){
 
-        auto rd = std::random_device {};
-        auto rng = std::default_random_engine {rd()};
+        auto rng = std::default_random_engine {(unsigned long)seed};
 
         auto bot_names_cp = bot_names;
 

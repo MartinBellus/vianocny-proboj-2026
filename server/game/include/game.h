@@ -44,7 +44,8 @@ public:
     BotPositions bot_positions;
     SpawnPositions spawn_positions;
     unsigned turn = 0;
-    
+    const unsigned turn_limit;
+
     void process_respawns();
     void spawn_bot(const DeadBot&);
     void process_bullets();
