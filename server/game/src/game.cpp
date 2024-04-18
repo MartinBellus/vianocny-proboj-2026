@@ -69,6 +69,14 @@ void Game::run() {
         bot_ptrs.push_back(bot);
     }
     runner.init_observer(map, bot_ptrs);
+
+    mainloop();
+}
+
+void Game::mainloop() {
+    for(turn = 0; turn < turn_limit; turn++) {
+        tick();
+    }
 }
 
 void Game::game_end() {

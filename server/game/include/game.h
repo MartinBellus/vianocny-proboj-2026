@@ -60,6 +60,7 @@ public:
     void send_to_observer();
     void spawn_zones();
     void purge_bullets();
+    void mainloop();
 };
 
 /// @brief Create `Game` object from config
