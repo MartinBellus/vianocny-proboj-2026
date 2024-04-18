@@ -11,11 +11,13 @@
 
 using namespace std;
 
-Game::Game(const vector<BotName> &bot_names, const Map& map)
-    : map(map), bot_positions(map.get_width(), map.get_height()), runner(Runner()){
+// TODO handle turn_limit and seed
+Game::Game(const vector<BotName> &bot_names, const Map& map, int turn_limit, int seed)
+    : map(map), bot_positions(map.get_width(), map.get_height()), runner(Runner()), turn_limit(turn_limit){
 
-        auto rd = std::random_device {};
-        auto rng = std::default_random_engine {rd()};
+        std::cerr << "Seed: " << seed << "\n";
+
+        auto rng = std::default_random_engine {(unsigned long)seed};
 
         auto bot_names_cp = bot_names;
 
@@ -69,6 +71,14 @@ void Game::run() {
         bot_ptrs.push_back(bot);
     }
     runner.init_observer(map, bot_ptrs);
+
+    mainloop();
+}
+
+void Game::mainloop() {
+    for(turn = 0; turn < turn_limit; turn++) {
+        tick();
+    }
 }
 
 void Game::game_end() {
@@ -93,7 +103,6 @@ void Game::tick(){
 
     send_to_observer();
     purge_bullets();
-    turn++;
 }
 
 void Game::send_to_observer() {
@@ -370,18 +379,22 @@ void Game::update_pings(){
     }
 }
 
-expected<Game, unsigned> game_factory(vector<string> players, string map_path){
+expected<Game, unsigned> game_factory(const vector<string>& players, const string& map_path, int turn_limit, int seed){
     const char delimiter = '_';
     auto map = decode_map(map_path);
 
-    if(!map.has_value())
+    if(!map.has_value()){
+        cerr << "Could not load map" << endl;
         return unexpected(1);
+    }
 
     vector<BotName> bots;
     for(auto& player : players){
         size_t delimiter_pos = player.find(delimiter);
-        if(delimiter_pos == string::npos)
+        if(delimiter_pos == string::npos){
+            cerr << "Invalid player name format" << endl;
             return unexpected(2);
+        }
         data_stream player_data(player);
         string team_name;
         unsigned bot_id;
@@ -391,5 +404,5 @@ expected<Game, unsigned> game_factory(vector<string> players, string map_path){
         bots.push_back({player, team_name, (BotID) bot_id});
     }
 
-    return Game(bots, map.value());
+    return Game(bots, map.value(), turn_limit, seed);
 }

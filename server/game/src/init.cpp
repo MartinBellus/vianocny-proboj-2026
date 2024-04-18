@@ -21,18 +21,21 @@ expected<Game, unsigned> init(){
     string map_path;
 
     if(!(data >> map_path)){
-        cerr << "No map file specified in config, aborting" << endl;
+        cerr << "No map file specified in games.json, aborting" << endl;
+        return unexpected(1);
+    }
+
+    int turn_limit;
+
+    if(!(data >> turn_limit)){
+        cerr << "No turn limit specified in games.json, aborting" << endl;
         return unexpected(1);
     }
 
     int seed;
-    if(data >> seed){
-        // TODO replace with mt_random
-        srand(seed);
-    }else{
-        // TODO replace with mt_random
-        srand(time(NULL));
+    if(!(data >> seed)){
+        seed = time(NULL);
     }
 
-    return game_factory(players, map_path);
+    return game_factory(players, map_path, turn_limit, seed);
 }

@@ -4,6 +4,7 @@
 #include "protocol.h"
 #include <iostream>
 #include <string>
+#include <unistd.h>
 
 using namespace std;
 
@@ -17,8 +18,6 @@ int main(){
     }
     Game g = _g.value();
     g.run();
-    for(int i = 0;i < 20;i++)
-        g.tick();
     runner::sendCommand("END");
-    while(1);
+    pause();
 }

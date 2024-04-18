@@ -20,7 +20,9 @@ public:
     /// @brief Game constructor
     /// @param bots list of parsed BotNames
     /// @param map
-    Game(const std::vector<BotName> &bots, const Map &map);
+    /// @param turn_limit
+    /// @param seed
+    Game(const std::vector<BotName> &bots, const Map &map, int, int);
 
     /// @brief Begin the game.
     void run();
@@ -42,7 +44,8 @@ public:
     BotPositions bot_positions;
     SpawnPositions spawn_positions;
     unsigned turn = 0;
-    
+    const unsigned turn_limit;
+
     void process_respawns();
     void spawn_bot(const DeadBot&);
     void process_bullets();
@@ -57,11 +60,14 @@ public:
     void send_to_observer();
     void spawn_zones();
     void purge_bullets();
+    void mainloop();
 };
 
 /// @brief Create `Game` object from config
 /// @param bot_names list of bot names recognized by the runner
 /// @param map_path
+/// @param turn_limit
+/// @param seed (time(NULL) by default)
 /// @return Initialized `Game` object or error code
-std::expected<Game, unsigned> game_factory(std::vector<std::string>,
-                                           std::string);
+std::expected<Game, unsigned> game_factory(const std::vector<std::string>&,
+                                           const std::string&, int, int);
