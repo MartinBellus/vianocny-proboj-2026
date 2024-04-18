@@ -101,7 +101,6 @@ void Game::tick(){
 
     send_to_observer();
     purge_bullets();
-    turn++;
 }
 
 void Game::send_to_observer() {
