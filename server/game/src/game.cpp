@@ -119,7 +119,11 @@ void Game::send_to_observer() {
         }
     #endif
 
-    runner.send_turn_to_observer(map, bot_ptrs, bullets, pings, turn);
+    std::map<string, int> scores;
+    for(auto& [id, player]:players) {
+        scores[player.get_name()] = player.get_score();
+    }
+    runner.send_turn_to_observer(map, bot_ptrs, bullets, pings, scores, turn);
 }
 
 void Game::spawn_zones() {

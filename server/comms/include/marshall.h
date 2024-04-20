@@ -38,6 +38,11 @@ namespace observer{
     /// @brief Create json string representation of spawn points
     /// @return List of spawn points
     std::string marshall_spawn_points();
+
+    /// @brief Create json string representation of player scores
+    /// @param scores 
+    /// @return Dict {player : score}
+    std::string marshall_scores(const std::map<std::string, int>&);
 };
 
 /// @brief Helper namespace for client marshall functions

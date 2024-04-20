@@ -8,6 +8,7 @@
 #include "zone.h"
 #include <expected>
 #include <set>
+#include <map>
 
 class Runner{
 public:
@@ -46,8 +47,9 @@ public:
     /// @param bots
     /// @param bullets
     /// @param pings
+    /// @param scores
     /// @param turn_num
-    void send_turn_to_observer(const Map&, const std::vector<Bot*>&, const std::set<Bullet*>&, const std::vector<Ping>&, unsigned);
+    void send_turn_to_observer(const Map&, const std::vector<Bot*>&, const std::set<Bullet*>&, const std::vector<Ping>&, const std::map<std::string,int>&, unsigned);
 
     /// @brief Sends scores after game ends
     /// @param scores Map of player names and their scores 

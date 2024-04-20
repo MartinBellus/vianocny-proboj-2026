@@ -134,3 +134,15 @@ string observer::marshall_zones(const vector<Zone>& zones){
     ss << "]";
     return ss.str();
 }
+
+string observer::marshall_scores(const map<string, int>& scores){
+    stringstream ss;
+    ss << "{";
+    for(auto it = scores.begin(); it != scores.end(); it++){
+        ss << "\"" << it->first << "\":" << it->second;
+        if(it != --scores.end())
+            ss << ",";
+    }
+    ss << "}";
+    return ss.str();
+}

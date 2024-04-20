@@ -167,7 +167,8 @@ void Runner::init_observer(const Map& map, const vector<Bot*> &bots){
     }
 }
 
-void Runner::send_turn_to_observer(const Map& map, const vector<Bot*> &bots, const set<Bullet*> &bullets, const vector<Ping> &pings, unsigned turn_num){
+void Runner::send_turn_to_observer(const Map& mapa, const vector<Bot*> &bots,
+    const set<Bullet*> &bullets, const vector<Ping> &pings, const map<string, int>& scores, unsigned turn_num){
     data_stream payload;
     runner::Status status;
 
@@ -187,11 +188,14 @@ void Runner::send_turn_to_observer(const Map& map, const vector<Bot*> &bots, con
     payload << "\"bullets\":" << observer::marshall_bullets(bullets) << ",";
 
     // Pings info
-    payload << "\"pings\":" << observer::marshall_pings(pings);
+    payload << "\"pings\":" << observer::marshall_pings(pings) << ",";
 
     // Zones
 
     // Spawn points
+
+    // Scores
+    payload << "\"scores\":" << observer::marshall_scores(scores);
 
     payload << "}\n";
     
