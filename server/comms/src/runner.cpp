@@ -22,14 +22,12 @@ expected<unsigned, unsigned> Runner::init_player(const string& bot_name,
     int delim_pos = bot_name.find(delim);
     int bot_id = stoi(bot_name.substr(delim_pos+1));
 
-    // TODO create payload
     payload << "INIT " << turn_num << "\n";
 
     // Map info
     payload << client::marshall_map(map);
 
     // Spawn point info (my team id, my bot id, spawn point locations)
-    // TODO placeholder
     payload << client::marshall_spawn_info(spawn_info, bot_id, team_id);
 
     // Zone info (position, radius, owner_id)
@@ -98,17 +96,18 @@ expected<Turn, unsigned> Runner::get_bot_turn(const Bot* bot, const Map& map,
     runner::Status status;
     log << "[STARTING TURN " << turn_num << "]";
 
-    // TODO construct payload
     payload << "TURN " << turn_num << "\n";
     // My bot info
     payload << client::marshall_my_bot(bot);
 
     // Visible points
+    /* Netreba to posielat
     vector<Point> _visible_points = bot->get_visible(map), visible_points;
     for(auto p : _visible_points)
         if(map.is_inside(p)) visible_points.push_back(p);
 
     payload << client::marshall_visible_points(visible_points);
+    */
 
     // Visible bots
     payload << client::marshall_visible_bots(bots);
@@ -119,7 +118,7 @@ expected<Turn, unsigned> Runner::get_bot_turn(const Bot* bot, const Map& map,
     // Teammate pings
     payload << client::marshall_pings(pings);
 
-    // TODO info o zonach?
+    // Zones    
     payload << client::marshall_zones(zones);
 
     runner::sendCommand("TO PLAYER" , {bot_name, log.str()}, payload.str());
@@ -145,7 +144,7 @@ void Runner::init_observer(const Map& map, const vector<Bot*> &bots){
     data_stream payload;
     runner::Status status;
 
-    // TODO construct payload
+    // Construct payload
     payload << "{";
 
     // Turn number
@@ -161,11 +160,10 @@ void Runner::init_observer(const Map& map, const vector<Bot*> &bots){
     payload << "\"bullets\":null" << ",";
 
     // Pings info
-    payload << "\"pings\":null";
+    payload << "\"pings\":null" << ",";
 
-    // Zones
-
-    // Spawn points
+    // Scores
+    payload << "\"scores\":null";
 
     payload << "}\n";
     
@@ -182,7 +180,7 @@ void Runner::send_turn_to_observer(const Map& mapa, const vector<Bot*> &bots,
     data_stream payload;
     runner::Status status;
 
-    // TODO construct payload
+    // Construct payload
     payload << "{";
 
     // Turn number
@@ -199,10 +197,6 @@ void Runner::send_turn_to_observer(const Map& mapa, const vector<Bot*> &bots,
 
     // Pings info
     payload << "\"pings\":" << observer::marshall_pings(pings) << ",";
-
-    // Zones
-
-    // Spawn points
 
     // Scores
     payload << "\"scores\":" << observer::marshall_scores(scores);

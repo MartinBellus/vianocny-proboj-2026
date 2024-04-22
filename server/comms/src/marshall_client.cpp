@@ -186,7 +186,6 @@ string client::marshall_spawn_info(const vector<pair<Point, int>>& spawn_info, i
 
     // Spawn info
     for(unsigned i = 0; i < spawn_info.size(); i++){
-        // TODO mozno aj bot_id
         ret << spawn_info[i].first.x << " " << spawn_info[i].first.y << " " << spawn_info[i].second << "\n";
     }
 

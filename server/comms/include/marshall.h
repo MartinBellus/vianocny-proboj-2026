@@ -34,11 +34,6 @@ namespace observer{
     /// @return List of zones
     std::string marshall_zones(const std::vector<Zone>&);
 
-    // TODO
-    /// @brief Create json string representation of spawn points
-    /// @return List of spawn points
-    std::string marshall_spawn_points();
-
     /// @brief Create json string representation of player scores
     /// @param scores 
     /// @return Dict {player : score}
