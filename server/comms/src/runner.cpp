@@ -199,7 +199,7 @@ void Runner::send_turn_to_observer(const Map& mapa, const vector<Bot*> &bots,
     payload << "\"pings\":" << observer::marshall_pings(pings) << ",";
 
     // Scores
-    payload << "\"scores\":" << observer::marshall_scores(scores);
+    payload << "\"players\":" << observer::marshall_scores(scores);
 
     payload << "}\n";
     
