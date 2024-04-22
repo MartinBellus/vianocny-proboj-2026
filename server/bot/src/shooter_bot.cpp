@@ -13,15 +13,32 @@ namespace ShooterBotStats {
     constexpr unsigned BULLET_LIFETIME = 5;
 }
 
-std::expected<Bot *, unsigned> ShooterBot::make(const std::string &name, const BotID bot_id, const PlayerID owner_id,
+std::expected<Bot *, std::vector<BotID>> ShooterBot::make(const std::string &name, const BotID bot_id, const PlayerID owner_id,
     const Point position, const Map& map, BotPositions &bot_positions) {
-    Bot* res = new ShooterBot(name, bot_id, owner_id);
+    ShooterBot* res = new ShooterBot(name, bot_id, owner_id);
 
     auto ret = res->change_position(position, map, bot_positions);
 
-    if(!ret.has_value()) return std::unexpected(ret.error());
+    if(!ret.has_value()) {
+        // i know incredibly ugly
+        std::vector<BotID> err;
+        if(ret.error() == 2) return std::unexpected(err);
+        const Point new_left_top = res->get_left_top(position);
+        const Point new_right_bottom = res->get_right_bottom(position);
 
-    return res;
+        // Check if the new position is blocked by walls or other bots
+        for (int x = new_left_top.x; x <= new_right_bottom.x; x++) {
+            for (int y = new_left_top.y; y <= new_right_bottom.y; y++) {
+                auto content = bot_positions.get_bot(Point(x, y));
+                if (content.has_value() && content.value() != bot_id)
+                    err.push_back(bot_id);
+            }
+        }
+
+        return std::unexpected(err);
+    }
+
+    return (Bot*)res;
 }
 
 ShooterBot::ShooterBot(const std::string& name, const BotID bot_id,

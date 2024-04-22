@@ -199,7 +199,7 @@ void Game::spawn_bot(const DeadBot& dead_bot){
     
     unsigned bot_class = res.value();
 
-    expected<Bot*,unsigned> bot;
+    expected<Bot*,std::vector<BotID>> bot;
     
     Point spawn_position = spawn_positions.get_position(dead_bot.bot_id);
 
@@ -213,7 +213,12 @@ void Game::spawn_bot(const DeadBot& dead_bot){
     }
 
     if(!bot.has_value()) {
-        cerr << "SERVER ERROR : Failed to instantiate bot object - error " << bot.error() <<"\n";
+        if(bot.error().empty()) cerr << "SERVER ERROR : Failed to instantiate bot object - intersects wall \n";
+        else {
+            for(auto botid : bot.error()) {
+                bots[botid]->kill();
+            }
+        }
         return;
     }
     

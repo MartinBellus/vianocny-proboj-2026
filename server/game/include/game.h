@@ -61,6 +61,7 @@ public:
     void spawn_zones();
     void purge_bullets();
     void mainloop();
+    void clear_spawnpoint(Point position);
 };
 
 /// @brief Create `Game` object from config

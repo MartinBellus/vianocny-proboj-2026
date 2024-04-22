@@ -108,6 +108,8 @@ class Bot {
     /// @brief Called on death, clear the bot from the map
     void die(BotPositions& bot_positions);
 
+    void kill() { hp = 0;}
+
 
    protected:
     const std::string name;
