@@ -188,7 +188,10 @@ void Game::spawn_bot(const DeadBot& dead_bot){
     
     cerr << "Spawning bot " << dead_bot.bot_name << " for player " << players[dead_bot.owner_id].get_name() << "\n";
     
-    auto res = runner.init_player(dead_bot.bot_name, (int)dead_bot.owner_id, map, zones, {}, turn);
+    // TODO make spawn_info
+    std::vector<std::pair<Point, int>> spawn_info;
+
+    auto res = runner.init_player(dead_bot.bot_name, (int)dead_bot.owner_id, map, zones, spawn_info, turn);
     if(!res.has_value()){
         cerr << "Bot initialization failed\n";
         return;
