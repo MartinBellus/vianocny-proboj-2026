@@ -126,6 +126,13 @@ Observer dostáva pred začiatkom hry a na konci každého kola stav hry repreze
                 "player" : int
             }
             ...
+        ],
+        "scores" : [
+            {
+                "team" : str,
+                "score" : int
+            },
+            ...
         ]
     }
 }
