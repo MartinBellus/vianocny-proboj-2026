@@ -142,7 +142,7 @@ string observer::marshall_scores(const map<string, int>& scores){
         ss << "{";
         ss << "\"player\":\"" << it->first << "\",";
         ss << "\"score\":" << it->second;
-        ss << "}"
+        ss << "}";
         if(it != --scores.end())
             ss << ",";
     }
