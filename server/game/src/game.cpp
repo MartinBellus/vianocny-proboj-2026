@@ -11,7 +11,6 @@
 
 using namespace std;
 
-// TODO handle turn_limit and seed
 Game::Game(const vector<BotName> &bot_names, const Map& map, int turn_limit, int seed)
     : map(map), bot_positions(map.get_width(), map.get_height()), runner(Runner()), turn_limit(turn_limit){
 
@@ -190,8 +189,7 @@ void Game::spawn_bot(const DeadBot& dead_bot){
     
     cerr << "Spawning bot " << dead_bot.bot_name << " for player " << players[dead_bot.owner_id].get_name() << "\n";
     
-    // TODO remove placeholder 0
-    auto res = runner.init_player(dead_bot.bot_name, 0, 0, map, zones, turn);
+    auto res = runner.init_player(dead_bot.bot_name, (int)dead_bot.bot_id, (int)dead_bot.owner_id, map, zones, turn);
     if(!res.has_value()){
         cerr << "Bot initialization failed\n";
         return;

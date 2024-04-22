@@ -21,7 +21,6 @@ public:
 
     void set_score(const int new_score) { score = new_score; }
     void add_score(const int new_score) { score += new_score; }
-    // TODO might want to return next_pings depending on move order
     std::vector<Ping> get_pings() { return pings; }
     
     void add_ping(Point position, unsigned value, BotID bot){
