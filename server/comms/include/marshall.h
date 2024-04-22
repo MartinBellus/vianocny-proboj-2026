@@ -91,5 +91,5 @@ namespace client{
     /// @param team_id
     /// @return Header followed by representation of spawn point (coords, team id)
     /// @warning Ends with newline character
-    std::string marshall_spawn_info(const std::vector<std::pair<Point, int>>&, int, int);
+    std::string marshall_spawn_info(const std::vector<std::pair<Point, PlayerID>>&, int, int);
 };

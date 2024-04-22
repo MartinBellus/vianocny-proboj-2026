@@ -12,7 +12,7 @@ data_stream Runner::read_player(const string& player, runner::Status& status){
 }
 
 expected<unsigned, unsigned> Runner::init_player(const string& bot_name,
-    int team_id, const Map& map, const vector<Zone>& zones, const vector<pair<Point, int>>& spawn_info, unsigned turn_num){
+    int team_id, const Map& map, const vector<Zone>& zones, const vector<pair<Point, PlayerID>>& spawn_info, unsigned turn_num){
 
     const char delim = '_';
 

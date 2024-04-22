@@ -38,6 +38,8 @@ Game::Game(const vector<BotName> &bot_names, const Map& map, int turn_limit, int
 
             bots_by_owner[player_ids[owner]].push_back((BotID)bot_ctr);
 
+            bot_owners[(BotID)bot_ctr] = player_ids[owner];
+
             dead_bots.emplace((BotID)bot_ctr++ , player_ids[owner], bot, owner, 0);
             
             
@@ -189,7 +191,12 @@ void Game::spawn_bot(const DeadBot& dead_bot){
     cerr << "Spawning bot " << dead_bot.bot_name << " for player " << players[dead_bot.owner_id].get_name() << "\n";
     
     // TODO make spawn_info
-    std::vector<std::pair<Point, int>> spawn_info;
+    auto& mp = spawn_positions.dump_data();
+    std::vector<std::pair<Point, PlayerID>> spawn_info;
+
+    for(auto i:mp) {
+        spawn_info.emplace_back(i.second, bot_owners[i.first]);
+    }
 
     auto res = runner.init_player(dead_bot.bot_name, (int)dead_bot.owner_id, map, zones, spawn_info, turn);
     if(!res.has_value()){

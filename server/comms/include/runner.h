@@ -23,7 +23,7 @@ public:
     /// @param spawn_info
     /// @param turn_num
     /// @return Class id or error code
-    std::expected<unsigned, unsigned> init_player(const std::string&, int, const Map&, const std::vector<Zone>&, const std::vector<std::pair<Point, int>>&, unsigned);
+    std::expected<unsigned, unsigned> init_player(const std::string&, int, const Map&, const std::vector<Zone>&, const std::vector<std::pair<Point, PlayerID>>&, unsigned);
 
     /// @brief Sends map data and player data to observer
     /// @param map

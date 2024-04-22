@@ -20,4 +20,5 @@ public:
     
     /// @brief get spawn position of bot
     Point get_position(const BotID bot_id) const;
+    const std::map<BotID, Point> dump_data(){return data;}
 };

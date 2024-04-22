@@ -39,6 +39,7 @@ public:
     std::map<PlayerID, Player> players;
     std::set<Bullet *> bullets;
     std::vector<Zone> zones;
+    std::map<BotID, PlayerID> bot_owners;
     Map map;
     Runner runner;
     BotPositions bot_positions;

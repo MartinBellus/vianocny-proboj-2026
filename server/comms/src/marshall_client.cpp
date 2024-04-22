@@ -175,7 +175,7 @@ string client::marshall_zones(const vector<Zone>& zones){
     return ret.str();
 }
 
-string client::marshall_spawn_info(const vector<pair<Point, int>>& spawn_info, int bot_id, int team_id){
+string client::marshall_spawn_info(const vector<pair<Point, PlayerID>>& spawn_info, int bot_id, int team_id){
     data_stream ret;
 
     // Construct header
@@ -186,7 +186,7 @@ string client::marshall_spawn_info(const vector<pair<Point, int>>& spawn_info, i
 
     // Spawn info
     for(unsigned i = 0; i < spawn_info.size(); i++){
-        ret << spawn_info[i].first.x << " " << spawn_info[i].first.y << " " << spawn_info[i].second << "\n";
+        ret << spawn_info[i].first.x << " " << spawn_info[i].first.y << " " << (int)spawn_info[i].second << "\n";
     }
 
     return ret.str();
