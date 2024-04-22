@@ -38,7 +38,7 @@ controls.style.display = 'none';
 
 fileInput.addEventListener('change', async () => {
   const game = await loadGame(fileInput.files![0])
-  init(game)
+  await init(game)
 })
 
 function setSlider(value: number) {
@@ -52,20 +52,20 @@ const urlParams = new URLSearchParams(window.location.search);
 if (urlParams.get('file')) {
   fetch(urlParams.get('file')!).then(async (response) => {
     const game = await loadGame(await response.blob());
-    const playback = init(game)
+    const playback = await init(game)
     if (urlParams.get('autoplay')) {
       playback.togglePlay();
     }
   })
 }
 
-function init(game: Turn[]): Playback {
+async function init(game: Turn[]): Promise<Playback> {
   turnSlider.style.display = 'flex';
-    createCanvas('canvas', game);
-    slider.max = game.length.toString();
-    setSlider(0);
-    const playback = new Playback(game, setSlider, slider, urlParams.get('back'));
-    controls.style.display = 'flex';
-    fileInput.parentElement!.remove();
-    return playback
+  await createCanvas('canvas', game);
+  slider.max = game.length.toString();
+  setSlider(0);
+  const playback = new Playback(game, setSlider, slider, urlParams.get('back'));
+  controls.style.display = 'flex';
+  fileInput.parentElement!.remove();
+  return playback
 }

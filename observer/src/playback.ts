@@ -1,7 +1,8 @@
-import { Bot } from "./bot";
+import { Bot, botStats } from "./bot";
 import { Bullet } from "./bullet";
 import { playerLayer } from "./canvas";
 import { leaderboard } from "./leaderboard";
+import { mapTiles } from "./map";
 import { GameMap, Turn } from "./observer";
 
 
@@ -111,6 +112,7 @@ export default class Playback {
         if(this.currentTurn > 0){
             this.renderBots(turn);
             this.renderBullets(turn)
+            this.renderPings(turn)
         } else{
             for (const bot of Object.keys(this.bots)) {
                 this.bots[bot].destroy()
@@ -161,6 +163,20 @@ export default class Playback {
             if (updated.has(id)) continue;
             this.bullets[id].destroy();
             delete this.bullets[id];
+        }
+    }
+
+    private renderPings(turn: Turn) {
+        
+        for (let i = 0; i < Playback.map.width; i++) {
+            for (let j = 0; j < Playback.map.height; j++) {
+
+            }
+        }
+        // const selectedBot = botStats.selectedBotName?.split('_')[0]
+        for (const ping of turn.pings) {
+            console.log(ping);
+
         }
     }
 }

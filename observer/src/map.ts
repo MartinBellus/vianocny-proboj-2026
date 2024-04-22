@@ -3,17 +3,20 @@ import { GameMap, TileType } from "./observer";
 
 
 export const MAP_CELLSIZE = 20;
-export function createMap(mapLayer: Konva.Layer, map: GameMap) {
+export const mapTiles: MapTile[][] = [];
+
+let images: any[] = ['/grass.png', '/wall.png', '/water.png', '/bush.png', '/grass.png', '/grass.png']
+export async function createMap(mapLayer: Konva.Layer, map: GameMap) {
     const grp = new Konva.Group();
-    const mapInst: MapTile[][] = [];
-    console.log(map);
+    images = images.map(getImage)
+    images = await Promise.all(images)
     
 
     for (let i = 0; i < map.height; i++) {
-        mapInst.push([])
+        mapTiles.push([])
         for (let j = 0; j < map.width; j++) {
-            mapInst[i].push(new MapTile(map.tiles[i][j].type, j, i))
-            grp.add(mapInst[i][j].group)
+            mapTiles[i].push(new MapTile(map.tiles[i][j].type, j, i))
+            grp.add(mapTiles[i][j].group)
         }
     }
 
@@ -21,11 +24,23 @@ export function createMap(mapLayer: Konva.Layer, map: GameMap) {
     mapLayer.add(grp);
 }
 
+async function getImage(src: string): Promise<Konva.Image> {
+    return new Promise(resolve=> {
+        Konva.Image.fromURL(src, (img)=> {
+            img.cache()
+            img.width(MAP_CELLSIZE)
+            img.height(MAP_CELLSIZE)
+            resolve(img)
+        })
+    })
+}
+
+
 
 export class MapTile {
     group: Konva.Group
     size = MAP_CELLSIZE
-    pingText: Konva.Text
+    pingText!: Konva.Text
     constructor(type: TileType, x: number, y: number) {
         this.group = new Konva.Group({
             x: x * this.size,
@@ -33,12 +48,14 @@ export class MapTile {
             width: this.size,
             height: this.size,
         });
-        const img = new Konva.Rect({
+
+        console.log(type);
+        
+        const img = images[type].clone({
             x: -this.size / 2,
             y: -this.size / 2,
             width: this.size,
-            height: this.size,
-            fill: this.getColor(type)
+            height: this.size
         })
         const pingText = new Konva.Text({
             fill: 'black',
@@ -56,19 +73,6 @@ export class MapTile {
         this.pingText = pingText
 
         this.group.add(img, pingText)
-    }
-
-    getColor(type: TileType) {
-        switch(type){
-            case 3:
-                return 'green'
-            case 0:
-                return 'gray'
-            case 1:
-                return 'white'
-            case 2:
-                return 'lightblue'
-        }
     }
 
     setPing(value: number | undefined) {

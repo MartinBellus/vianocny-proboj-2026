@@ -4,7 +4,7 @@ import { MAP_CELLSIZE, createMap } from './map';
 
 export let playerLayer: Konva.Layer
 
-export function createCanvas (id: string, data: Turn[]): Konva.Stage {
+export async function createCanvas (id: string, data: Turn[]): Promise<Konva.Stage> {
     const stage = new Konva.Stage({
         container: document.getElementById(id)! as HTMLDivElement,
         width: window.innerWidth,
@@ -18,7 +18,7 @@ export function createCanvas (id: string, data: Turn[]): Konva.Stage {
     playerLayer = new Konva.Layer();
 
     stage.add(mapLayer, playerLayer);
-    createMap(mapLayer, data[0].map);
+    await createMap(mapLayer, data[0].map);
     const minScale = Math.min(window.innerHeight / (MAP_CELLSIZE * data[0].map.height), window.innerWidth / (MAP_CELLSIZE * data[0].map.width));
     stage.position({ x: (stage.width() - data[0].map.width * MAP_CELLSIZE * minScale) / 2, y: 0 });
   

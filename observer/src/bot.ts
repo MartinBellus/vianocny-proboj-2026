@@ -8,18 +8,21 @@ import './stats.css'
 export class Bot {
     shape: Konva.Group
     tween?: Konva.Tween
+    private lastPos = [0,0]
     constructor(private data: BotData) {
         this.shape = new Konva.Group({
             x: data.position[0] * MAP_CELLSIZE,
             y: data.position[1] * MAP_CELLSIZE
         })
-
-        const body = new Konva.Rect({
-            fill: 'red',
+        const img = new Image();
+        img.src = '/bot.png'
+        const body = new Konva.Image({
+            // fill: 'red',
             x: -data.width / 2 * MAP_CELLSIZE,
             y: -data.length / 2 * MAP_CELLSIZE,
             width: data.width * MAP_CELLSIZE,
-            height: data.length * MAP_CELLSIZE
+            height: data.length * MAP_CELLSIZE,
+            image: img
         })
 
         const head = new Konva.Circle({
@@ -33,6 +36,7 @@ export class Bot {
             botStats.html(this.data)
         })
 
+        this.lastPos = data.position
         this.shape.add(body, head)
     }
 
@@ -42,6 +46,10 @@ export class Bot {
         if(botStats.selectedBotName == this.data.name){
             botStats.html(newData)
         }
+        const delta = {
+            x: this.lastPos[0] - newData.position[0],
+            y: this.lastPos[1] - newData.position[1]
+        }
         this.tween?.finish()
         if(!animate) {
             this.shape.position({
@@ -50,14 +58,17 @@ export class Bot {
             })
             return
         }
-
+        this.shape.rotation(Math.atan2(delta.y, delta.x) * 180 / Math.PI - 90)
+            
         this.tween = new Konva.Tween({
             node: this.shape,
             x: newData.position[0] * MAP_CELLSIZE,
             y: newData.position[1] * MAP_CELLSIZE,
+            rotation: Math.atan2(delta.y, delta.x) * 180 / Math.PI - 90,
             duration: Playback.turnTime
         })
         this.tween.play()
+        this.lastPos = newData.position
     }
 
     public destroy() {
@@ -96,7 +107,7 @@ class BotStats {
     }
 }
 
-let botStats : BotStats
+export let botStats : BotStats
 setTimeout(() => {
     botStats = new BotStats('stats')
 }, 10);

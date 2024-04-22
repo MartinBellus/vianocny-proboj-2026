@@ -7,6 +7,7 @@ export interface Turn {
     bots: BotData[];
     bullets: BulletData[];
     pings: PingData[];
+    
 }
 
 export interface Player {
