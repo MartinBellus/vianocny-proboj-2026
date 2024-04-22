@@ -74,7 +74,6 @@ std::vector<Bullet *> Bot::get_visible_bullets(const Map &map, const std::set<Bu
     // TODO or should all bullets be visible?
     std::vector<Bullet *> result;
 
-    // TODO recalculates fov, maybe cache if performance is an issue
     auto visible_positions = get_visible(map);
     std::set<Point> visible_position_set(visible_positions.begin(), visible_positions.end());
 

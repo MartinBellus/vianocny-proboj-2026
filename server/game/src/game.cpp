@@ -92,7 +92,6 @@ void Game::tick(){
     
     cerr << "\n\n Turn " << turn << "\n\n";
     
-    // TODO decide order of actions
     process_bullets();
     process_respawns();
     process_zones();
@@ -198,8 +197,6 @@ void Game::spawn_bot(const DeadBot& dead_bot){
     unsigned bot_class = res.value();
 
     expected<Bot*,unsigned> bot;
-    
-    // TODO generate bot spawn position (and replace the current Point(0, 0) with it)
     
     Point spawn_position = spawn_positions.get_position(dead_bot.bot_id);
 
@@ -369,7 +366,6 @@ void Game::process_bot_turn(const BotID id){
         process_bot_turn_ping(id, ping);
     }
 
-    // TODO determine when to call tick
     bot->tick();
 }
 
