@@ -106,7 +106,7 @@ export default class Playback {
         const turn = this.data[this.currentTurn];
         Playback.turn = turn;
         this.setSlider(this.currentTurn);
-        // leaderboard(turn.players);
+        leaderboard(turn.players);
  
         console.log(turn);
         if(this.currentTurn > 0){
