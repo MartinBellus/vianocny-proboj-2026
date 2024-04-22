@@ -9,6 +9,7 @@
 #include <expected>
 #include <set>
 #include <map>
+#include <utility>
 
 class Runner{
 public:
@@ -16,13 +17,13 @@ public:
     
     /// @brief Sends basic data to bot (map, bot data) and get his class
     /// @param bot_name Full name of the bot
-    /// @param bot_id
     /// @param team_id
     /// @param map
     /// @param zones
+    /// @param spawn_info
     /// @param turn_num
     /// @return Class id or error code
-    std::expected<unsigned, unsigned> init_player(const std::string&, int, int, const Map&, const std::vector<Zone>&, unsigned);
+    std::expected<unsigned, unsigned> init_player(const std::string&, int, const Map&, const std::vector<Zone>&, const std::vector<std::pair<Point, int>>&, unsigned);
 
     /// @brief Sends map data and player data to observer
     /// @param map
@@ -41,7 +42,6 @@ public:
         std::vector<Bot*>&, const std::vector<Bullet*>&, const std::vector<Ping>&,
         const std::vector<Zone>&, unsigned);
 
-    // TODO add pings
     /// @brief Sends turn data to observer
     /// @param map
     /// @param bots

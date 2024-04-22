@@ -11,9 +11,16 @@ data_stream Runner::read_player(const string& player, runner::Status& status){
     return runner::read(status);
 }
 
-expected<unsigned, unsigned> Runner::init_player(const string& bot_name, int bot_id, int team_id, const Map& map, const vector<Zone>& zones, unsigned turn_num){
+expected<unsigned, unsigned> Runner::init_player(const string& bot_name,
+    int team_id, const Map& map, const vector<Zone>& zones, const vector<pair<Point, int>>& spawn_info, unsigned turn_num){
+
+    const char delim = '_';
+
     data_stream payload;
     runner::Status status;
+
+    int delim_pos = bot_name.find(delim);
+    int bot_id = stoi(bot_name.substr(delim_pos+1));
 
     // TODO create payload
     payload << "INIT " << turn_num << "\n";
@@ -23,7 +30,7 @@ expected<unsigned, unsigned> Runner::init_player(const string& bot_name, int bot
 
     // Spawn point info (my team id, my bot id, spawn point locations)
     // TODO placeholder
-    payload << client::marshall_spawn_info({}, bot_id, team_id);
+    payload << client::marshall_spawn_info(spawn_info, bot_id, team_id);
 
     // Zone info (position, radius, owner_id)
     payload << client::marshall_zones(zones);
@@ -43,7 +50,10 @@ expected<unsigned, unsigned> Runner::init_player(const string& bot_name, int bot
         return unexpected(1);
     }
     unsigned bot_class_id;
-    data >> bot_class_id;
+    if(!(data >> bot_class_id)){
+        cerr << "Error in reading bot_class_id from player " << bot_name << endl;
+        return unexpected(1);
+    }
     return bot_class_id;
 }
 
