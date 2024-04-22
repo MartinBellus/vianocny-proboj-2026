@@ -345,8 +345,13 @@ void Game::process_bot_turn(const BotID id){
 
     auto turn = response.value();
 
-    // TODO reorder move types
-    // TODO decide if shooting and moving should be possible at the same time
+    // process shooting
+
+    if(turn.shoot.has_value()) {
+        auto shoot = turn.shoot.value();
+
+        process_bot_turn_shoot(id, shoot);
+    }
 
     // process moving
 
@@ -357,13 +362,6 @@ void Game::process_bot_turn(const BotID id){
 
     }
 
-    // process shooting
-
-    if(turn.shoot.has_value()) {
-        auto shoot = turn.shoot.value();
-
-        process_bot_turn_shoot(id, shoot);
-    }
 
     // process pinging
 
