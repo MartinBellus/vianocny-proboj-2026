@@ -31,7 +31,7 @@ std::expected<Bot *, std::vector<BotID>> ShooterBot::make(const std::string &nam
             for (int y = new_left_top.y; y <= new_right_bottom.y; y++) {
                 auto content = bot_positions.get_bot(Point(x, y));
                 if (content.has_value() && content.value() != bot_id)
-                    err.push_back(bot_id);
+                    err.push_back(content.value());
             }
         }
 
