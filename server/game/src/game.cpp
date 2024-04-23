@@ -225,6 +225,8 @@ void Game::spawn_bot(const DeadBot& dead_bot){
             for(auto botid : bot.error()) {
                 bots[botid]->kill();
             }
+            DeadBot new_bot = DeadBot(dead_bot.bot_id, dead_bot.owner_id, dead_bot.bot_name, players[dead_bot.owner_id].get_name(), turn + 1);
+            dead_bots.push(new_bot);
         }
         return;
     }
