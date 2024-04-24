@@ -302,7 +302,7 @@ void Game::process_bot_turn_shoot(const BotID id, const Turn::ShootTurn turn) {
 void Game::process_bot_turn_ping(const BotID id, const Turn::PingPosition turn) {
     // TODO should there be any conditions for pinging?
 
-    constexpr unsigned MAX_PING_VALUE = 10;
+    constexpr unsigned MAX_PING_VALUE = 4;
 
     const Bot* bot = bots[id];
 
