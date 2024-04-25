@@ -28,10 +28,12 @@ std::vector<BotID> Bullet::tick(Map& map, BotPositions& bot_positions) {
 
     auto blocking_lambda = [&](Point p) { return map.blocks_bullets(p); };
     std::vector<Point> hit_squares = get_hit_squares(blocking_lambda);
+    bool hit = false;
         
     for (Point p : hit_squares) {
         if(map.blocks_bullets(p)) {
             alive = false;
+            hit = true;
             position = project(p);
             break;
         }
@@ -51,7 +53,7 @@ std::vector<BotID> Bullet::tick(Map& map, BotPositions& bot_positions) {
 
     if(remaining_turns <= 0) alive = false;
 
-    if(alive)
+    if(!hit)
         position += direction;
     
     return hit_bots;
