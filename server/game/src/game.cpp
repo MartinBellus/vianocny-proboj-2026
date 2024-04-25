@@ -190,7 +190,6 @@ void Game::spawn_bot(const DeadBot& dead_bot){
     
     cerr << "Spawning bot " << dead_bot.bot_name << " for player " << players[dead_bot.owner_id].get_name() << "\n";
     
-    // TODO make spawn_info
     auto& mp = spawn_positions.dump_data();
     std::vector<std::pair<Point, PlayerID>> spawn_info;
 
@@ -300,7 +299,6 @@ void Game::process_bot_turn_shoot(const BotID id, const Turn::ShootTurn turn) {
 }
 
 void Game::process_bot_turn_ping(const BotID id, const Turn::PingPosition turn) {
-    // TODO should there be any conditions for pinging?
 
     constexpr unsigned MAX_PING_VALUE = 4;
 

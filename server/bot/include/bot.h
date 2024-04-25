@@ -7,7 +7,6 @@
 #include "bullet.h"
 #include "helper_classes.h"
 #include "map.h"
-#include "marching.h"
 #include "point.h"
 
 class Bot {
@@ -103,7 +102,7 @@ class Bot {
 
     /// @brief get list of bullets visible by bot
     /// @return set of pointers to visible bullets
-    std::vector<Bullet*> get_visible_bullets(const Map& map, const std::set<Bullet*> bullets);
+    std::vector<Bullet*> get_visible_bullets(const Map& map, const std::set<Bullet*>& bullets);
     
     /// @brief Called on death, clear the bot from the map
     void die(BotPositions& bot_positions);

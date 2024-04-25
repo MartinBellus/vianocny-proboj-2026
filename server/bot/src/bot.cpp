@@ -69,18 +69,19 @@ std::set<BotID> Bot::get_visible_bots(const Map &map, const BotPositions &bot_po
     return result;
 }
 
-std::vector<Bullet *> Bot::get_visible_bullets(const Map &map, const std::set<Bullet *> bullets) {
+std::vector<Bullet *> Bot::get_visible_bullets(const Map &map, const std::set<Bullet *>& bullets) {
     // TODO don't forget to also show new bullets
     // TODO or should all bullets be visible?
     std::vector<Bullet *> result;
 
-    auto visible_positions = get_visible(map);
-    std::set<Point> visible_position_set(visible_positions.begin(), visible_positions.end());
-
     for (auto i: bullets) {
-        auto position = i->get_square();
+        auto bullet_position = i->get_square();
 
-        if (visible_position_set.contains(position)) {
+        if((position-bullet_position).euclidean_dist() > vision_range) continue;
+
+        auto rs = ray_cast(position, bullet_position, [&map](Point const pos){return map.blocks_bullets(pos);});
+
+        if(rs == bullet_position) {
             result.push_back(i);
         }
     }
