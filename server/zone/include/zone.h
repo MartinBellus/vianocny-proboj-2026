@@ -19,6 +19,7 @@ public:
 
     Point get_position() const { return position; }
     unsigned short get_radius() const { return radius; }
+    unsigned get_score() const { return score; }
 
     /// @brief Process score changes during a game tick
     /// @return vector of pairs <PlayerID, score change:int>

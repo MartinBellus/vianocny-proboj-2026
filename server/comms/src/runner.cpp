@@ -118,9 +118,6 @@ expected<Turn, unsigned> Runner::get_bot_turn(const Bot* bot, const Map& map,
     // Teammate pings
     payload << client::marshall_pings(pings);
 
-    // Zones    
-    payload << client::marshall_zones(zones);
-
     runner::sendCommand("TO PLAYER" , {bot_name, log.str()}, payload.str());
     runner::read(status);
 

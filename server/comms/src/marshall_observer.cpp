@@ -24,7 +24,6 @@ namespace observer{
         return ss.str();
     }
 
-    // TODO co vsetko treba posielat?
     string marshall_bullet(const Bullet* bullet){
         stringstream ss;
         ss << "{\"position\":" << marshall_vec2d(bullet->get_position())

@@ -29,12 +29,11 @@ namespace client{
     string marshall_bullet(const Bullet* bullet){
         data_stream ret;
 
-        // TODO co vsetko chcu vidiet hraci?
         ret << bullet->get_position().x << " " << bullet->get_position().y << " "
             << bullet->get_reduced_direction().x << " " << bullet->get_reduced_direction().y << " "
             << bullet->get_target().x << " " << bullet->get_target().y << " "
             << bullet->get_speed() << " "
-            << bullet->get_lifetime() << " "
+            << bullet->get_lifetime() << " " // TODO neposielat ttl hracom
             << bullet->get_damage() << " "
             << bullet->get_type() << " "
             << bullet->get_owner_id();
@@ -47,10 +46,7 @@ namespace client{
 
         ret << zone.get_position().x << " " << zone.get_position().y << " "
         << zone.get_radius() << " "
-        // TODO add zone score
-        // << zone.get_score(); 
-        << 10;
-        // TODO add owner
+        << zone.get_score(); 
 
         return ret.str();
     }
@@ -75,7 +71,6 @@ string client::marshall_my_bot(const Bot* bot){
     ret << marshall_bot(bot) << "\n";
 
     // Additional stats
-    // TODO zatial len HP a cooldown
     ret << bot->get_health() << "\n"
         << bot->get_shoot_cooldown_remaining() << "\n";
 

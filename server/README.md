@@ -24,7 +24,7 @@ Server od vás očakáva ako správu len class id bota, na ktorého sa chce vá�
 
 Ak je prvý riadok vstupu `TURN #kolo`, tak váš klient má spraviť ťah. Za týmto riadkom nasleduje niekoľko blokov, každý sa rovnako ako v `INIT` začína headerom. Tieto bloky obsahujú informácie o hre, teda ktoré políčka, botov a náboje client vidí, aký je jeho stav (životy a prebíjanie). Správa končí riadkom obsahujúcim `.`.
 
-Správa obsahuje bloky My Bot, Visible Points, Visible Bots, Visible Bullets, Pings a Zones. (v tomto poradí ale nespoliehajte sa na to radšej, nejaké bloky asi pribudnú).
+Správa obsahuje bloky My Bot, Visible Bots, Visible Bullets a Pings. (v tomto poradí ale nespoliehajte sa na to radšej, nejaké bloky asi pribudnú).
 
 Server od vás očakáva niekoľko riadkov, ktoré popisujú, aké akcie váš client chce vykonať. Ak sa na výstupe nachádza nejaká akcia viac krát, tak sa vykoná **len prvá**. Tieto akcie sú 3:
 - `MOVE x y` bot sa chce poknúť na políčko so súradnicami `x y`
@@ -48,6 +48,7 @@ Header `MAP #počet_riadkov`. Nasleduje riadok `width height`, ktorý špecifiku
 Header `MY_BOT 3`. Nasledujú 3 riadky. Na prvom sa nachádzajú hodnoty `x y class_id team_id` reprezentujúce polohu, botovu classu a id jeho tímu. Na ďalšom riadku je jedno číslo `hp`, aktuálny počet životov bota. Na poslenom je `shoot_cooldown`, teda čas (v počte kôl), v ktorom nemôže strieľať.
 
 #### Visible points
+% Nepoužíva sa
 
 Header `VISIBLE_POINTS #počet_riadkov`. Nasleduje `#počet_riadkov` riadkov, na každom z nich je dvojica čísel `x y`, teda súradnice políčka, kam client dovidí.
 
