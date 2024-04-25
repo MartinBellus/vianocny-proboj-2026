@@ -67,6 +67,10 @@ class Bullet {
         return {(int)round(position.x), (int)round(position.y)};
     }
 
+    /// @brief Get coordinates of point, when bullet first enters Point p
+    /// @param point usually wall or blocking point
+    Vec2D project(Point) const;
+
     /// @brief Get the target of the bullet
     Point get_target() const {
         return target;

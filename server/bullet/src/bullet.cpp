@@ -28,10 +28,13 @@ std::vector<BotID> Bullet::tick(Map& map, BotPositions& bot_positions) {
 
     auto blocking_lambda = [&](Point p) { return map.blocks_bullets(p); };
     std::vector<Point> hit_squares = get_hit_squares(blocking_lambda);
+    bool hit = false;
         
     for (Point p : hit_squares) {
         if(map.blocks_bullets(p)) {
             alive = false;
+            hit = true;
+            position = project(p);
             break;
         }
 
@@ -50,7 +53,8 @@ std::vector<BotID> Bullet::tick(Map& map, BotPositions& bot_positions) {
 
     if(remaining_turns <= 0) alive = false;
 
-    position += direction;
+    if(!hit)
+        position += direction;
     
     return hit_bots;
 }
@@ -68,6 +72,22 @@ Point Bullet::get_reduced_direction() const{
     if(_gcd == 0)
         return Point(0,0);
     return dir/_gcd;
+}
+
+Vec2D Bullet::project(Point p) const{
+    const float epsilon = 1e-4;
+    float l = 0, r = 1;
+    Point discreete_direction = target - source;
+    while(r - l > epsilon){
+        float m = (l + r) / 2;
+        Vec2D mid_pos = position + direction * m;
+        Point pos = Point((int)round(mid_pos.x), (int)round(mid_pos.y));
+        if(dot(pos - p, discreete_direction) > 0)
+            r = m;
+        else
+            l = m;
+    }
+    return position + direction * l;
 }
 
 Bullet::~Bullet() {}
