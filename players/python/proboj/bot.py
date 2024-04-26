@@ -30,7 +30,7 @@ class Bot:
 
         if message == "INIT":
             self.init()
-            print("1\n.")
+            print("1\n.", flush = True)
         elif message == "TURN":
             turn = self.turn()
             if not isinstance(turn, Turn):
@@ -38,7 +38,7 @@ class Bot:
                 turn = Turn()
 
             print(turn.marshal())
-            print(".")
+            print(".", flush = True)
         else:
             raise ParseError(f"Unknown round type: {message}")
 
