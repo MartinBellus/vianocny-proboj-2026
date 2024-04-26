@@ -128,7 +128,7 @@ void Game::send_to_observer() {
 
 void Game::spawn_zones() {
     // TODO magic constant 5 - zone radius
-    constexpr unsigned ZONE_RADIUS = 5;
+    constexpr unsigned ZONE_RADIUS = 7;
 
     unsigned zone_id_ctr = 1;
     for(auto [position, score] : map.get_zone_info()) {
@@ -339,7 +339,6 @@ void Game::process_bot_turn(const BotID id){
     vector<Bot*> visible_bots;
     for(auto i:visible_bots_s) visible_bots.push_back(bots[i]);
 
-    // TODO add just spawned bullets
     vector<Bullet*> visible_bullets = bot->get_visible_bullets(map, bullets);
 
     Player& player = players[bot->get_owner()];

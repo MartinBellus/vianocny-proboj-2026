@@ -56,14 +56,30 @@ void Bot::take_damage(Bullet *bullet) {
 }
 
 std::set<BotID> Bot::get_visible_bots(const Map &map, const BotPositions &bot_positions) {
-    // TODO don't forget to also show close bots in bushes and those who just shot
+    // TODO constant
+    constexpr unsigned SEE_EVERYTHING_RANGE = 5;
     std::set<BotID> result;
-    auto visible_positions = get_visible(map);
+    auto visible_positions = get_in_vision_range();
 
     for (auto i: visible_positions) {
         auto val = bot_positions.get_bot(i);
 
-        if (val.has_value()) result.insert(val.value());
+        if (val.has_value()){
+            BotID bot_id = val.value();
+            if(result.contains(bot_id)) continue;
+            // TODO should it be euclidean?
+            auto dist = (position - i).euclidean_dist();
+
+            if(dist <= SEE_EVERYTHING_RANGE) {
+                result.insert(bot_id);
+                continue;
+            }
+            auto raycast_end = ray_cast(position, i, [&map](const Point& p){return map.blocks_vision(p);});
+            if(raycast_end == i) {
+                result.insert(bot_id);
+            }
+
+        }
     }
 
     return result;
@@ -94,6 +110,21 @@ Bot::Bot(const std::string &name, const BotID bot_id,
 
 void Bot::die(BotPositions &bot_positions) {
     bot_positions.clear_rect(get_left_top(), get_right_bottom());
+}
+
+std::vector<Point> Bot::get_in_vision_range() const {
+    // TODO can be optimized using some math
+    std::vector<Point> res;
+    for(int dx = -vision_range; dx<= vision_range; dx++) {
+        for(int dy = -vision_range; dy <= vision_range; dy++) {
+            Point delta(dx, dy);
+            Point p = position + delta;
+            if((position-p).euclidean_dist() <= vision_range) {
+                res.push_back(p);
+            }
+        }
+    }
+    return res;
 }
 
 

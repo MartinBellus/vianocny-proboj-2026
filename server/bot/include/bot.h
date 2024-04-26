@@ -125,4 +125,5 @@ class Bot {
     Point get_right_bottom(Point center) const { return center + Point((width - 1) / 2, (length - 1) / 2); }
     Point get_left_top() const { return get_left_top(position); }
     Point get_right_bottom() const { return get_right_bottom(position); }
+    std::vector<Point> get_in_vision_range() const;
 };
