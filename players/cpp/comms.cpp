@@ -2,7 +2,7 @@
 #include "proboj.h"
 #include "point.h"
 #include "bot.h"
-#include <cstdio>
+#include <iostream>
 
 template<typename T>
 bool check(int member){
@@ -15,7 +15,7 @@ bool check(int member){
 /// @return vrati mapu
 Map read_map(int lines){
     int width, height;
-    if (scanf("%d %d", &width, &height) != 2){
+    if (!(std::cin >> width >> height)){
         std::cerr << "Missing map size arguments\n";
         exit(1);
     }
@@ -31,7 +31,7 @@ Map read_map(int lines){
     for(int i = 0; i < height; i++){
         for(int j = 0; j < width; j++){
             int tile;
-            if (scanf("%d", &tile) != 1){
+            if (!(std::cin >> tile)){
                 std::cerr << "Invalid character in map\n";
                 exit(3);
             }
@@ -51,15 +51,7 @@ Map read_map(int lines){
 MyBot read_my_bot(int lines){
     int x, y;
     int class_id, team_id, hp, shoot_cooldown;
-    if (scanf("%d %d %d %d", &x, &y, &class_id, &team_id) != 4){
-        std::cerr << "Missing bot arguments\n";
-        exit(6);
-    }
-    if (scanf("%d", &hp) != 1){
-        std::cerr << "Missing bot arguments\n";
-        exit(6);
-    }
-    if (scanf("%d", &shoot_cooldown) != 1){
+    if (!(std::cin >> x >> y >> class_id >> team_id >> hp >> shoot_cooldown)){
         std::cerr << "Missing bot arguments\n";
         exit(6);
     }
@@ -79,7 +71,7 @@ std::unordered_set<Point> read_visible_positions(int lines){
     std::unordered_set<Point> res;
     for(int i = 0; i < lines; i++){
         int x, y;
-        if (scanf("%d %d", &x, &y) != 2){
+        if (!(std::cin >> x >> y)){
             std::cerr << "Missing position arguments\n";
         }
         res.insert(Point(x, y));
@@ -95,7 +87,7 @@ std::vector<OtherBot> read_bots(int lines){
     for(int i = 0; i < lines; i++){
         int x, y;
         int class_id, team_id;
-        if (scanf("%d %d %d %d", &x, &y, &class_id, &team_id) != 4){
+        if (!(std::cin >> x >> y >> class_id >> team_id)){
             std::cerr << "Invalid OtherBot arguments\n";
             exit(9);
         }
@@ -117,8 +109,8 @@ std::vector<Bullet> read_bullets(int lines){
         float curx, cury, speed, damage;
         int dirx, diry, targetx, targety;
         int ttl, bullet_type, team_id;
-        if (scanf("%f %f %d %d %d %d %f %d %f %d %d", &curx, &cury, &dirx, &diry,
-            &targetx, &targety, &speed, &ttl, &damage, &bullet_type, &team_id) !=  11){
+        if (!(std::cin >> curx >> cury >> speed >> damage >> dirx >> diry >>
+            targetx >> targety >> ttl >> bullet_type >> team_id)){
                 std::cerr << "Something went wrong\n";
                 exit(11);
             }
@@ -141,7 +133,7 @@ std::vector<Ping> read_pings(int lines){
     for(int i = 0; i < lines; i++){
         int x, y;
         int value, bot_id;
-        if (scanf("%d %d %d %d", &x, &y, &value, &bot_id)!= 4){
+        if (!(std::cin >> x >> y >> value >> bot_id)){
             std::cerr << "Illegal ping arguments\n";
             exit(13);
         }
@@ -157,7 +149,7 @@ std::vector<Zone> read_zones(int lines){
     std::vector<Zone> res;
     for (int i = 0; i < lines; i++){
         int x, y, radius, score;
-        if (scanf("%d %d %d %d", &x, &y, &radius, &score) != 4){
+        if (!(std::cin >> x >> y >> radius >> score)){
             std::cerr << "Illegal arguments when reading zones\n";
             exit(16);
         }
@@ -172,14 +164,14 @@ std::vector<Zone> read_zones(int lines){
 SpawnInfo read_spawn_info(int lines){
     std::vector<SpawnPoint> spawn_positions;
     int bot_id, team_id;
-    if (scanf("%d %d", &bot_id, &team_id) != 2){
+    if (!(std::cin >> bot_id >> team_id)){
         std::cerr << "Illegal arguments when reading spawn info\n";
         exit(14);
     }
     for(int i = 1; i < lines; i++){
         int x, y;
         int team_id2;
-        if (scanf("%d %d %d", &x, &y, &team_id2) != 3){
+        if (!(std::cin >> x >> y >> team_id2)){
             std::cerr << "Illegal arguments when reading spawn info\n";
             exit(15);
         }
@@ -196,8 +188,11 @@ INIT parse_init(){
     while(1){
         std::string s;
         int lines;
-        if (scanf("%s %d", &s, &lines) != 2 || s.compare(".") == 0){
+        if(!(std::cin >> s) || s == ".")
             break;
+        if(!(std::cin >> lines)){
+            std::cerr << "Wrong input" << std::endl;
+            exit(1);
         }
         if (!s.compare("MAP")){
             init.map = read_map(lines);
@@ -218,7 +213,9 @@ INIT parse_init(){
 /// @param world svet
 /// @param turn cislo tahu
 void process_init(Bot &bot, World &world, int turn){
+    std::cerr << "Init start" << std::endl;
     INIT init = parse_init();
+    std::cerr << "Init end" << std::endl;
     world.map = init.map;
     world.spawn_info = init.spawn_info;
     world.zones = init.zones;
@@ -236,8 +233,11 @@ void parse_turn(World &world, int turn_id){
     while(1){
         std::string s;
         int lines;
-        if (scanf("%s %d", &s, &lines) !=2 || s.compare(".") == 0){
+        if(!(std::cin >> s) || s == ".")
             break;
+        if(!(std::cin >> lines)){
+            std::cerr << "Wrong format" << std::endl;
+            exit(1);
         }
         if (!s.compare("MY_BOT")){
             world.my_bot = read_my_bot(lines);

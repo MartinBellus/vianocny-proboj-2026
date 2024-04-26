@@ -13,7 +13,7 @@ int main(){
     while(1){
         std::string tp;
         int turn_id;
-        if(scanf("%s %d", &tp, &turn_id) != 2){
+        if(!(std::cin >> tp >> turn_id)){
             std::cerr << "Unexpected line " << tp << " " << turn_id << std::endl;
             return 1;    
         }
