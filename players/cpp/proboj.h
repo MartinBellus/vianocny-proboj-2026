@@ -1,4 +1,5 @@
 #pragma once
+
 #include <iostream>
 #include <vector>
 #include <string>
@@ -258,6 +259,18 @@ struct Turn{
     std::optional<MoveTurn> move_turn = std::nullopt;
     std::optional<ShootTurn> shoot_turn = std::nullopt;
     std::optional<PingTurn> ping_turn = std::nullopt;
+
+    void move(const MoveTurn& move){
+        move_turn = move;
+    }
+
+    void shoot(const ShootTurn& shoot){
+        shoot_turn = shoot;
+    }
+
+    void ping(const PingTurn& ping){
+        ping_turn = ping;
+    }
     
     void print(){
         if(move_turn.has_value())
