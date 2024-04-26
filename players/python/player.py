@@ -1,3 +1,4 @@
+#!/bin/env python3
 import sys
 
 from proboj.bot import Bot
