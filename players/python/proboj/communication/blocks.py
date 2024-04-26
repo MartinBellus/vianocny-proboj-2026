@@ -79,10 +79,10 @@ class VisibleBulletsBlock(Block):
         for _ in range(lines):
             try:
                 cur_x, cur_y, dir_x, dir_y, target_x, target_y, speed, ttl, damage, bullet_type, team_id = reader.readline().split()
-                current = Point(int(cur_x), int(cur_y))
-                direction = Point(float(dir_x), float(dir_y))
+                current = Point(float(cur_x), float(cur_y))
+                direction = Point(int(dir_x), int(dir_y))
                 target = Point(int(target_x), int(target_y))
-                speed = int(speed)
+                speed = float(speed)
                 ttl = int(ttl)
                 damage = float(damage)
                 bullet_type = int(bullet_type)
