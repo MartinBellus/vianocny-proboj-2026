@@ -220,7 +220,7 @@ void process_init(Bot &bot, World &world, int turn){
     world.spawn_info = init.spawn_info;
     world.zones = init.zones;
     world.round = turn;
-    int bot_class = bot.init(world.map, turn);
+    int bot_class = bot.get_init(world.map, turn);
     printf("%d\n", bot_class);
     printf(".\n");
 }
@@ -266,6 +266,6 @@ void parse_turn(World &world, int turn_id){
 /// @param turn_id 
 void process_turn(Bot& bot, World& world, int turn_id){
     parse_turn(world, turn_id);
-    Turn turn = bot.turn(world);
+    Turn turn = bot.get_turn(world);
     turn.print();
 }

@@ -3,13 +3,14 @@
 
 using namespace std;
 
-int Bot::init(const Map &mapa, int turn){
+int Bot::get_init(const Map &mapa, int turn){
     //vratte classu vasho bota
     return 1;
 }
 
-Turn Bot::turn(const World &world){
+Turn Bot::get_turn(const World &world){
     //spravte turn
     Turn turn;
+    turn.move_turn = MoveTurn({0,0});
     return turn;
 }
