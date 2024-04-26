@@ -55,29 +55,30 @@ void Bot::take_damage(Bullet *bullet) {
 
 std::set<BotID> Bot::get_visible_bots(const Map &map, const BotPositions &bot_positions) {
     // TODO constant
-    constexpr unsigned SEE_EVERYTHING_RANGE = 5;
+    constexpr unsigned SEE_THROUGH_BUSH_RANGE = 5;
     std::set<BotID> result;
     auto visible_positions = get_in_vision_range();
 
     for (auto i: visible_positions) {
         auto val = bot_positions.get_bot(i);
 
-        if (val.has_value()){
-            BotID bot_id = val.value();
-            if(result.contains(bot_id)) continue;
-            // TODO should it be euclidean?
-            auto dist = (position - i).euclidean_dist();
+        // empty?
+        if(!val.has_value()) continue;
 
-            if(dist <= SEE_EVERYTHING_RANGE) {
-                result.insert(bot_id);
-                continue;
-            }
-            auto raycast_end = ray_cast(position, i, [&map](const Point& p){return map.blocks_vision(p);});
-            if(raycast_end == i) {
-                result.insert(bot_id);
-            }
+        BotID bot_id = val.value();
+        if(result.contains(bot_id)) continue;
 
-        }
+        // TODO should it be euclidean?
+        auto dist = (position - i).euclidean_dist();
+
+        // bot is hidden in bush
+        if(map.tile_at(i) == TileType::BUSH && dist > SEE_THROUGH_BUSH_RANGE) continue;
+
+        auto raycast_end = ray_cast(position, i, [&map](const Point& p){return map.blocks_vision(p);});
+        // field not visible
+        if(raycast_end != i) continue;
+
+        result.insert(bot_id);
     }
 
     return result;
@@ -117,7 +118,7 @@ std::vector<Point> Bot::get_in_vision_range() const {
     const Point left_top = position - vision_vec;
     const Point right_bottom = position + vision_vec;
     for(Point pos : points_in_rectangle(left_top, right_bottom)) {
-        if((position-pos).euclidean_dist() <= vision_range) {
+        if((position-pos).dist2() <= vision_range*vision_range) {
             res.push_back(pos);
         }
     }

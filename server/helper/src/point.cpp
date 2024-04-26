@@ -45,3 +45,13 @@ ostream& operator<<(ostream &os, const Point& a){
 int dot(const Point& lhs, const Point& rhs){
     return lhs.x*rhs.x + lhs.y*rhs.y;
 }
+
+std::vector<Point> points_in_rectangle(const Point &left_top, const Point &right_bottom) {
+    std::vector<Point> res;
+    for(int x = left_top.x; x <= right_bottom.x; x++) {
+        for(int y = left_top.y; y <= right_bottom.y; y++) {
+            res.emplace_back(x,y);
+        }
+    }
+    return res;
+}
