@@ -3,21 +3,20 @@
 std::map<PlayerID, int> Zone::get_player_counts(BotPositions& bot_positions) {
     std::map<PlayerID, int> contained_player_counts;
 
-    auto [x,y] = position;
-
     // iterate over all positions within the radius
 
-    for(int i = x - radius; i <= x + radius; i++){
-        for(int j = y - radius; j <= y + radius; j++){
-            Point p = {i, j};
-            if((p - position).euclidean_dist() > radius){
-                continue;
-            }
+    Point offset_vec(radius, radius);
+    Point left_bottom = position - offset_vec;
+    Point right_top = position + offset_vec;
 
-            auto player = bot_positions.get_owner(p);
-            if(player.has_value()){
-                contained_player_counts[player.value()]++;
-            }
+    for(Point p : points_in_rectangle(left_bottom, right_top)){
+        if((p - position).euclidean_dist() > radius){
+            continue;
+        }
+
+        auto player = bot_positions.get_owner(p);
+        if(player.has_value()){
+            contained_player_counts[player.value()]++;
         }
     }
 

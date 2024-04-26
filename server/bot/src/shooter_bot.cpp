@@ -27,12 +27,10 @@ std::expected<Bot *, std::vector<BotID>> ShooterBot::make(const std::string &nam
         const Point new_right_bottom = res->get_right_bottom(position);
 
         // Check if the new position is blocked by walls or other bots
-        for (int x = new_left_top.x; x <= new_right_bottom.x; x++) {
-            for (int y = new_left_top.y; y <= new_right_bottom.y; y++) {
-                auto content = bot_positions.get_bot(Point(x, y));
-                if (content.has_value() && content.value() != bot_id)
-                    err.push_back(content.value());
-            }
+        for (Point pos : points_in_rectangle(new_left_top, new_right_bottom)) {
+            auto content = bot_positions.get_bot(pos);
+            if (content.has_value() && content.value() != bot_id)
+                err.push_back(content.value());
         }
 
         return std::unexpected(err);

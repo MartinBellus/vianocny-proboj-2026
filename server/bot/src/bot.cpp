@@ -23,14 +23,12 @@ std::expected<const Point, unsigned> Bot::change_position(const Point target_pos
     const Point new_right_bottom = get_right_bottom(target_position);
 
     // Check if the new position is blocked by walls or other bots
-    for (int x = new_left_top.x; x <= new_right_bottom.x; x++) {
-        for (int y = new_left_top.y; y <= new_right_bottom.y; y++) {
-            if (map.blocks_movement(Point(x, y))) return std::unexpected(2);
+    for (Point pos : points_in_rectangle(new_left_top, new_right_bottom)) {
+        if (map.blocks_movement(pos)) return std::unexpected(2);
 
-            auto content = bot_positions.get_bot(Point(x, y));
-            if (content.has_value() && content.value() != bot_id)
-                return std::unexpected(3);
-        }
+        auto content = bot_positions.get_bot(pos);
+        if (content.has_value() && content.value() != bot_id)
+            return std::unexpected(3);
     }
 
     const Point old_left_top = get_left_top();
@@ -115,13 +113,12 @@ void Bot::die(BotPositions &bot_positions) {
 std::vector<Point> Bot::get_in_vision_range() const {
     // TODO can be optimized using some math
     std::vector<Point> res;
-    for(int dx = -vision_range; dx<= vision_range; dx++) {
-        for(int dy = -vision_range; dy <= vision_range; dy++) {
-            Point delta(dx, dy);
-            Point p = position + delta;
-            if((position-p).euclidean_dist() <= vision_range) {
-                res.push_back(p);
-            }
+    const Point vision_vec(vision_range, vision_range);
+    const Point left_top = position - vision_vec;
+    const Point right_bottom = position + vision_vec;
+    for(Point pos : points_in_rectangle(left_top, right_bottom)) {
+        if((position-pos).euclidean_dist() <= vision_range) {
+            res.push_back(pos);
         }
     }
     return res;
