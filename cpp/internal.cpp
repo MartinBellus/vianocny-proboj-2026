@@ -1,12 +1,9 @@
 #include <iostream>
 #include <vector>
-#include <string>
-#include <cmath>
-#include <unordered_set>
 #include "bot.h"
 #include "internal.h"
 
-void mainloop(){
+int main(){
     Bot bot;
     World world;
     while(1){

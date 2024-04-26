@@ -5,16 +5,14 @@
 #include <unordered_set>
 #include "bot.h"
 
-typedef unsigned short us;
-
 /// @brief zisti, ci je bod position v mape
 /// @param position bod
 /// @param width sirka mapy
 /// @param height vyska mapy
 /// @return vrati true, ked je bod v mape
 bool in_map(Point position, int width, int height){
-    return position.x < 0 || position.y < 0 || position.x >= width ||
-    position.y >= height;
+    return position.x >= 0 && position.y >= 0 && position.x < width &&
+    position.y < height;
 }
 
 enum TileType{
@@ -245,6 +243,7 @@ struct zone{
 
     zone(){}
 };
+
 /// @brief funkcia na nacitanie mapy
 /// @param lines pocet riadkov, ktore treba precitat
 /// @return vrati mapu
@@ -425,6 +424,8 @@ SpawnInfo read_spawn_info(int lines){
 }
 
 /// @brief struct reprezentujuci svet
+/// @param map herna mapa
+/// @param my_bot info o mojom botovi.
 struct World{
     Map map;
     MyBot my_bot;
@@ -595,9 +596,6 @@ struct PingTurn{
 
 /// @brief struct reprezentujuci tah
 /// @param turn_type typ pohybu, ktory sa ma vykonat
-/// @param move_turn pomocna premenna
-/// @param shoot_turn pomocna premenna
-/// @param ping_turn pomocna premenna
 struct Turn{
     int turn_type;
     MoveTurn move_turn;
