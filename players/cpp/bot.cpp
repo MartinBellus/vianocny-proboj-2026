@@ -1,16 +1,15 @@
-#include "internal.h"
+#include "proboj.h"
+#include "bot.h"
 
 using namespace std;
 
-class Bot{
-    int init(Map map, int turn){
-        //vratte classu vasho bota
-        return 0;
-    }
+int Bot::init(const Map &mapa, int turn){
+    //vratte classu vasho bota
+    return 1;
+}
 
-    Turn turn(World world){
-        //spravte turn
-        Turn turn = Turn(Point(0, 0), 2, 10);
-        return turn;
-    }
+Turn Bot::turn(const World &world){
+    //spravte turn
+    Turn turn;
+    return turn;
 }
