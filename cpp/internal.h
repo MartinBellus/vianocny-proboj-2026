@@ -7,7 +7,12 @@
 
 typedef unsigned short us;
 
-bool out_of_map(Point position, int width, int height){
+/// @brief zisti, ci je bod position v mape
+/// @param position bod
+/// @param width sirka mapy
+/// @param height vyska mapy
+/// @return vrati true, ked je bod v mape
+bool in_map(Point position, int width, int height){
     return position.x < 0 || position.y < 0 || position.x >= width ||
     position.y >= height;
 }
@@ -27,6 +32,9 @@ enum BotClass{
     BotClass_SIZE = 2
 };
 
+/// @brief struct reprexentujuci bod
+/// @param x x-ova suradnica
+/// @param y y-ova suradnica
 struct Point{
     int x;
     int y;
@@ -50,6 +58,10 @@ class MyHashFunction{
     }
 };
 
+/// @brief struct reprezentujuci hernu map
+/// @param width sirka mapy
+/// @param height vyska mapy
+/// @param fields 2d vector, v ktorom su ulozene policka mapy
 struct Map{
     int width;
     int height;
@@ -64,7 +76,7 @@ struct Map{
     Map(){}
 
     TileType get_fields(Point position){
-        if (out_of_map(position, width, height)){
+        if (!in_map(position, width, height)){
             std::cerr << "Point out of map\n";
             exit(1);
         }
@@ -72,6 +84,12 @@ struct Map{
     }
 };
 
+/// @brief struct reprezentujuci bota, za ktoreho tahas
+/// @param bot_class botova classa
+/// @param team_id ID tymu, b ktorom dany bot je
+/// @param position momentalna pozicia bota
+/// @param hp zivoty bota
+/// @param shoot_cooldown cas do dalsieho mozneho vystrelu
 struct MyBot{
     BotClass bot_class;
     int team_id;
@@ -90,6 +108,10 @@ struct MyBot{
     MyBot(){}
 };
 
+/// @brief struct reprezentujuci zvyznych botov na mape
+/// @param position pozicia ineho bota
+/// @param bot_class clasa ineho bota
+/// @param team_id ID tymu ineho bota
 struct OtherBot {
     Point position;
     BotClass bot_class;
@@ -109,6 +131,9 @@ enum BulletClass{
     BulletClass_SIZE = 2
 };
 
+/// @brief clasa reprezentujuca poziciu s float suradnicami
+/// @param x x-ova suradnica
+/// @param y y-ova suradnica
 struct Vec2D{
     float x;
     float y;
@@ -121,6 +146,15 @@ struct Vec2D{
     Vec2D(){}
 };
 
+/// @brief struct reprezentujuci strely
+/// @param position momentalna pozicia strely
+/// @param direction bod, ku ktoremu strela leti
+/// @param target
+/// @param speed rychlost strely
+/// @param ttl time to live
+/// @param damage damage strely
+/// @param bullet_class typ strely
+/// @param team_id ID tymu, ktory vystrelil danu strelu
 struct Bullet{
     Vec2D position;
     Point direction;
@@ -146,6 +180,10 @@ struct Bullet{
     Bullet(){}
 };
 
+/// @brief struct reprezentujuci ping na mape
+/// @param position pozicia pingu
+/// @param value hodnota pingu
+/// @param bot_id ID bota, ktory spravil ping
 struct Ping{
     Point position;
     int value;
@@ -160,6 +198,9 @@ struct Ping{
     Ping(){}
 };
 
+/// @brief struct reprezentujuci spawn point
+/// @param position miesto spawn pointu na mape
+/// @param team_id ID tymu, ktoremu prislucha dany spawn point
 struct SpawnPoint {
     Point position;
     int team_id;
@@ -172,6 +213,7 @@ struct SpawnPoint {
     SpawnPoint(){}
 };
 
+/// @brief struct reprezentujuci vsetky spawny daneho tymu
 struct SpawnInfo{
     int bot_id;
     int team_id;
@@ -186,6 +228,10 @@ struct SpawnInfo{
     SpawnInfo(){}
 };
 
+/// @brief zona, kde sa pripocitavaju body
+/// @param centre stred zony
+/// @param radius polomer zony
+/// @param score skore, ktore tmy dostane za to, ze zostane v zone
 struct zone{
     Point centre;
     int radius;
@@ -199,7 +245,9 @@ struct zone{
 
     zone(){}
 };
-
+/// @brief funkcia na nacitanie mapy
+/// @param lines pocet riadkov, ktore treba precitat
+/// @return vrati mapu
 Map read_map(int lines){
     int width, height;
     if (scanf("%d %d", &width, &height) != 2){
@@ -232,6 +280,9 @@ Map read_map(int lines){
     return Map(width, height, fields);
 }
 
+/// @brief funkcia, ktora precita informacie o mojom botovi
+/// @param lines pocet riadkov
+/// @return instanciu MyBot
 MyBot read_my_bot(int lines){
     int x, y;
     int class_id, team_id, hp, shoot_cooldown;
@@ -256,6 +307,9 @@ MyBot read_my_bot(int lines){
     return mybot;
 }
 
+/// @brief precita viditelne body
+/// @param lines pocet riadkov, ktore treba precitat
+/// @return set Point-ov
 std::unordered_set<Point, MyHashFunction> read_visible_positions(int lines){
     std::unordered_set<Point, MyHashFunction> res;
     for(int i = 0; i < lines; i++){
@@ -268,28 +322,30 @@ std::unordered_set<Point, MyHashFunction> read_visible_positions(int lines){
     return res;
 }
 
+/// @brief funkcia, ktora precita info o ostatnych botoch
+/// @param lines pocet riadkov
+/// @return vrati info o ostatnych botoch
 std::vector<OtherBot> read_bots(int lines){
     std::vector<OtherBot> res;
     for(int i = 0; i < lines; i++){
-        res.push_back(read_bot());
+        int x, y;
+        int class_id, team_id;
+        if (scanf("%d %d %d %d", &x, &y, &class_id, &team_id) != 4){
+            std::cerr << "Invalid OtherBot arguments\n";
+            exit(9);
+        }
+        if (class_id >= BotClass_SIZE){
+            std::cerr << "Invalid bot class id\n";
+            exit(10);
+        }
+        res.push_back(OtherBot(Point(x,y), static_cast<BotClass>(class_id), team_id));
     }
     return res;
 }
 
-OtherBot read_bot(){
-    int x, y;
-    int class_id, team_id;
-    if (scanf("%d %d %d %d", &x, &y, &class_id, &team_id) != 4){
-        std::cerr << "Invalid OtherBot arguments\n";
-        exit(9);
-    }
-    if (class_id >= BotClass_SIZE){
-        std::cerr << "Invalid bot class id\n";
-        exit(10);
-    }
-    return OtherBot(Point(x,y), static_cast<BotClass>(class_id), team_id);
-}
-
+/// @brief ktora precita info o strelach
+/// @param lines pocet riadkov na ktorych je info o strelach
+/// @return vrati vector Bullet
 std::vector<Bullet> read_bullets(int lines){
     std::vector<Bullet> res;
     for(int i = 0; i < lines; i++){
@@ -312,6 +368,9 @@ std::vector<Bullet> read_bullets(int lines){
     return res;
 }
 
+/// @brief precita pingy
+/// @param lines pocet riadkov, na ktorych su 
+/// @return vrati vector Ping-ov
 std::vector<Ping> read_pings(int lines){
     std::vector<Ping> res;
     for(int i = 0; i < lines; i++){
@@ -326,6 +385,9 @@ std::vector<Ping> read_pings(int lines){
     return res;
 }
 
+/// @brief precita info o zonach
+/// @param lines pocet riadkov, na ktorych je to info
+/// @return vector zone
 std::vector<zone> read_zones(int lines){
     std::vector<zone> res;
     for (int i = 0; i < lines; i++){
@@ -339,6 +401,9 @@ std::vector<zone> read_zones(int lines){
     return res;
 }
 
+/// @brief precita info o spawn pointoch
+/// @param lines pocet riadkov, na ktorych je to info
+/// @return SpawnInfo
 SpawnInfo read_spawn_info(int lines){
     std::vector<SpawnPoint> spawn_positions;
     int bot_id, team_id;
@@ -359,6 +424,7 @@ SpawnInfo read_spawn_info(int lines){
     return SpawnInfo(bot_id, team_id, spawn_positions);
 }
 
+/// @brief struct reprezentujuci svet
 struct World{
     Map map;
     MyBot my_bot;
@@ -386,6 +452,7 @@ struct World{
     World(){round = 0;}
 };
 
+/// @brief pomocna struct na nacitanie initu
 struct INIT{
     Map map;
     SpawnInfo spawn_info;
@@ -400,6 +467,8 @@ struct INIT{
     INIT(){};
 };
 
+/// @brief nacitanie inutu
+/// @return vrati INIT
 INIT parse_init(){
     INIT init;
     while(1){
@@ -422,6 +491,10 @@ INIT parse_init(){
     return init;
 }
 
+/// @brief spracovanie initu
+/// @param bot bot
+/// @param world svet
+/// @param turn cislo tahu
 void process_init(Bot &bot, World &world, int turn){
     INIT init = parse_init();
     world.map = init.map;
@@ -433,8 +506,11 @@ void process_init(Bot &bot, World &world, int turn){
     printf(".\n");
 }
 
-void parse_turn(World &world, int round_number){
-    world.round = round_number;
+/// @brief nacitanie stavu v danom tahu
+/// @param world world
+/// @param turn_number cislo tahu 
+void parse_turn(World &world, int turn_id){
+    world.round = turn_id;
     while(1){
         std::string s;
         int lines;
@@ -443,7 +519,7 @@ void parse_turn(World &world, int round_number){
         }
         if (!s.compare("MY_BOT")){
             world.my_bot = read_my_bot(lines);
-        } else if (!s.compare("VISIBLE_POINTS")){
+        } else if (!s.compare("VISIBLE_POINTroundS")){
             world.visible_positions = read_visible_positions(lines);
         } else if (!s.compare("VISIBLE_BOTS")){
             world.bots = read_bots(lines);
@@ -462,12 +538,18 @@ void parse_turn(World &world, int round_number){
     }
 }
 
+/// @brief spracovanie tahu
+/// @param bot 
+/// @param world 
+/// @param turn_id 
 void process_turn(Bot bot, World &world, int turn_id){
     parse_turn(world, turn_id);
     Turn turn = bot.turn(world);
     turn.print();
 }
 
+/// @brief struct reprezentujuci tah pohybu
+/// @param position miesto, kam sa chce hrac pohnut
 struct MoveTurn{
     Point position;
 
@@ -480,6 +562,8 @@ struct MoveTurn{
     }
 };
 
+/// @brief struct reprezentujuci tah vystrelu
+/// @param position miesto, kam chce hrac strielat
 struct ShootTurn{
     Point position;
 
@@ -492,6 +576,9 @@ struct ShootTurn{
     }
 };
 
+/// @brief struct reprezentujuci tah pingu
+/// @param position pozicia pingu
+/// @param value hodnota pingu
 struct PingTurn{
     Point position;
     int value;
@@ -506,12 +593,17 @@ struct PingTurn{
     }
 };
 
+/// @brief struct reprezentujuci tah
+/// @param turn_type typ pohybu, ktory sa ma vykonat
+/// @param move_turn pomocna premenna
+/// @param shoot_turn pomocna premenna
+/// @param ping_turn pomocna premenna
 struct Turn{
+    int turn_type;
     MoveTurn move_turn;
     ShootTurn shoot_turn;
     PingTurn ping_turn;
-    int turn_type;
-
+    
     void print(){
         if (turn_type == 0){
             move_turn.print();
