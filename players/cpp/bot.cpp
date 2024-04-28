@@ -3,11 +3,13 @@
 
 using namespace std;
 
+// TODO nech to vracia enum
 int Bot::get_init(const Map &mapa, int turn){
     //vratte classu vasho bota
     return 1;
 }
 
+// TODO komentare
 Turn Bot::get_turn(const World &world){
     //spravte turn
     Turn turn;
