@@ -1,4 +1,5 @@
 #include "zone.h"
+#include <set>
 
 std::map<PlayerID, int> Zone::get_player_counts(BotPositions& bot_positions) {
     std::map<PlayerID, int> contained_player_counts;
@@ -14,9 +15,15 @@ std::map<PlayerID, int> Zone::get_player_counts(BotPositions& bot_positions) {
             continue;
         }
 
-        auto player = bot_positions.get_owner(p);
-        if(player.has_value()){
-            contained_player_counts[player.value()]++;
+        std::set<BotID> seen_bots;
+
+        auto bot = bot_positions.get_bot(p);
+        if(bot.has_value()){
+            if(!seen_bots.contains(bot.value())){
+                auto owner = bot_positions.get_owner(p).value();
+                contained_player_counts[owner]++;
+                seen_bots.insert(bot.value());
+            }
         }
     }
 
