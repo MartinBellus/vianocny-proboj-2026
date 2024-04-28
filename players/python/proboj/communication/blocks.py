@@ -2,7 +2,7 @@ from typing import TextIO
 
 from proboj.communication import ParseError
 from proboj.communication.block_registry import registry, Block
-from proboj.types import Tile, Point, Bullet, Ping, SpawnPoint, Zone, Map, MyBot
+from proboj.types import Tile, Point, Bullet, Ping, SpawnPoint, Zone, Map, MyBot, Bot
 from proboj.world import World
 
 
@@ -69,6 +69,23 @@ class VisiblePointsBlock(Block):
 
     def store(self, state: World):
         state.visible_points = self.points
+
+
+@registry.register("VISIBLE_BOTS")
+class VisibleBotsBlock(Block):
+    def read(self, lines: int, reader: TextIO):
+        self.bots = []
+
+        for _ in range(lines):
+            try:
+                x, y, class_id, team_id = map(int, reader.readline().split())
+            except ValueError as e:
+                raise ParseError(f"VISIBLE_BOTS block got invalid data: {e}")
+
+            self.bots.append(Bot(Point(x, y), class_id, team_id))
+
+    def store(self, state: World):
+        state.visible_bots = self.bots
 
 
 @registry.register("VISIBLE_BULLETS")

@@ -91,6 +91,13 @@ class MyBot:
     shoot_cooldown: int
 
 
+@dataclass
+class Bot:
+    position: Point
+    class_id: int
+    team_id: int
+
+
 class Map:
     def __init__(self, width: int, height: int, data: list[list[Tile]]):
         self.width = width

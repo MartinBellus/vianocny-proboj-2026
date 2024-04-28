@@ -1,4 +1,4 @@
-from proboj.types import Map, MyBot, Point, Bullet, Ping, SpawnPoint, Zone
+from proboj.types import Map, MyBot, Point, Bullet, Ping, SpawnPoint, Zone, Bot
 
 
 class World:
@@ -9,6 +9,7 @@ class World:
         self.my_team_id: int|None = None
         self.visible_points: list[Point] = []
         self.visible_bullets: list[Bullet] = []
+        self.visible_bots: list[Bot] = []
         self.pings: list[Ping] = []
         self.spawns: list[SpawnPoint] = []
         self.zones: list[Zone] = []

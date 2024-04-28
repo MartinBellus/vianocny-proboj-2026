@@ -2,9 +2,10 @@ import io
 import unittest
 
 from proboj.communication.blocks import MapBlock, MyBotBlock, \
-    VisiblePointsBlock, VisibleBulletsBlock, PingsBlock, SpawnInfoBlock, ZonesBlock
+    VisiblePointsBlock, VisibleBulletsBlock, PingsBlock, SpawnInfoBlock, ZonesBlock, \
+    VisibleBotsBlock
 from proboj.communication import ParseError
-from proboj.types import Tile, Point, Bullet, Ping, SpawnPoint, Zone
+from proboj.types import Tile, Point, Bullet, Ping, SpawnPoint, Zone, Bot
 
 
 class TestMapBlock(unittest.TestCase):
@@ -152,6 +153,31 @@ class TestPingsBlocks(unittest.TestCase):
         for inp in inputs:
             data = io.StringIO("\n".join(inp))
             block = PingsBlock()
+            with self.assertRaises(ParseError):
+                block.read(len(inp), data)
+
+
+class TestVisibleBotsBlocks(unittest.TestCase):
+    def test_ok(self):
+        input_data = [
+            "0 1 2 3",
+        ]
+
+        block = VisibleBotsBlock()
+        block.read(len(input_data), io.StringIO("\n".join(input_data)))
+
+        self.assertEqual(len(block.bots), len(input_data))
+        self.assertEqual(block.bots[0], Bot(Point(0, 1), 2, 3))
+
+    def test_bad_data(self):
+        inputs = [
+            ["0 1 2"],
+            ["0 1 2 3 4"],
+        ]
+
+        for inp in inputs:
+            data = io.StringIO("\n".join(inp))
+            block = VisibleBotsBlock()
             with self.assertRaises(ParseError):
                 block.read(len(inp), data)
 
