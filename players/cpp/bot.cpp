@@ -4,9 +4,9 @@
 using namespace std;
 
 // TODO nech to vracia enum
-int Bot::get_init(const World &world, int turn){
+BotClass Bot::get_init(const World &world, int turn){
     //vratte classu vasho bota
-    return 1;
+    return BotClass::ShooterBot;
 }
 
 // TODO komentare
