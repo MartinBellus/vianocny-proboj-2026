@@ -28,6 +28,9 @@ class BulletType(enum.IntEnum):
     BASIC_BULLET = 1
 
 class TileAttribute(enum.IntEnum):
+    """
+    Talks about the properties of a tile type
+    """
     BLOCKS_VISION = 1
     BLOCKS_MOVEMENT = 2
     BLOCKS_BULLETS = 4
@@ -280,6 +283,9 @@ class Map:
         return 0 <= position.x < self.width and 0 <= position.y < self.height
 
     def is_walkable(self, position: Point, bot_width: int, bot_height: int):
+        """
+        Checks if a bot can fit in a spot (doesn't consider points blocked by bots)
+        """
         left_top = position - Point(bot_width // 2, bot_height // 2)
         right_bottom = position + Point(bot_width // 2, bot_height // 2)
 

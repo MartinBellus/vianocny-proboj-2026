@@ -13,14 +13,20 @@ class TestPlayer(PlayerBot):
         self.log("Nepouzivame print.")
 
     def turn(self) -> Turn:
+
+        # shoot at (0,0)
         shoot_turn = ShootTurn(Point(0, 0))
 
+        # move in random direction
+        # ignored if both deltas are nonzero
         position = self.world.my_bot.position
         delta = Point(randint(-1, 1), randint(-1, 1))
         move_turn = MoveTurn(position + delta)
 
+        # Ping at (0, 0) with value 1
         ping_turn = PingTurn(Point(0, 0), 1)
 
+        # construct a Turn from all the Turn types
         turn = Turn(shoot_turn, move_turn, ping_turn)
         return turn
 

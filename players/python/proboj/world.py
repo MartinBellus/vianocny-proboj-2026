@@ -25,7 +25,10 @@ class World:
         return f"World({', '.join(data)})"
 
     def can_move_to(self, position: Point) -> bool:
-        # TODO test
+        """
+        Checks if my bot can stand in a spot.
+        Also says no if the field is blocked by another bot.
+        """
         if self.map is None:
             raise ValueError("Map is not set")
 
@@ -62,6 +65,9 @@ class World:
         return True
     
     def is_visible(self, position: Point) -> bool:
+        """
+        Checks if a player can see a tile
+        """
         my_pos = self.my_bot.position
         if (position - my_pos).length() > self.my_bot.stats.view_range:
             return False
