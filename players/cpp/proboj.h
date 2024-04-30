@@ -8,6 +8,7 @@
 #include <compare>
 #include <optional>
 #include <map>
+#include <set>
 #include "point.h"
 #include "vec2d.h"
 
@@ -98,6 +99,17 @@ struct Map{
     }
 };
 
+struct BotClassStats{
+    int width;
+    int length;
+    int vision_range;
+    int max_hp;
+    int shoot_cooldown;
+    int bullet_speed;
+    float bullet_damage;
+    int bullet_ttl;
+};
+
 /// @brief struct reprezentujuci bota, za ktoreho tahas
 /// @param bot_class botova classa
 /// @param team_id ID tymu, b ktorom dany bot je
@@ -106,6 +118,7 @@ struct Map{
 /// @param shoot_cooldown cas do dalsieho mozneho vystrelu
 struct MyBot{
     BotClass bot_class;
+    BotClassStats stats;
     int team_id;
     Point position;
     int hp;
@@ -239,6 +252,45 @@ struct World{
     std::vector<Ping> pings;
     std::vector<SpawnPoint> spawn_points;
     std::vector<Zone> zones;
+
+    /// @brief Check if bot can move to given position, i.e. if it is not blocked by tile or other bot
+    /// @param position 
+    /// @return `true` if bot can move to given position, `false` otherwise
+    bool can_move_to(const Point& position) const {
+        int my_width = my_bot.stats.width;
+        int my_length = my_bot.stats.length;
+        int my_position = my_bot.position;
+
+        if(!map.is_walkable(position, my_width, my_length))
+            return false;
+        
+        std::set<Point> blocked;
+
+        for(auto bot : visible_bots){
+            if(bot.position == my_position)
+                continue;
+
+            BotClassStats stats = bot.stats;
+            Point left_top = bot.position - Point(stats.width/2, stats.length/2);
+            Point right_bottom = bot.position + Point(stats.width/2, stats.length/2);
+
+            for(int x = left_top.x; x <= right_bottom.x; x++){
+                for(int y = left_top.y; y <= right_bottom.y; y++){
+                    blocked.insert(Point(x, y));
+                }
+            }
+        }
+        Point left_top = position - Point(my_width/2, my_length/2);
+        Point right_bottom = position + Point(my_width/2, my_length/2);
+
+        for(int x = left_top.x; x <= right_bottom.x; x++){
+            for(int y = left_top.y; y <= right_bottom.y; y++){
+                if(blocked.find(Point(x, y)) != blocked.end())
+                    return false;
+            }
+        }    
+        return true;
+    }
 
     World(){}
 };
