@@ -64,7 +64,7 @@ class Bot {
     Point get_position() const { return position; }
 
     /// @brief Get the bot's health.
-    unsigned get_health() const { return hp; }
+    int get_health() const { return hp; }
 
     /// @brief Get the bot's vision range.
     unsigned short get_vision_range() const { return vision_range; }
@@ -115,7 +115,7 @@ class Bot {
    protected:
     const std::string name;
     const BotID bot_id;
-    float hp;
+    int hp;
     const PlayerID owner_id;
     Point position;
     unsigned short width;
