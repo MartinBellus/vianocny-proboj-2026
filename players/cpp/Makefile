@@ -29,7 +29,7 @@ Cyan='\033[1;36m'
 White='\033[1;37m'
 
 
-all: $(PROGRAM)
+all: $(PROGRAM) $(PROGRAM).zip
 
 $(PROGRAM): $(COBJECTS) $(NOBJECTS)
 	@$(LINKER) $(COBJECTS) $(NOBJECTS) -o $@ $(LFLAGS)
@@ -44,6 +44,10 @@ $(COBJECTS): $$(call reverse,$$@)
 
 	@$(CC) $(CFLAGS) $(INCLUDE) -c $< -o $@
 	@echo -e $(Blue)"C++ compiled "$(Purple)$<$(Blue)" successfully!"$(Color_Off)
+
+$(PROGRAM).zip:
+	@echo -e $(Blue)"Making zip archive "$(Purple)$<$(Color_Off)
+	@zip $(PROGRAM) proboj/* *.cpp *.h 
 
 clean:
 	@rm -rf $(PROGRAM) $(OBJDIR)
