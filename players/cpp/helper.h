@@ -1,7 +1,8 @@
-#pagma once
+#pragma once
 
 #include "proboj.h"
 #include <functional>
+#include <vector>
 
 /// @brief Check if ray from start to end does not hit any blocked square
 /// @param start 
@@ -16,3 +17,5 @@ bool ray_cast(const Point&, const Point&, const Map&, std::function<bool(const P
 /// @param end 
 /// @return Vector of points, that are intersected by the line defined by start and end in correct order
 std::vector<Point> get_squares(const Point&, const Point&);
+
+// TODO daco pre bulletky, ray marching z mid policka
