@@ -18,4 +18,10 @@ bool ray_cast(const Point&, const Point&, const Map&, std::function<bool(const P
 /// @return Vector of points, that are intersected by the line defined by start and end in correct order
 std::vector<Point> get_squares(const Point&, const Point&);
 
-// TODO daco pre bulletky, ray marching z mid policka
+/// @brief Get squares hit by bullet in next turn
+/// @param bullet 
+/// @param map 
+/// @return All points, that will be hit by bullet in next turn in correct order
+std::vector<Point> get_hit_squares(const Bullet&, const Map&);
+
+// TODO daco na policka, na ktore sa da stupat
