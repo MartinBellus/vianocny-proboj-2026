@@ -105,7 +105,7 @@ class BotStats {
                 close
                 </span>
             </button>
-            <h3>${data.name} (${data.class})</h3>
+            <h3><div class="player-pill" style="background-color: ${stringToColour(this.selectedBot.name.split('_')[0])}"></div>${data.name} (${data.class})</h3>
             <p class="coords">X: ${data.position[0]} Y: ${data.position[1]}</p>
             <p>Health: ${data.health}</p>
             <p>CoolDown: ${data.shoot_cooldown}</p>

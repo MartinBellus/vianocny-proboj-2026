@@ -59,3 +59,14 @@
   canvas {
     image-rendering: pixelated;
   }
+
+  .player-pill {
+    width: 1rem;
+    height: 1rem;
+    margin: 0.3rem;
+    border-radius: 50%;
+    border: 2px solid white;
+  }
+  .player-name {
+    display: flex;
+  }

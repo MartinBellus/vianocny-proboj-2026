@@ -18,10 +18,6 @@ export function leaderboard(players: Player[]) {
                     </div>
                     <p>${player.score.final_score}</p>
                 </header>
-                <div class="data">
-                    <p>Kills: ${player.score.kills}</p>
-                    <p>Captures: ${player.score.captures}</p>
-                </div>
             </div>
             `
     }).join('')}

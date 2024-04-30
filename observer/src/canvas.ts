@@ -16,10 +16,13 @@ export async function createCanvas (id: string, data: Turn[]): Promise<Konva.Sta
         offsetY: -MAP_CELLSIZE / 2
     })
 
-    const mapLayer = new Konva.Layer();
+    const mapLayer = new Konva.Layer({
+      imageSmoothingEnabled: false
+    });
     playerLayer = new Konva.Layer();
     const bushLayer = new Konva.Layer({
-      listening: false
+      listening: false,
+      imageSmoothingEnabled: false
     });
     stage.add(mapLayer, playerLayer, bushLayer);
     
