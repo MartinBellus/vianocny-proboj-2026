@@ -176,6 +176,8 @@ class BotClassStats:
     bullet_speed: int
     bullet_damage: float
     bullet_ttl: int
+    bush_vision_range: int = 5
+    respawn_time: int = 5
 
 @dataclass
 class Bullet:
