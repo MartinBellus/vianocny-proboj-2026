@@ -34,7 +34,7 @@ std::vector<std::pair<PlayerID, int>> Zone::tick(BotPositions& bot_positions){
     std::vector<std::pair<PlayerID, int>> score_changes;
 
     int max_count = 0;
-    std::optional<PlayerID> max_count_player_id;
+    std::optional<PlayerID> max_count_player_id = std::nullopt;
 
     auto player_counts = get_player_counts(bot_positions);
 
