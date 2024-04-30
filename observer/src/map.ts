@@ -1,6 +1,5 @@
 import Konva from "konva";
 import { GameMap, TileType } from "./observer";
-import Playback from "./playback";
 
 
 export const MAP_CELLSIZE = 20;

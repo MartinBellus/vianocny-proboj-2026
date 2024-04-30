@@ -1,4 +1,3 @@
-import Konva from "konva";
 import { Bot, botStats } from "./bot";
 import { Bullet } from "./bullet";
 import { playerLayer } from "./canvas";
