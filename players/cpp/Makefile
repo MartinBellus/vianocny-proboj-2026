@@ -47,7 +47,7 @@ $(COBJECTS): $$(call reverse,$$@)
 
 $(PROGRAM).zip:
 	@echo -e $(Blue)"Making zip archive "$(Purple)$<$(Color_Off)
-	zip $(PROGRAM) proboj/* *.cpp *.h 
+	zip $(PROGRAM) proboj/* *.cpp *.h Makefile
 
 clean:
 	@rm -rf $(PROGRAM) $(OBJDIR)
