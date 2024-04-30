@@ -8,10 +8,10 @@ let bulletImg: Konva.Image
 function init() {
     loadImage('/bullet.png').then((img)=>{
         img.setAttrs({
-            width: 10,
-            height: 4,
-            offsetX: 5,
-            offsetY: -2,
+            width: 20,
+            height: 8,
+            offsetX: 10,
+            offsetY: -4,
             rotation: 90
         })
         bulletImg = img

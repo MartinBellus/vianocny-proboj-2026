@@ -1,13 +1,14 @@
+import Konva from "konva";
 import { Bot, botStats } from "./bot";
 import { Bullet } from "./bullet";
 import { playerLayer } from "./canvas";
 import { leaderboard } from "./leaderboard";
-import { mapTiles } from "./map";
+import { mapTiles, pingGrp } from "./map";
 import { GameMap, Turn } from "./observer";
 
 
 export default class Playback {
-    currentTurn: number = 0;
+    currentTurn: number = -1;
     static turnTime = 0.2;
     playing = false;
     playInterval: number | null = null;
@@ -16,6 +17,7 @@ export default class Playback {
     bullets: Record<number, Bullet> = {};
     static turn: Turn;
     static map: GameMap;
+    static inst: Playback;
     constructor(private data: Turn[], private setSlider: (value: number) => void, slider: HTMLInputElement, private backUrl: string | null) {
         document.getElementById('forward')!.addEventListener('click', () => {
             this.next();
@@ -23,6 +25,7 @@ export default class Playback {
         document.getElementById('reverse')!.addEventListener('click', () => {
             this.previous();
         });
+        Playback.inst = this;
         this.playButton = document.getElementById('play')! as HTMLButtonElement;
         this.playButton.addEventListener('click', this.togglePlay.bind(this));
         window.addEventListener('keydown', (e) => {
@@ -51,6 +54,7 @@ export default class Playback {
             this.seek(parseInt(slider.value));
         }
         Playback.map = data[0].map;
+        
     }
 
     seek(time: number) {
@@ -106,7 +110,8 @@ export default class Playback {
         const turn = this.data[this.currentTurn];
         Playback.turn = turn;
         this.setSlider(this.currentTurn);
-        leaderboard(turn.players);
+        if(turn.players != undefined)
+            leaderboard(turn.players);
  
         console.log(turn);
         if(this.currentTurn > 0){
@@ -166,17 +171,29 @@ export default class Playback {
         }
     }
 
-    private renderPings(turn: Turn) {
-        
+    private pingsClear = true
+    public renderPings(turn: Turn) {
+        if(this.pingsClear && botStats.selectedBot == undefined) return
         for (let i = 0; i < Playback.map.width; i++) {
             for (let j = 0; j < Playback.map.height; j++) {
-
+                if(mapTiles[i][j].pingValue != undefined){
+                    mapTiles[i][j].setPing(undefined)
+                }
             }
         }
-        // const selectedBot = botStats.selectedBotName?.split('_')[0]
+        pingGrp.visible(false)
+        this.pingsClear = true
+        console.log(botStats.selectedBot);
+        if(botStats.selectedBot == undefined) return
         for (const ping of turn.pings) {
-            console.log(ping);
+            if(ping.player == botStats.selectedBot.player){
+                mapTiles[ping.position[0]][ping.position[1]].setPing(ping.value, ping.bot == botStats.selectedBot.bot_id)
+                this.pingsClear = false;
+            }
+        }
 
+        if(!this.pingsClear) {
+            pingGrp.visible(true)
         }
     }
 }

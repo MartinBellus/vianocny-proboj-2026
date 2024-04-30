@@ -403,6 +403,7 @@ expected<Game, unsigned> game_factory(const vector<string>& players, const strin
     for(auto& player : players){
         size_t delimiter_pos = player.find(delimiter);
         if(delimiter_pos == string::npos){
+            cerr << player << endl;
             cerr << "Invalid player name format" << endl;
             return unexpected(2);
         }

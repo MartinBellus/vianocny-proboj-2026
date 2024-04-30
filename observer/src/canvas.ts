@@ -18,9 +18,10 @@ export async function createCanvas (id: string, data: Turn[]): Promise<Konva.Sta
 
     const mapLayer = new Konva.Layer();
     playerLayer = new Konva.Layer();
-    const bushLayer = new Konva.Layer();
+    const bushLayer = new Konva.Layer({
+      listening: false
+    });
     stage.add(mapLayer, playerLayer, bushLayer);
-    console.log(data[0]);
     
     await createMap(mapLayer, data[0].map);
     await CreateBushes(data[0].map, bushLayer);

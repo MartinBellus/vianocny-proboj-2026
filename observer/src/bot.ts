@@ -56,7 +56,7 @@ export class Bot {
     public move(newData: BotData, animate: boolean = true) {
         this.data.position = newData.position
         this.data.health = newData.health
-        if(botStats.selectedBotName == this.data.name){
+        if(botStats.selectedBot?.bot_id == this.data.bot_id){
             botStats.html(newData)
         }
         const delta = {
@@ -91,13 +91,14 @@ export class Bot {
 
 class BotStats {
     parent: HTMLElement;
-    selectedBotName: string | undefined
+    selectedBot: BotData | undefined
     constructor(parent: string) {
         this.parent = document.getElementById(parent)!
     }
 
     html(data: BotData): void {
-        this.selectedBotName = data.name
+        this.selectedBot = data
+        Playback.inst.renderPings(Playback.turn)
         this.parent.innerHTML = `<div class="stats">
             <button class="close">
                 <span class="material-icons-round">
@@ -116,7 +117,8 @@ class BotStats {
 
     clear(): void {
         this.parent.innerHTML = '';
-        this.selectedBotName = undefined
+        this.selectedBot = undefined
+        Playback.inst.renderPings(Playback.turn)
     }
 }
 

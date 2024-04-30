@@ -42,6 +42,8 @@ export interface BotData {
     length: number
     vision_range: number
     shoot_cooldown: number
+    player: number
+    bot_id: number
 }
 
 export interface BulletData {
@@ -52,18 +54,14 @@ export interface BulletData {
 }
 
 export interface PingData {
-    position: Point
+    position: [number, number]
     value: number
     bot: number
     player: number
 }
 
-interface Point {
-    x: number
-    y: number
-}
 
-export type TileType = 0 | 1 | 2 | 3
+export type TileType = 0 | 1 | 2 | 3 | 4 | 5
 
 interface Score {
     final_score: number;
