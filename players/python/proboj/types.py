@@ -105,6 +105,9 @@ class Point:
     
     def into_vec2d(self):
         return Vec2D(self.x, self.y)
+    
+    def __hash__(self):
+        return hash((self.x, self.y))
 
     
 @dataclass
@@ -156,6 +159,9 @@ class Vec2D:
      
     def into_point(self):
         return Point(round(self.x), round(self.y))
+    
+    def __hash__(self):
+        return hash((self.x, self.y))
 
 @dataclass
 class BotClassStats:

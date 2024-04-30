@@ -15,6 +15,16 @@ class TestMap(unittest.TestCase):
         for case in error_cases:
             with self.assertRaises(TypeError):
                 _ = map[case]
+    
+    def test_map_walkable(self):
+        map = Map(2, 2, [[Tile.EMPTY, Tile.BUSH], [Tile.SPAWN, Tile.WALL]])
+
+        self.assertTrue(map.is_walkable(Point(0, 0), 1, 1))
+        self.assertFalse(map.is_walkable(Point(1, 1), 1, 1))
+        self.assertFalse(map.is_walkable(Point(2, 2), 1, 1))
+        self.assertFalse(map.is_walkable(Point(-1, -1), 1, 1))
+        self.assertTrue(map.is_walkable(Point(1, 0), 1, 1))
+        self.assertTrue(map.is_walkable(Point(0, 1), 1, 1))
 
 
 class TestPoints(unittest.TestCase):
