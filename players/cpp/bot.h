@@ -9,7 +9,7 @@ public:
     /// @param map
     /// @param turn_num
     /// @return class id (always should be `1`)
-    int get_init(const World&, int);
+    BotClass get_init(const World&, int);
 
     /// @brief Process turn
     /// @param world information about the game
