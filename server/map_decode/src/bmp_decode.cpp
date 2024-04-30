@@ -5,6 +5,7 @@
 #include <cstring>
 #include <fstream>
 #include <iomanip>
+#include <tuple>
 #include "bmp_decode.h"
 
 using namespace std;
