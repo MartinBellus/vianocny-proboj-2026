@@ -2,6 +2,7 @@ from proboj.types import BotClassStats, BotClass, Tile, TileAttribute
 
 BOT_CLASS_STATS = {
     BotClass.SHOOTER_BOT: BotClassStats(3, 3, 25, 15, 5, 10, 5, 5),
+    BotClass.HEALER_BOT: BotClassStats(3, 3, 15, 10, 2, 5, -1, 2),
     BotClass.UNKNOWN: BotClassStats(0, 0, 0, 0, 0, 0, 0, 0),
 }
 

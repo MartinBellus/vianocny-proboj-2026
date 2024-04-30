@@ -44,7 +44,7 @@ namespace Properties{
 
 enum class BotClass : unsigned{
     ShooterBot = 1,
-    PLACEHOLDER1,
+    HealerBot = 2,
     PLACEHOLDER2,
     PLACEHOLDER3,
     PLACEHOLDER4,

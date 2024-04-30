@@ -19,6 +19,7 @@ class BotClass(enum.IntEnum):
     """
     UNKNOWN = 0
     SHOOTER_BOT = 1
+    HEALER_BOT = 2
 
 class BulletType(enum.IntEnum):
     """

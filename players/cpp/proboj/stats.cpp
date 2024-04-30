@@ -22,6 +22,13 @@ BotClassStats get_stats(BotClass bot_class){
                     5
             };
             break;
+        
+        case BotClass::HealerBot:
+            return BotClassStats{
+                3, 3, 15, 10, 2, 5, -1, 2, 5, 5
+            };
+            break;
+
         default:
             break;
     }

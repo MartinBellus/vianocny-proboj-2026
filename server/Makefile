@@ -7,7 +7,7 @@ OBJDIR = build
 CC = g++
 
 #add -DSHOW_PINGS_IN_OBSERVER if needed
-CFLAGS = -std=c++23 -g3 -Wall -c -Wno-reorder -DSHOW_PINGS_IN_OBSERVER
+CFLAGS = -std=c++23 -O3 -g3 -Wall -c -Wno-reorder -DSHOW_PINGS_IN_OBSERVER -static
 CSOURCES := $(wildcard **/src/*.cpp) $(wildcard *.cpp)
 COBJECTS := $(patsubst %.cpp,$(OBJDIR)/%.o,$(subst /src/,/,$(CSOURCES)))
 reverse =  $(subst /,/src/,$(patsubst $(OBJDIR)/%.o,%.cpp,$1))
