@@ -45,7 +45,7 @@ namespace Properties{
 enum class BotClass : unsigned{
     ShooterBot = 1,
     HealerBot = 2,
-    PLACEHOLDER2,
+    BomberBot = 3,
     PLACEHOLDER3,
     PLACEHOLDER4,
     MAX
@@ -167,7 +167,7 @@ struct OtherBot {
 
 enum class BulletClass : unsigned {
     BasicBullet = 1,
-    PLACEHOLDE1,
+    BombBullet = 2,
     PLACEHOLDE2,
     PLACEHOLDE3,
     PLACEHOLDE4,

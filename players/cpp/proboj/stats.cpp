@@ -28,6 +28,12 @@ BotClassStats get_stats(BotClass bot_class){
                 3, 3, 15, 10, 2, 5, -1, 2, 5, 5
             };
             break;
+        
+        case BotClass::BomberBot:
+            return BotClassStats{
+                3, 3, 20, 10, 5, 5, 0, 3, 5, 5
+            };
+            break;
 
         default:
             break;

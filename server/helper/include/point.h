@@ -3,6 +3,7 @@
 #include<iostream>
 #include<compare>
 #include <vector>
+#include <vec2d.h>
 
 struct Point{
     int x, y;
@@ -18,6 +19,7 @@ struct Point{
     friend Point operator/(const Point &, int);
     auto operator<=>(const Point&) const = default;
     friend std::ostream& operator<<(std::ostream &, const Point&);
+    Vec2D to_vec2d() const;
 };
 
 /// @brief Calculate the dot product of `lhs` and `rhs

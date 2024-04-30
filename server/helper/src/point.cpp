@@ -55,3 +55,7 @@ std::vector<Point> points_in_rectangle(const Point &left_top, const Point &right
     }
     return res;
 }
+
+Vec2D Point::to_vec2d() const{
+    return Vec2D(x,y);
+}

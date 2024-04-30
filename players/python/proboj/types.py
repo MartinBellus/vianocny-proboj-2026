@@ -20,6 +20,7 @@ class BotClass(enum.IntEnum):
     UNKNOWN = 0
     SHOOTER_BOT = 1
     HEALER_BOT = 2
+    BOMBER_BOT = 3
 
 class BulletType(enum.IntEnum):
     """
@@ -27,6 +28,7 @@ class BulletType(enum.IntEnum):
     """
     UNKNOWN = 0
     BASIC_BULLET = 1
+    BOMB_BULLET = 2
 
 class TileAttribute(enum.IntEnum):
     """

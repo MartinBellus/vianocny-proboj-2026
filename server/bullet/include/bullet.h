@@ -80,7 +80,7 @@ class Bullet {
         return bullet_id;
     }
 
-   private:
+   protected:
        /// @brief Find all squares, that the bullet passes through after one tick
        /// @param isBlocked function, that tells, if Point p blocked
        /// @return Vector of points, that the bullet passes through in correct order
