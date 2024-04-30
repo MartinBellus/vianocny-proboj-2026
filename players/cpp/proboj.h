@@ -7,6 +7,7 @@
 #include <unordered_set>
 #include <compare>
 #include <optional>
+#include <map>
 #include "point.h"
 #include "vec2d.h"
 
@@ -22,16 +23,27 @@ enum class TileType : unsigned{
     MAX
 };
 
+/// @brief Get properties of given tile
+const std::map<TileType, int> tile_properties = {
+    {TileType::EMPTY, 0b0000},
+    {TileType::WALL, 0b0111},
+    {TileType::WATER, 0b0010},
+    {TileType::BUSH, 0b1000},
+    {TileType::SPAWN, 0b0000},
+    {TileType::ZONE, 0b0000}
+};
+
+/// @brief Defines property constants
+namespace Properties{
+    const unsigned BLOCKS_VISION = 0b0001;
+    const unsigned BLOCKS_MOVEMENT = 0b0010;
+    const unsigned BLOCKS_BULLETS = 0b0100;
+    const unsigned CONCEALS_BOTS = 0b1000;
+}
+
 enum class BotClass : unsigned{
     ShooterBot = 1,
     MAX
-};
-
-class MyHashFunction{
-    public:
-    size_t operator()(const Point &p) const{
-        return (p.x * 10007 + p.y);
-    }
 };
 
 /// @brief struct reprezentujuci hernu map
@@ -53,16 +65,32 @@ struct Map{
     /// @param width sirka mapy
     /// @param height vyska mapy
     /// @return vrati true, ked je bod v mape
-    bool in_map(const Point& p) const{
-        return p.x >+ 0 && p.x < width && p.y >= 0 && p.y < height;
+    bool is_inside(const Point& p) const{
+        return p.x >= 0 && p.x < width && p.y >= 0 && p.y < height;
     }
 
     TileType get_field(const Point& position) const{
-        if (!in_map(position)){
+        if (!is_inside(position)){
             std::cerr << "Point out of map\n";
             exit(1);
         }
         return fields[position.y][position.x];
+    }
+
+    bool blocks_bullets(const Point& pos) const{
+        return !is_inside(pos) || (tile_properties.at(get_field(pos)) & Properties::BLOCKS_BULLETS);
+    }
+
+    bool conceals_bots(const Point& pos) const{
+        return !is_inside(pos) || (tile_properties.at(get_field(pos)) & Properties::CONCEALS_BOTS);
+    }
+
+    bool blocks_vision(const Point& pos) const{
+        return !is_inside(pos) || (tile_properties.at(get_field(pos)) & Properties::BLOCKS_VISION);
+    }
+
+    bool blocks_movement(const Point& pos) const{
+        return !is_inside(pos) || (tile_properties.at(get_field(pos)) & Properties::BLOCKS_MOVEMENT);
     }
 };
 
@@ -116,7 +144,8 @@ enum class BulletClass : unsigned {
 /// @param team_id ID tymu, ktory vystrelil danu strelu
 struct Bullet{
     Vec2D position;
-    Point direction;
+    Vec2D direction;
+    Point reduced_direction;
     Point target;
     float speed;
     int ttl;
@@ -124,10 +153,12 @@ struct Bullet{
     BulletClass bullet_class;
     int team_id;
 
-    Bullet(Vec2D position, Point direction, Point target, float speed,
+    Bullet(Vec2D position, Point reduced_direction, Point target, float speed,
     int ttl, float damage, BulletClass bullet_class, int team_id) : 
-        position(position), direction(direction), target(target), speed(speed),
-        ttl(ttl), damage(damage), bullet_class(bullet_class), team_id(team_id) {}
+        position(position), reduced_direction(reduced_direction), target(target), speed(speed),
+        ttl(ttl), damage(damage), bullet_class(bullet_class), team_id(team_id) {
+            direction = Vec2D(reduced_direction.x, reduced_direction.y).normalize()*speed;
+        }
 
     Bullet(){}
 

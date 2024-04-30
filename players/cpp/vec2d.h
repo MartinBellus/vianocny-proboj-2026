@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cmath>
+#include "point.h"
 
 struct Vec2D{
     float x;
@@ -49,5 +50,8 @@ struct Vec2D{
     }
     Vec2D normalize() const{
         return *this / length();
+    }
+    Point get_square() const{
+        return Point((int) round(x), (int) round(y));
     }
 };
