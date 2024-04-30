@@ -274,11 +274,14 @@ class Map:
     def get_attributes(self, point: Point):
         return TILE_ATTRIBUTES[self[point]]
     
+    def is_inside(self, position: Point):
+        return 0 <= position.x < self.width and 0 <= position.y < self.height
+
     def is_walkable(self, position: Point, bot_width: int, bot_height: int):
         left_top = position - Point(bot_width // 2, bot_height // 2)
         right_bottom = position + Point(bot_width // 2, bot_height // 2)
 
-        if left_top.x < 0 or left_top.y < 0 or right_bottom.x >= self.width or right_bottom.y >= self.height:
+        if not self.is_inside(left_top) or not self.is_inside(right_bottom):
             return False
         
         for x in range(left_top.x, right_bottom.x + 1):
@@ -288,5 +291,6 @@ class Map:
                     return False
         
         return True
+    
 
 
