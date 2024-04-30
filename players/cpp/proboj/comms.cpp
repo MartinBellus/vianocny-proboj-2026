@@ -224,9 +224,9 @@ void process_init(Bot &bot, World &world, int turn){
     world.my_team_id = init.spawn_info.team_id;
     world.spawn_points = init.spawn_info.spawn_positions;
     world.zones = init.zones;
-    int bot_class = bot.get_init(world, turn);
+    BotClass bot_class = bot.get_init(world, turn);
     world.my_bot.stats = get_stats(static_cast<BotClass>(bot_class));
-    printf("%d\n", bot_class);
+    printf("%d\n", static_cast<int>(bot_class));
     printf(".\n");
 }
 

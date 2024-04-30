@@ -6,16 +6,15 @@ OBJDIR = build
 #c++ compiler
 CC = g++
 
-#add -DSHOW_PINGS_IN_OBSERVER if needed
-CFLAGS = -std=c++23 -g3 -Wall -c -Wno-reorder
-CSOURCES := $(wildcard **/src/*.cpp) $(wildcard *.cpp)
-COBJECTS := $(patsubst %.cpp,$(OBJDIR)/%.o,$(subst /src/,/,$(CSOURCES)))
-reverse =  $(subst /,/src/,$(patsubst $(OBJDIR)/%.o,%.cpp,$1))
+CFLAGS = -std=c++23 -O3 -Wall -c -Wno-reorder
+CSOURCES := $(wildcard **/*.cpp) $(wildcard *.cpp)
+COBJECTS := $(patsubst %.cpp,$(OBJDIR)/%.o,$(subst /,/,$(CSOURCES)))
+reverse =  $(subst /,/,$(patsubst $(OBJDIR)/%.o,%.cpp,$1))
 
 #linker
 LINKER = g++
 LFLAGS = 
-INCLUDE = $(addprefix -I, $(wildcard **/include))
+INCLUDE = -Iproboj -I.
 
 
 # colors
