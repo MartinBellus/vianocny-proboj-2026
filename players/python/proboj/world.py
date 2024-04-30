@@ -1,4 +1,5 @@
-from proboj.types import Map, MyBot, Point, Bullet, Ping, SpawnPoint, Zone, Bot
+from proboj.types import Map, MyBot, Point, Bullet, Ping, SpawnPoint, Zone, Bot, TileAttribute
+from proboj.helper import ray_cast
 
 
 class World:
@@ -60,3 +61,12 @@ class World:
                     return False
 
         return True
+    
+    def is_visible(self, position: Point) -> bool:
+        my_pos = self.my_bot.position
+        if (position - my_pos).length() > self.my_bot.stats.view_range:
+            return False
+        
+        is_free = ray_cast(my_pos, position, self.map, lambda p, m : m.get_attributes(p) & TileAttribute.BLOCKS_VISION)
+
+        return is_free
