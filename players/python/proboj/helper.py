@@ -84,10 +84,10 @@ def get_squares(start : Point, end : Point):
     dir = []
 
     if dx != 0:
-        dir.append((dx//abs(dx), 0))
+        dir.append(Point(dx//abs(dx), 0))
     
     if dy != 0:
-        dir.append((0, dy//abs(dy)))
+        dir.append(Point(0, dy//abs(dy)))
 
     cur = Point(0, 0)
     step = 0
@@ -120,16 +120,16 @@ def get_hit_square(bullet : Bullet, map : Map):
     return : All points, that will be hit by bullet in next turn in correct order
     """
 
-    dir = bullet.dir
+    dir = bullet.direction
     gcd = math.gcd(dir.x, dir.y)
 
     reduced_dir = Point(dir.x//gcd, dir.y//gcd)
 
-    current = bullet.position.into_point()
+    current = bullet.current.into_point()
 
     offset = bullet.target
 
-    last = (bullet.position + bullet.direction.into_vec2d).into_point()
+    last = (bullet.current + bullet.direction.into_vec2d).into_point()
 
     dx = reduced_dir.x
     dy = reduced_dir.y
@@ -141,6 +141,8 @@ def get_hit_square(bullet : Bullet, map : Map):
     if (dx == 0 and dy == 0) or (attr & TileAttribute.BLOCKS_BULLETS):
         return [current]
     
+    dir = []
+
     if dx == 0:
         dir.append(Point(dx//abs(dx), 0))
     
@@ -162,7 +164,7 @@ def get_hit_square(bullet : Bullet, map : Map):
 
     step = cur.manhattan_dist()
 
-    if cur.dost(reduced_dir) < 0:
+    if cur.dot(reduced_dir) < 0:
         step = period-step
     
     while cur != last - offset:
