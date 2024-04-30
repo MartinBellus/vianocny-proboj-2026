@@ -23,3 +23,39 @@ class World:
             data.append(f"{key}={val}")
 
         return f"World({', '.join(data)})"
+    
+    def can_move_to(self, position: Point) -> bool:
+        #TODO test
+        if self.map is None:
+            raise ValueError("Map is not set")
+        
+        my_width = self.my_bot.stats.width
+        my_length = self.my_bot.stats.length
+        my_position = self.my_bot.position
+
+        if not self.map.is_walkable(position, my_width, my_length):
+            return False
+        
+        blocked = self.map.is_blocked(position)
+
+        for bot in self.visible_bots:
+            if bot.position == my_position:
+                continue
+            stats = bot.stats
+            left_top = bot.position - Point(stats.width // 2, stats.length // 2)
+            right_bottom = bot.position + Point(stats.width // 2, stats.length // 2)
+
+            for x in range(left_top.x, right_bottom.x + 1):
+                for y in range(left_top.y, right_bottom.y + 1):
+                    blocked.add(Point(x, y))
+        
+        left_top = position - Point(my_width // 2, my_length // 2)
+        right_bottom = position + Point(my_width // 2, my_length // 2)
+
+        for x in range(left_top.x, right_bottom.x + 1):
+            for y in range(left_top.y, right_bottom.y + 1):
+                if Point(x, y) in blocked:
+                    return False
+        
+        return True
+                    

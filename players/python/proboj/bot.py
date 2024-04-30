@@ -9,7 +9,7 @@ from proboj.world import World
 from proboj.communication import blocks  # noqa
 
 
-class Bot:
+class PlayerBot:
     def __init__(self):
         self.world = World()
         self.round = -1

@@ -2,8 +2,9 @@ from typing import TextIO
 
 from proboj.communication import ParseError
 from proboj.communication.block_registry import registry, Block
-from proboj.types import Tile, Point, Bullet, Ping, SpawnPoint, Zone, Map, MyBot, Bot
+from proboj.types import Tile, Point, Bullet, Ping, SpawnPoint, Zone, Map, MyBot, Bot, Vec2D, BotClass, BulletType
 from proboj.world import World
+from proboj.static import BOT_CLASS_STATS
 
 
 @registry.register("MAP")
@@ -42,16 +43,22 @@ class MyBotBlock(Block):
             raise ParseError(f"MY_BOT block expected 3 lines, got {lines}")
 
         try:
-            x, y, self.class_id, self.team_id = map(int,
+            x, y, class_id, self.team_id = map(int,
                                                               reader.readline().split())
             self.position = Point(x,y)
             self.hp = int(reader.readline())
-            self.shoot_cooldown = int(reader.readline())
+            self.remaining_shoot_cooldown = int(reader.readline())
+            try:
+                self.class_id = BotClass(class_id)
+            except ValueError as e:
+                self.class_id = BotClass.UNKNOWN
+            
+            self.stats = BOT_CLASS_STATS[self.class_id] 
         except ValueError as e:
             raise ParseError(f"MY_BOT block got invalid data: {e}")
 
     def store(self, state: World):
-        state.my_bot = MyBot(self.position, self.class_id, self.team_id, self.hp, self.shoot_cooldown)
+        state.my_bot = MyBot(self.position, self.class_id, self.team_id, self.hp, self.remaining_shoot_cooldown, self.stats)
 
 
 @registry.register("VISIBLE_POINTS")
@@ -81,8 +88,15 @@ class VisibleBotsBlock(Block):
                 x, y, class_id, team_id = map(int, reader.readline().split())
             except ValueError as e:
                 raise ParseError(f"VISIBLE_BOTS block got invalid data: {e}")
+            
+            try:
+                class_id = BotClass(class_id)
+            except ValueError as e:
+                class_id = BotClass.UNKNOWN
+            
+            stats = BOT_CLASS_STATS[class_id]
 
-            self.bots.append(Bot(Point(x, y), class_id, team_id))
+            self.bots.append(Bot(Point(x, y), class_id, team_id, stats))
 
     def store(self, state: World):
         state.visible_bots = self.bots
@@ -96,13 +110,17 @@ class VisibleBulletsBlock(Block):
         for _ in range(lines):
             try:
                 cur_x, cur_y, dir_x, dir_y, target_x, target_y, speed, ttl, damage, bullet_type, team_id = reader.readline().split()
-                current = Point(float(cur_x), float(cur_y))
+                current = Vec2D(float(cur_x), float(cur_y))
                 direction = Point(int(dir_x), int(dir_y))
                 target = Point(int(target_x), int(target_y))
                 speed = float(speed)
                 ttl = int(ttl)
                 damage = float(damage)
                 bullet_type = int(bullet_type)
+                try:
+                    bullet_type = BulletType(bullet_type)
+                except ValueError as e:
+                    bullet_type = BulletType.UNKNOWN
                 team_id = int(team_id)
 
                 self.bullets.append(Bullet(current, direction, target, speed, ttl, damage, bullet_type, team_id))

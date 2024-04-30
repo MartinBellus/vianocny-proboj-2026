@@ -6,7 +6,7 @@ class TurnItem:
         raise NotImplementedError
 
 
-class Move(TurnItem):
+class MoveTurn(TurnItem):
     def __init__(self, to: Point):
         self.to = to
 
@@ -14,7 +14,7 @@ class Move(TurnItem):
         return f"MOVE {self.to.x} {self.to.y}"
 
 
-class Shoot(TurnItem):
+class ShootTurn(TurnItem):
     def __init__(self, at: Point):
         self.at = at
 
@@ -22,7 +22,7 @@ class Shoot(TurnItem):
         return f"SHOOT {self.at.x} {self.at.y}"
 
 
-class Ping(TurnItem):
+class PingTurn(TurnItem):
     def __init__(self, at: Point, value: int):
         self.at = at
         self.value = value

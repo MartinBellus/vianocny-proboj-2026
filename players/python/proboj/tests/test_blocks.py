@@ -5,7 +5,7 @@ from proboj.communication.blocks import MapBlock, MyBotBlock, \
     VisiblePointsBlock, VisibleBulletsBlock, PingsBlock, SpawnInfoBlock, ZonesBlock, \
     VisibleBotsBlock
 from proboj.communication import ParseError
-from proboj.types import Tile, Point, Bullet, Ping, SpawnPoint, Zone, Bot
+from proboj.types import Tile, Point, Bullet, Ping, SpawnPoint, Zone, Bot, Vec2D, BotClass, BulletType, BotClassStats
 
 
 class TestMapBlock(unittest.TestCase):
@@ -25,7 +25,8 @@ class TestMapBlock(unittest.TestCase):
         ])
 
     def test_bad_lines(self):
-        data = io.StringIO("\n".join(["4 3", "0 1 2 3", "4 5 0 0", "0 0 0 0", "0 0 0 0"]))
+        data = io.StringIO(
+            "\n".join(["4 3", "0 1 2 3", "4 5 0 0", "0 0 0 0", "0 0 0 0"]))
 
         block = MapBlock()
         with self.assertRaises(ParseError):
@@ -38,14 +39,16 @@ class TestMapBlock(unittest.TestCase):
             block.read(1, data)
 
     def test_bad_row(self):
-        data = io.StringIO("\n".join(["4 3", "0 1 2 3", "4 5 0 0 5", "0 0 0 0"]))
+        data = io.StringIO(
+            "\n".join(["4 3", "0 1 2 3", "4 5 0 0 5", "0 0 0 0"]))
 
         block = MapBlock()
         with self.assertRaises(ParseError):
             block.read(4, data)
 
     def test_bad_tile(self):
-        data = io.StringIO("\n".join(["4 3", "0 1 2 3", "4 70 0 0", "0 0 0 0"]))
+        data = io.StringIO(
+            "\n".join(["4 3", "0 1 2 3", "4 70 0 0", "0 0 0 0"]))
 
         block = MapBlock()
         with self.assertRaises(ParseError):
@@ -54,17 +57,30 @@ class TestMapBlock(unittest.TestCase):
 
 class TestMyBotBlock(unittest.TestCase):
     def test_ok(self):
-        data = io.StringIO("\n".join(["0 1 2 3", "50", "10"]))
+        data = io.StringIO("\n".join(["0 1 1 3", "50", "10"]))
 
         block = MyBotBlock()
         block.read(3, data)
 
         self.assertEqual(block.position, Point(0, 1))
-        self.assertEqual(block.class_id, 2)
+        self.assertEqual(block.class_id, BotClass.SHOOTER_BOT)
         self.assertEqual(block.team_id, 3)
 
         self.assertEqual(block.hp, 50)
-        self.assertEqual(block.shoot_cooldown, 10)
+        self.assertEqual(block.remaining_shoot_cooldown, 10)
+
+    def test_ok(self):
+        data = io.StringIO("\n".join(["0 1 6 3", "50", "10"]))
+
+        block = MyBotBlock()
+        block.read(3, data)
+
+        self.assertEqual(block.position, Point(0, 1))
+        self.assertEqual(block.class_id, BotClass.UNKNOWN)
+        self.assertEqual(block.team_id, 3)
+
+        self.assertEqual(block.hp, 50)
+        self.assertEqual(block.remaining_shoot_cooldown, 10)
 
     def test_bad_data(self):
         inputs = [
@@ -109,19 +125,33 @@ class TestVisibleBulletsBlock(unittest.TestCase):
     def test_ok(self):
         input_data = [
             # cur_x cur_y dir_x dir_y target_x target_y speed ttl damage bullet_type team_id
-            "0 1 2.3 3.4 5 6 7 8 9 10 11",
+            "2.3 3.4 0 1 5 6 7 8 9 1 11",
         ]
 
         block = VisibleBulletsBlock()
         block.read(len(input_data), io.StringIO("\n".join(input_data)))
 
         self.assertEqual(len(block.bullets), len(input_data))
-        self.assertEqual(block.bullets[0], Bullet(Point(0, 1), Point(2.3, 3.4), Point(5, 6), 7, 8, 9, 10, 11))
+        self.assertEqual(block.bullets[0], Bullet(Vec2D(2.3, 3.4), Point(
+            0, 1), Point(5, 6), 7, 8, 9, BulletType.BASIC_BULLET, 11))
+
+    def test_unknown_bullet_type(self):
+        input_data = [
+            # cur_x cur_y dir_x dir_y target_x target_y speed ttl damage bullet_type team_id
+            "2.3 3.4 0 1 5 6 7 8 9 10 11",
+        ]
+
+        block = VisibleBulletsBlock()
+        block.read(len(input_data), io.StringIO("\n".join(input_data)))
+
+        self.assertEqual(len(block.bullets), len(input_data))
+        self.assertEqual(block.bullets[0], Bullet(Vec2D(2.3, 3.4), Point(
+            0, 1), Point(5, 6), 7, 8, 9, BulletType.UNKNOWN, 11))
 
     def test_bad_data(self):
         inputs = [
-            ["0 1 2.3 3.4 5 6 7 8 9 10 11 55"],
-            ["0 1 2.3 3.4 5 6 7 8 9 10"],
+            ["0.1 2.3 3 4 5 6 7 8 9 10 11 55"],
+            ["0 1 2 3 5 6 7 8 9 10"],
             ["0.5 1 2.3 3.4 5 6 7 8 9 10 11"],
         ]
 
@@ -167,7 +197,7 @@ class TestVisibleBotsBlocks(unittest.TestCase):
         block.read(len(input_data), io.StringIO("\n".join(input_data)))
 
         self.assertEqual(len(block.bots), len(input_data))
-        self.assertEqual(block.bots[0], Bot(Point(0, 1), 2, 3))
+        self.assertEqual(block.bots[0], Bot(Point(0, 1), BotClass.UNKNOWN, 3, BotClassStats(0, 0, 0, 0, 0, 0, 0, 0)))
 
     def test_bad_data(self):
         inputs = [
