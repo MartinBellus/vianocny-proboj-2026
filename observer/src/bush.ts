@@ -1,12 +1,6 @@
 import Konva from "konva";
-import { GameMap } from "./observer";
+import { GameMap, loadImage } from "./observer";
 import { MAP_CELLSIZE } from "./map";
-
-async function loadImage(src:string) {
-    return new Promise<Konva.Image>((resolve)=>{
-        Konva.Image.fromURL(src, resolve)
-    })
-}
 
 export async function CreateBushes(map: GameMap, bushLayer: Konva.Layer) {
     const bushGroup = new Konva.Group()
