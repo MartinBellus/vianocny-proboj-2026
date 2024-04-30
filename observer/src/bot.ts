@@ -4,6 +4,19 @@ import { MAP_CELLSIZE } from "./map";
 import Playback from "./playback";
 import './stats.css'
 
+export function stringToColour(str: string) {
+    let hash = 0;
+    str.split('').forEach(char => {
+      hash = char.charCodeAt(0) + ((hash << 5) - hash)
+    })
+    let colour = '#'
+    for (let i = 0; i < 3; i++) {
+      const value = (hash >> (i * 8)) & 0xff
+      colour += value.toString(16).padStart(2, '0')
+    }
+    return colour
+}
+
 
 export class Bot {
     shape: Konva.Group
@@ -26,7 +39,7 @@ export class Bot {
         })
 
         const head = new Konva.Circle({
-            fill: 'yellow',
+            fill: stringToColour(data.name.split('_')[0]),
             x: 0,
             y: 0,
             radius: MAP_CELLSIZE / 2

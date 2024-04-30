@@ -1,5 +1,6 @@
 import { Player } from "./observer";
 import './leaderboard.css'
+import { stringToColour } from "./bot";
 
 
 export function leaderboard(players: Player[]) {
@@ -12,7 +13,7 @@ export function leaderboard(players: Player[]) {
             <div class="player">
                 <header>
                     <div class="player-name">
-                        <div class="player-pill" style="background-color: ${player.color}"></div>
+                        <div class="player-pill" style="background-color: ${stringToColour(player.name.split('_')[0])}"></div>
                         <p>${player.name}</p>
                     </div>
                     <p>${player.score.final_score}</p>
