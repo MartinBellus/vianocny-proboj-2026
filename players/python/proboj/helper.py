@@ -129,7 +129,7 @@ def get_hit_square(bullet : Bullet, map : Map):
 
     offset = bullet.target
 
-    last = (bullet.current + bullet.direction.into_vec2d).into_point()
+    last = (bullet.current + bullet.direction.into_vec2d()).into_point()
 
     dx = reduced_dir.x
     dy = reduced_dir.y
@@ -143,10 +143,10 @@ def get_hit_square(bullet : Bullet, map : Map):
     
     dir = []
 
-    if dx == 0:
+    if dx != 0:
         dir.append(Point(dx//abs(dx), 0))
     
-    if dy == 0:
+    if dy != 0:
         dir.append(Point(0, dy//abs(dy)))
     
     dx = abs(dx)
