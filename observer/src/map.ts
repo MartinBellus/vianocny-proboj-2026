@@ -4,8 +4,8 @@ import { GameMap, TileType } from "./observer";
 
 export const MAP_CELLSIZE = 20;
 export const mapTiles: MapTile[][] = [];
-
-let images: any[] = ['/grass.png', '/wall.png', '/water.png', '/bush.png', '/grass.png', '/grass.png']
+ // grass wall water bush spawn zone 
+let images: any[] = ['/grass.png', '/wall.png', '/water.png', '/grass.png', '/grass.png', '/grass.png']
 export async function createMap(mapLayer: Konva.Layer, map: GameMap) {
     const grp = new Konva.Group();
     images = images.map(getImage)
