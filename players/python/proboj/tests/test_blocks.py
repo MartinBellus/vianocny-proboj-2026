@@ -2,7 +2,7 @@ import io
 import unittest
 
 from proboj.communication.blocks import MapBlock, MyBotBlock, \
-    VisiblePointsBlock, VisibleBulletsBlock, PingsBlock, SpawnInfoBlock, ZonesBlock, \
+    VisibleBulletsBlock, PingsBlock, SpawnInfoBlock, ZonesBlock, \
     VisibleBotsBlock
 from proboj.communication import ParseError
 from proboj.types import Tile, Point, Bullet, Ping, SpawnPoint, Zone, Bot, Vec2D, BotClass, BulletType, BotClassStats
@@ -97,30 +97,6 @@ class TestMyBotBlock(unittest.TestCase):
                 block.read(len(inp), data)
 
 
-class TestVisiblePointsBlock(unittest.TestCase):
-    def test_ok(self):
-        data = io.StringIO("\n".join(["10 50", "20 30"]))
-
-        block = VisiblePointsBlock()
-        block.read(2, data)
-
-        self.assertEqual(len(block.points), 2)
-        self.assertEqual(block.points[0], Point(10, 50))
-        self.assertEqual(block.points[1], Point(20, 30))
-
-    def test_bad_data(self):
-        inputs = [
-            ["10", "20 30"],
-            ["10 50", "20 30 45"],
-        ]
-
-        for inp in inputs:
-            data = io.StringIO("\n".join(inp))
-            block = VisiblePointsBlock()
-            with self.assertRaises(ParseError):
-                block.read(len(inp), data)
-
-
 class TestVisibleBulletsBlock(unittest.TestCase):
     def test_ok(self):
         input_data = [
@@ -197,7 +173,8 @@ class TestVisibleBotsBlocks(unittest.TestCase):
         block.read(len(input_data), io.StringIO("\n".join(input_data)))
 
         self.assertEqual(len(block.bots), len(input_data))
-        self.assertEqual(block.bots[0], Bot(Point(0, 1), BotClass.UNKNOWN, 3, BotClassStats(0, 0, 0, 0, 0, 0, 0, 0)))
+        self.assertEqual(block.bots[0], Bot(
+            Point(0, 1), BotClass.UNKNOWN, 3, BotClassStats(0, 0, 0, 0, 0, 0, 0, 0)))
 
     def test_bad_data(self):
         inputs = [

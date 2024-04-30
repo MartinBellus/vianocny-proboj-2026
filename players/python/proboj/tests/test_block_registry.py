@@ -21,12 +21,6 @@ class TestBlockRegistry(unittest.TestCase):
         self.assertEqual(lines, 5)
         self.assertTrue(isinstance(block, UnknownBlock))
 
-    def test_read(self):
-        reader = io.StringIO("VISIBLE_POINTS 3\n1 1\n2 2\n3 3")
-
-        registry.read_block(reader)
-        self.assertEqual(reader.read(), "")
-
 
 class TestUnknownBlock(unittest.TestCase):
     def test_read(self):
