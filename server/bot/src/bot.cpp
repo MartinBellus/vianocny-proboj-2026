@@ -47,9 +47,9 @@ std::expected<const Point, unsigned> Bot::change_position(const Point target_pos
 }
 
 void Bot::take_damage(Bullet *bullet) {
-    // TODO consider friendly fire
-    if (bullet->get_owner_id() != owner_id) {
+    if (bullet->get_owner_id() != owner_id || bullet->get_damage() < 0) {
         hp = hp - bullet->get_damage();
+        hp = std::min(hp, max_hp);
     }
 }
 

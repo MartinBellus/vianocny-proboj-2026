@@ -4,6 +4,7 @@
 #include "game.h"
 #include "map.h"
 #include "shooter_bot.h"
+#include "healer_bot.h"
 #include "helper_classes.h"
 #include "ping.h"
 #include "string"
@@ -213,6 +214,9 @@ void Game::spawn_bot(const DeadBot& dead_bot){
     switch(bot_class){
         case 1:
             bot = ShooterBot::make(dead_bot.bot_name, dead_bot.bot_id, dead_bot.owner_id, spawn_position, map, bot_positions);
+            break;
+        case 2:
+            bot = HealerBot::make(dead_bot.bot_name, dead_bot.bot_id, dead_bot.owner_id, spawn_position, map, bot_positions);
             break;
         default:
             cerr << "Invalid bot class : " << bot_class << ", spawning failed\n";

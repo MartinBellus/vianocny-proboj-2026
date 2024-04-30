@@ -122,6 +122,7 @@ class Bot {
     unsigned short length;
     unsigned short vision_range;
     unsigned short shoot_cooldown_remaining;
+    int max_hp;
     
     Point get_left_top(Point center) const { return center - Point(width / 2, length / 2); }
     Point get_right_bottom(Point center) const { return center + Point((width - 1) / 2, (length - 1) / 2); }
