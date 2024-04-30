@@ -61,23 +61,6 @@ class MyBotBlock(Block):
         state.my_bot = MyBot(self.position, self.class_id, self.team_id, self.hp, self.remaining_shoot_cooldown, self.stats)
 
 
-@registry.register("VISIBLE_POINTS")
-class VisiblePointsBlock(Block):
-    def read(self, lines: int, reader: TextIO):
-        self.points = []
-
-        for _ in range(lines):
-            try:
-                x, y = map(int, reader.readline().split())
-            except ValueError as e:
-                raise ParseError(f"VISIBLE_POINTS block got invalid data: {e}")
-
-            self.points.append(Point(x, y))
-
-    def store(self, state: World):
-        state.visible_points = self.points
-
-
 @registry.register("VISIBLE_BOTS")
 class VisibleBotsBlock(Block):
     def read(self, lines: int, reader: TextIO):

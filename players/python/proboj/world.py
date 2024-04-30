@@ -8,7 +8,6 @@ class World:
         self.my_bot: MyBot | None = None
         self.my_bot_id: int | None = None
         self.my_team_id: int | None = None
-        self.visible_points: list[Point] = []
         self.visible_bullets: list[Bullet] = []
         self.visible_bots: list[Bot] = []
         self.pings: list[Ping] = []
