@@ -30,10 +30,10 @@ class World:
             raise ValueError("Map is not set")
 
         my_width = self.my_bot.stats.width
-        my_length = self.my_bot.stats.length
+        my_height = self.my_bot.stats.height
         my_position = self.my_bot.position
 
-        if not self.map.is_walkable(position, my_width, my_length):
+        if not self.map.is_walkable(position, my_width, my_height):
             return False
 
         blocked = set()
@@ -43,16 +43,16 @@ class World:
                 continue
             stats = bot.stats
             left_top = bot.position - \
-                Point(stats.width // 2, stats.length // 2)
+                Point(stats.width // 2, stats.height // 2)
             right_bottom = bot.position + \
-                Point(stats.width // 2, stats.length // 2)
+                Point(stats.width // 2, stats.height // 2)
 
             for x in range(left_top.x, right_bottom.x + 1):
                 for y in range(left_top.y, right_bottom.y + 1):
                     blocked.add(Point(x, y))
 
-        left_top = position - Point(my_width // 2, my_length // 2)
-        right_bottom = position + Point(my_width // 2, my_length // 2)
+        left_top = position - Point(my_width // 2, my_height // 2)
+        right_bottom = position + Point(my_width // 2, my_height // 2)
 
         for x in range(left_top.x, right_bottom.x + 1):
             for y in range(left_top.y, right_bottom.y + 1):

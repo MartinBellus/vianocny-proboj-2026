@@ -169,7 +169,7 @@ class BotClassStats:
     Contains stats of a bot of a certain class
     """
     width: int
-    length: int
+    height: int
     vision_range: int
     max_hp: int
     shoot_cooldown: int
