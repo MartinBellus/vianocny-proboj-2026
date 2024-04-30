@@ -71,7 +71,7 @@ void Game::run() {
     for(auto& [id, bot] : bots){
         bot_ptrs.push_back(bot);
     }
-    runner.init_observer(map, bot_ptrs);
+    runner.init_observer(map, zones, bot_ptrs);
 
     mainloop();
 }

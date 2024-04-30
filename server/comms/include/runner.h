@@ -27,7 +27,7 @@ public:
 
     /// @brief Sends map data and player data to observer
     /// @param map
-    void init_observer(const Map&, const std::vector<Bot*>&);
+    void init_observer(const Map&, const std::vector<Zone>&, const std::vector<Bot*>&);
 
     /// @brief Sends game state to bot, reads his response and parses it
     /// @param current_bot 

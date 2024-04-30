@@ -137,7 +137,7 @@ expected<Turn, unsigned> Runner::get_bot_turn(const Bot* bot, const Map& map,
     return parse_turn(data);
 }
 
-void Runner::init_observer(const Map& map, const vector<Bot*> &bots){
+void Runner::init_observer(const Map& map, const vector<Zone>& zones, const vector<Bot*> &bots){
     data_stream payload;
     runner::Status status;
 
@@ -158,6 +158,9 @@ void Runner::init_observer(const Map& map, const vector<Bot*> &bots){
 
     // Pings info
     payload << "\"pings\":null" << ",";
+
+    // Zones
+    payload << "\"zones\":" << observer::marshall_zones(zones) << ",";
 
     // Scores
     payload << "\"scores\":null";
