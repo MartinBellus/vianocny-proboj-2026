@@ -23,5 +23,3 @@ std::vector<Point> get_squares(const Point&, const Point&);
 /// @param map 
 /// @return All points, that will be hit by bullet in next turn in correct order
 std::vector<Point> get_hit_squares(const Bullet&, const Map&);
-
-// TODO daco na policka, na ktore sa da stupat

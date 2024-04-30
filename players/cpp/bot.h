@@ -13,6 +13,7 @@ public:
 
     /// @brief Process turn
     /// @param world information about the game
+    /// @param turn_num
     /// @return bot's actions in this turn
-    Turn get_turn(const World&);
+    Turn get_turn(const World&, int);
 };

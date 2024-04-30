@@ -268,6 +268,6 @@ void parse_turn(World &world, int turn_id){
 /// @param turn_id 
 void process_turn(Bot& bot, World& world, int turn_id){
     parse_turn(world, turn_id);
-    Turn turn = bot.get_turn(world);
+    Turn turn = bot.get_turn(world, turn_id);
     turn.print();
 }

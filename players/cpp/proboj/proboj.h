@@ -130,6 +130,7 @@ struct BotClassStats{
 
 /// @brief struct reprezentujuci bota, za ktoreho tahas
 /// @param bot_class botova classa
+/// @param stats statistiky bota
 /// @param team_id ID tymu, b ktorom dany bot je
 /// @param position momentalna pozicia bota
 /// @param hp zivoty bota
