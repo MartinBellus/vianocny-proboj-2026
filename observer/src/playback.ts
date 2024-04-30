@@ -186,7 +186,7 @@ export default class Playback {
         if(botStats.selectedBot == undefined) return
         for (const ping of turn.pings) {
             if(ping.player == botStats.selectedBot.player){
-                mapTiles[ping.position[0]][ping.position[1]].setPing(ping.value, ping.bot == botStats.selectedBot.bot_id)
+                mapTiles[ping.position[1]][ping.position[0]].setPing(ping.value, ping.bot == botStats.selectedBot.bot_id)
                 this.pingsClear = false;
             }
         }
