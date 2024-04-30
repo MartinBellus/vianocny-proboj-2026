@@ -215,8 +215,10 @@ void Runner::send_scores(const map<string, int>& scores){
     data_stream payload;
     runner::Status status;
 
-    for(auto &[player, score] : scores){
-        payload << player << " " << score << "\n";
+    for(auto it = scores.begin();it != scores.end();it++){
+        if(it != scores.begin())
+            payload << "\n";
+        payload << it->first<< " " << it->second;
     }
 
     runner::sendCommand("SCORES", payload.str());

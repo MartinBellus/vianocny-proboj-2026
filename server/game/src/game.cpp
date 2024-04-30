@@ -74,6 +74,7 @@ void Game::run() {
     runner.init_observer(map, zones, bot_ptrs);
 
     mainloop();
+    game_end();
 }
 
 void Game::mainloop() {
