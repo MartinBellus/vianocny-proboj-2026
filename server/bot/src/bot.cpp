@@ -65,8 +65,8 @@ std::set<BotID> Bot::get_visible_bots(const Map &map, const BotPositions &bot_po
         // empty?
         if(!val.has_value()) continue;
 
-        BotID bot_id = val.value();
-        if(result.contains(bot_id)) continue;
+        BotID iterated_bot_id = val.value();
+        if(result.contains(iterated_bot_id)) continue;
 
         // TODO should it be euclidean?
         auto dist = (position - i).euclidean_dist();
@@ -78,7 +78,10 @@ std::set<BotID> Bot::get_visible_bots(const Map &map, const BotPositions &bot_po
         // field not visible
         if(raycast_end != i) continue;
 
-        result.insert(bot_id);
+        // ignore my bot
+        if(iterated_bot_id == bot_id) continue;
+
+        result.insert(iterated_bot_id);
     }
 
     return result;
