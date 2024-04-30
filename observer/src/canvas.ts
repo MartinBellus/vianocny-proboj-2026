@@ -2,6 +2,7 @@ import Konva from 'konva';
 import { Turn } from './observer';
 import { MAP_CELLSIZE, createMap } from './map';
 import { CreateBushes } from './bush';
+import { CreateZones } from './zone';
 
 export let playerLayer: Konva.Layer
 
@@ -19,8 +20,11 @@ export async function createCanvas (id: string, data: Turn[]): Promise<Konva.Sta
     playerLayer = new Konva.Layer();
     const bushLayer = new Konva.Layer();
     stage.add(mapLayer, playerLayer, bushLayer);
+    console.log(data[0]);
+    
     await createMap(mapLayer, data[0].map);
     await CreateBushes(data[0].map, bushLayer);
+    CreateZones(data[0].zones, bushLayer);
     const minScale = Math.min(window.innerHeight / (MAP_CELLSIZE * data[0].map.height), window.innerWidth / (MAP_CELLSIZE * data[0].map.width));
     stage.position({ x: (stage.width() - data[0].map.width * MAP_CELLSIZE * minScale) / 2, y: 0 });
   

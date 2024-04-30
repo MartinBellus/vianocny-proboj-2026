@@ -8,7 +8,12 @@ export interface Turn {
     bots: BotData[];
     bullets: BulletData[];
     pings: PingData[];
-    
+    zones: Zone[];
+}
+
+export interface Zone {
+    radius: number;
+    position: [number, number]
 }
 
 export interface Player {

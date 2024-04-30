@@ -6,12 +6,13 @@ import { MAP_CELLSIZE } from "./map";
 let bulletImg: Konva.Image
 
 function init() {
-    loadImage('/bullet').then((img)=>{
+    loadImage('/bullet.png').then((img)=>{
         img.setAttrs({
-            width: 4,
-            height: 10,
-            offsetX: -2,
-            offsetY: 5
+            width: 10,
+            height: 4,
+            offsetX: 5,
+            offsetY: -2,
+            rotation: 90
         })
         bulletImg = img
     })
