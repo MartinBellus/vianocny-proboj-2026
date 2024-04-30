@@ -1,3 +1,4 @@
+import Konva from 'konva';
 import pako from 'pako';
 
 export interface Turn {
@@ -73,4 +74,10 @@ export async function loadGame(file: File | Blob): Promise<Turn[]> {
     const turns = json.split('\n');
     turns.splice(turns.length - 1, 1);
     return turns.map(turn => JSON.parse(turn));
+}
+
+export async function loadImage(src:string) {
+    return new Promise<Konva.Image>((resolve)=>{
+        Konva.Image.fromURL(src, resolve)
+    })
 }

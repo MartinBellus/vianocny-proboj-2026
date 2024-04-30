@@ -1,8 +1,22 @@
 import Konva from "konva";
-import { BulletData } from "./observer";
+import { BulletData, loadImage } from "./observer";
 import Playback from "./playback";
 import { MAP_CELLSIZE } from "./map";
 
+let bulletImg: Konva.Image
+
+function init() {
+    loadImage('/bullet').then((img)=>{
+        img.setAttrs({
+            width: 4,
+            height: 10,
+            offsetX: -2,
+            offsetY: 5
+        })
+        bulletImg = img
+    })
+}
+init()
 
 export class Bullet {
     shape: Konva.Group
@@ -15,13 +29,7 @@ export class Bullet {
             rotation: angle + 90,
             opacity: 0
         })
-        this.shape.add(new Konva.Rect({
-            width: 4,
-            height: 10,
-            x: -2,
-            y: 5,
-            fill: 'black'
-        }))
+        this.shape.add(bulletImg.clone())
     }
 
     public move(newPos: [number, number]) {
