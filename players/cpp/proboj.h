@@ -98,7 +98,7 @@ struct Map{
         return !is_inside(pos) || (tile_properties.at(get_field(pos)) & Properties::BLOCKS_MOVEMENT);
     }
 
-    bool is_walkable(const Point& position, int bot_width, int bot_length){
+    bool is_walkable(const Point& position, int bot_width, int bot_length) const {
         Point left_top = position - Point(bot_width/2, bot_length/2);
         Point right_bottom = position + Point(bot_width/2, bot_length/2);
 
@@ -117,13 +117,15 @@ struct Map{
 
 struct BotClassStats{
     int width;
-    int length;
+    int height;
     int vision_range;
     int max_hp;
     int shoot_cooldown;
-    int bullet_speed;
+    float bullet_speed;
     float bullet_damage;
     int bullet_ttl;
+    int respawn_time;
+    int bush_vision_range;
 };
 
 /// @brief struct reprezentujuci bota, za ktoreho tahas
@@ -153,6 +155,7 @@ struct MyBot{
 struct OtherBot {
     Point position;
     BotClass bot_class;
+    BotClassStats stats;
     int team_id;
 
     OtherBot(Point position, BotClass bot_class, int team_id) : 
@@ -274,8 +277,8 @@ struct World{
     /// @return `true` if bot can move to given position, `false` otherwise
     bool can_move_to(const Point& position) const {
         int my_width = my_bot.stats.width;
-        int my_length = my_bot.stats.length;
-        int my_position = my_bot.position;
+        int my_length = my_bot.stats.height;
+        Point my_position = my_bot.position;
 
         if(!map.is_walkable(position, my_width, my_length))
             return false;
@@ -287,8 +290,8 @@ struct World{
                 continue;
 
             BotClassStats stats = bot.stats;
-            Point left_top = bot.position - Point(stats.width/2, stats.length/2);
-            Point right_bottom = bot.position + Point(stats.width/2, stats.length/2);
+            Point left_top = bot.position - Point(stats.width/2, stats.height/2);
+            Point right_bottom = bot.position + Point(stats.width/2, stats.height/2);
 
             for(int x = left_top.x; x <= right_bottom.x; x++){
                 for(int y = left_top.y; y <= right_bottom.y; y++){

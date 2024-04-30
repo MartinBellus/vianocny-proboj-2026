@@ -2,6 +2,7 @@
 #include "proboj.h"
 #include "point.h"
 #include "bot.h"
+#include "stats.h"
 #include <iostream>
 
 template<typename T>
@@ -61,6 +62,7 @@ MyBot read_my_bot(int lines){
         exit(7);
     }
     MyBot mybot(static_cast<BotClass>(class_id), team_id, position, hp, shoot_cooldown);
+    mybot.stats = get_stats(mybot.bot_class);
     return mybot;
 }
 
@@ -96,6 +98,7 @@ std::vector<OtherBot> read_bots(int lines){
             exit(10);
         }
         res.push_back(OtherBot(Point(x,y), static_cast<BotClass>(class_id), team_id));
+        res.back().stats = get_stats(res.back().bot_class);
     }
     return res;
 }
@@ -222,6 +225,7 @@ void process_init(Bot &bot, World &world, int turn){
     world.spawn_points = init.spawn_info.spawn_positions;
     world.zones = init.zones;
     int bot_class = bot.get_init(world, turn);
+    world.my_bot.stats = get_stats(static_cast<BotClass>(bot_class));
     printf("%d\n", bot_class);
     printf(".\n");
 }
