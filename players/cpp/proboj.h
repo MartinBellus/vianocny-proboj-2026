@@ -232,12 +232,13 @@ struct Zone{
 struct World{
     Map map;
     MyBot my_bot;
-    std::vector<OtherBot> bots;
-    std::vector<Bullet> bullets;
+    int my_bot_id;
+    int my_team_id;
+    std::vector<OtherBot> visible_bots;
+    std::vector<Bullet> visible_bullets;
     std::vector<Ping> pings;
-    SpawnInfo spawn_info;
+    std::vector<SpawnPoint> spawn_points;
     std::vector<Zone> zones;
-    int round;
 
     World(){}
 };

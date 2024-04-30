@@ -217,10 +217,11 @@ void process_init(Bot &bot, World &world, int turn){
     INIT init = parse_init();
     std::cerr << "Init end" << std::endl;
     world.map = init.map;
-    world.spawn_info = init.spawn_info;
+    world.my_bot_id = init.spawn_info.bot_id;
+    world.my_team_id = init.spawn_info.team_id;
+    world.spawn_points = init.spawn_info.spawn_positions;
     world.zones = init.zones;
-    world.round = turn;
-    int bot_class = bot.get_init(world.map, turn);
+    int bot_class = bot.get_init(world, turn);
     printf("%d\n", bot_class);
     printf(".\n");
 }
@@ -229,7 +230,6 @@ void process_init(Bot &bot, World &world, int turn){
 /// @param world world
 /// @param turn_number cislo tahu 
 void parse_turn(World &world, int turn_id){
-    world.round = turn_id;
     while(1){
         std::string s;
         int lines;
@@ -242,9 +242,9 @@ void parse_turn(World &world, int turn_id){
         if (!s.compare("MY_BOT")){
             world.my_bot = read_my_bot(lines);
         } else if (!s.compare("VISIBLE_BOTS")){
-            world.bots = read_bots(lines);
+            world.visible_bots = read_bots(lines);
         } else if (!s.compare("VISIBLE_BULLETS")){
-            world.bullets = read_bullets(lines);
+            world.visible_bullets = read_bullets(lines);
         } else if (!s.compare("MAP")){
             world.map = read_map(lines);
         } else if (!s.compare("PINGS")){

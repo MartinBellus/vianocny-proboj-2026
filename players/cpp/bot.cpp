@@ -4,7 +4,7 @@
 using namespace std;
 
 // TODO nech to vracia enum
-int Bot::get_init(const Map &mapa, int turn){
+int Bot::get_init(const World &world, int turn){
     //vratte classu vasho bota
     return 1;
 }
