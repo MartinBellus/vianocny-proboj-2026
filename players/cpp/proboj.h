@@ -272,6 +272,11 @@ struct World{
     std::vector<SpawnPoint> spawn_points;
     std::vector<Zone> zones;
 
+    /// @brief Check if position is visible from `my_bot.position`
+    /// @param position 
+    /// @return `true` if position is visible, `false` otherwise
+    bool is_visible(const Point&) const;
+
     /// @brief Check if bot can move to given position, i.e. if it is not blocked by tile or other bot
     /// @param position 
     /// @return `true` if bot can move to given position, `false` otherwise

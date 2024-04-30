@@ -142,3 +142,8 @@ std::vector<Point> get_hit_squares(const Bullet& bullet, const Map& map){
     }
     return ret;
 }
+
+
+bool World::is_visible(const Point& position) const{
+    return ray_cast(my_bot.position, position, map, [](const Point& p, const Map& m){return m.blocks_vision(p); });
+}
