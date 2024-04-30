@@ -97,6 +97,22 @@ struct Map{
     bool blocks_movement(const Point& pos) const{
         return !is_inside(pos) || (tile_properties.at(get_field(pos)) & Properties::BLOCKS_MOVEMENT);
     }
+
+    bool is_walkable(const Point& position, int bot_width, int bot_length){
+        Point left_top = position - Point(bot_width/2, bot_length/2);
+        Point right_bottom = position + Point(bot_width/2, bot_length/2);
+
+        if(!is_inside(left_top) || !is_inside(right_bottom))
+            return false;
+
+        for(int x = left_top.x; x <= right_bottom.x;x++){
+            for(int y = left_top.y; y <= right_bottom.y;y++){
+                if(blocks_movement(Point(x,y)))
+                    return false;
+            }
+        }
+        return true;
+    }
 };
 
 struct BotClassStats{
