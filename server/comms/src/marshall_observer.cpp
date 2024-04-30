@@ -43,6 +43,8 @@ namespace observer{
         << ",\"width\":" << bot->get_width()
         << ",\"length\":" << bot->get_length()
         << ",\"vision_range\":" << bot->get_vision_range()
+        << ",\"player\":" << bot->get_owner()
+        << ",\"bot_id\":" << bot->get_bot_id()
         << ",\"shoot_cooldown\":" << bot->get_shoot_cooldown_remaining() << "}";
         return ss.str();
     }

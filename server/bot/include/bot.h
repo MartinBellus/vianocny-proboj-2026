@@ -96,6 +96,8 @@ class Bot {
     /// @brief get the bot's owner
     PlayerID get_owner() const { return owner_id; }
 
+    BotID get_bot_id() const {return bot_id;}
+
     /// @brief get list of bots visible by this bot
     /// @return set of PlayerIDs of visible bots
     std::set<BotID> get_visible_bots(const Map& map, const BotPositions& bot_positions);
