@@ -43,6 +43,10 @@ namespace Properties{
 
 enum class BotClass : unsigned{
     ShooterBot = 1,
+    PLACEHOLDER1,
+    PLACEHOLDER2,
+    PLACEHOLDER3,
+    PLACEHOLDER4,
     MAX
 };
 
@@ -130,6 +134,10 @@ struct OtherBot {
 
 enum class BulletClass : unsigned {
     BasicBullet = 1,
+    PLACEHOLDE1,
+    PLACEHOLDE2,
+    PLACEHOLDE3,
+    PLACEHOLDE4,
     MAX
 };
 
@@ -224,7 +232,6 @@ struct Zone{
 struct World{
     Map map;
     MyBot my_bot;
-    std::unordered_set<Point> visible_positions;
     std::vector<OtherBot> bots;
     std::vector<Bullet> bullets;
     std::vector<Ping> pings;

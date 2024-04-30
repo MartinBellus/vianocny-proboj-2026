@@ -241,8 +241,6 @@ void parse_turn(World &world, int turn_id){
         }
         if (!s.compare("MY_BOT")){
             world.my_bot = read_my_bot(lines);
-        } else if (!s.compare("VISIBLE_POINTroundS")){
-            world.visible_positions = read_visible_positions(lines);
         } else if (!s.compare("VISIBLE_BOTS")){
             world.bots = read_bots(lines);
         } else if (!s.compare("VISIBLE_BULLETS")){
