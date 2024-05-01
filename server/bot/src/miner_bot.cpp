@@ -6,12 +6,12 @@
 namespace MinerBotStats {
 constexpr unsigned short WIDTH = 3;
 constexpr unsigned short LENGHT = 3;
-constexpr unsigned short VISION_RANGE = 8;
+constexpr unsigned short VISION_RANGE = 10;
 constexpr unsigned short HP = 30;
-constexpr unsigned short SHOOT_COOLDOWN = 4;
+constexpr unsigned short SHOOT_COOLDOWN = 8;
 constexpr unsigned short BULLET_SPEED = 0;
-constexpr float BULLET_DAMAGE = 10;
-constexpr unsigned BULLET_LIFETIME = 20;
+constexpr float BULLET_DAMAGE = 18;
+constexpr unsigned BULLET_LIFETIME = 50;
 }  // namespace MinerBotStats
 
 std::expected<Bot*, std::vector<BotID>> MinerBot::make(

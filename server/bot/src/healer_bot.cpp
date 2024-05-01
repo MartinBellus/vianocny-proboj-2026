@@ -5,12 +5,12 @@
 namespace HealerBotStats {
     constexpr unsigned short WIDTH = 3;
     constexpr unsigned short LENGHT = 3;
-    constexpr unsigned short VISION_RANGE = 15;
-    constexpr unsigned short HP = 10;
+    constexpr unsigned short VISION_RANGE = 55;
+    constexpr unsigned short HP = 20;
     constexpr unsigned short SHOOT_COOLDOWN = 2;
-    constexpr unsigned short BULLET_SPEED = 5;
+    constexpr unsigned short BULLET_SPEED = 10;
     constexpr float BULLET_DAMAGE = -1;
-    constexpr unsigned BULLET_LIFETIME = 2;
+    constexpr unsigned BULLET_LIFETIME = 3;
 }
 
 std::expected<Bot *, std::vector<BotID>> HealerBot::make(const std::string &name, const BotID bot_id, const PlayerID owner_id,

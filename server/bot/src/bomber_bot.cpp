@@ -5,9 +5,9 @@
 namespace BomberBotStats {
     constexpr unsigned short WIDTH = 3;
     constexpr unsigned short LENGHT = 3;
-    constexpr unsigned short VISION_RANGE = 20;
-    constexpr unsigned short HP = 7;
-    constexpr unsigned short SHOOT_COOLDOWN = 5;
+    constexpr unsigned short VISION_RANGE = 30;
+    constexpr unsigned short HP = 10;
+    constexpr unsigned short SHOOT_COOLDOWN = 8;
     constexpr unsigned short BULLET_SPEED = 5;
     constexpr float BULLET_DAMAGE = 0;
     constexpr unsigned BULLET_LIFETIME = 3;
