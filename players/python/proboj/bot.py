@@ -29,8 +29,11 @@ class PlayerBot:
             block.store(self.world)
 
         if message == "INIT":
-            self.init()
-            print("1\n.", flush = True)
+            cls = self.init()
+            if cls is None:
+                cls = blocks.BotClass.SHOOTER_BOT
+            cls = int(cls)
+            print(f"{cls}\n.", flush = True)
         elif message == "TURN":
             turn = self.turn()
             if not isinstance(turn, Turn):

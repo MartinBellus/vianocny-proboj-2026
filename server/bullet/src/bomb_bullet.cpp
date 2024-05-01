@@ -22,6 +22,7 @@ std::vector<BotID> BombBullet::tick(Map& map, BotPositions& bot_positions){
         }
         
         alive = false;
+        
     }
 
     remaining_turns--;
@@ -29,5 +30,9 @@ std::vector<BotID> BombBullet::tick(Map& map, BotPositions& bot_positions){
     if(remaining_turns <= 0) alive = false;
 
     
+    position += direction;
+    
+    if(is_behind_target) position = target.to_vec2d();
+
     return std::vector<BotID>(hit_bots.begin(), hit_bots.end());
 }
