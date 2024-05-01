@@ -30,6 +30,7 @@ namespace observer{
         << ",\"direction\":" << marshall_vec2d(bullet->get_direction())
         << ",\"owner\":" << bullet->get_owner_id()
         << ",\"id\":" << bullet->get_id()
+        << ",\"bot_id\":" << bullet->get_bot_id()
         << "}";
         return ss.str();
     }
