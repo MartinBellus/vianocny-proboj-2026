@@ -49,25 +49,25 @@ struct BotName{
 
 struct Turn{
     struct MoveTurn{
-        unsigned short x;
-        unsigned short y;
+        int x;
+        int y;
         
-        MoveTurn(unsigned short x, unsigned short y)
+        MoveTurn(int x, int y)
             : x(x), y(y) {}
     };
     struct ShootTurn{
-        unsigned short x;
-        unsigned short y;
+        int x;
+        int y;
         
-        ShootTurn(unsigned short x, unsigned short y)
+        ShootTurn(int x, int y)
             : x(x), y(y) {}
     };
     struct PingPosition{
-        unsigned short x;
-        unsigned short y;
+        int x;
+        int y;
         unsigned value;
         
-        PingPosition(unsigned short x, unsigned short y, unsigned  value)
+        PingPosition(int x, int y, unsigned  value)
             : x(x), y(y), value(value){}
     };
     Turn() : move(std::nullopt), shoot(std::nullopt), ping(std::nullopt) {};
