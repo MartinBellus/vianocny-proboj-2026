@@ -29,10 +29,10 @@ def ray_cast(start : Point, end : Point, map : Map, is_blocking):
     dir = []
 
     if dx != 0:
-        dir.append((dx//abs(dx), 0))
+        dir.append(Point(dx//abs(dx), 0))
 
     if dy != 0:
-        dir.append((0, dy//abs(dy)))
+        dir.append(Point(0, dy//abs(dy)))
     
     cur = Point(0, 0)
     
@@ -136,6 +136,11 @@ def get_hit_square(bullet : Bullet, map : Map):
 
     norm = reduced_dir.orthogonal()
     
+
+    if not map.is_inside(bullet.current.into_point()):
+        return []
+    
+    
     attr = map.get_attributes(current)
 
     if (dx == 0 and dy == 0) or (attr & TileAttribute.BLOCKS_BULLETS):
@@ -184,7 +189,11 @@ def get_hit_square(bullet : Bullet, map : Map):
         if step%period != skip_mod:
             ret.append(cur + offset)
             
-            attr = map.get_attributes(cur + offset)
+            pt = cur + offset
+
+            if not map.is_inside(pt):
+                break
+            attr = map.get_attributes(pt)
 
             if attr & TileAttribute.BLOCKS_BULLETS:
                 break

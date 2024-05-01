@@ -94,6 +94,8 @@ std::vector<Point> get_hit_squares(const Bullet& bullet, const Map& map){
     int dx = reduced_dir.x, dy = reduced_dir.y;
     Point norm = reduced_dir.ort();
 
+    if(!map.is_inside(current))
+        return {};
     if((dx == 0 && dy == 0) || map.blocks_bullets(current))
         return {current};
 
@@ -135,7 +137,7 @@ std::vector<Point> get_hit_squares(const Bullet& bullet, const Map& map){
 
         if(step%period != skip_mod){
             ret.push_back(cur + offset);
-            if (map.blocks_bullets(cur + offset))
+            if (!map.is_inside(cur+offset) || map.blocks_bullets(cur + offset))
                 break;
         }
 
