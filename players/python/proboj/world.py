@@ -70,7 +70,7 @@ class World:
         Checks if a player can see a tile
         """
         my_pos = self.my_bot.position
-        if (position - my_pos).length() > self.my_bot.stats.view_range:
+        if (position - my_pos).euclidean_dist() > self.my_bot.stats.vision_range:
             return False
         
         is_free = ray_cast(my_pos, position, self.map, lambda p, m : m.get_attributes(p) & TileAttribute.BLOCKS_VISION)
