@@ -42,7 +42,7 @@ class BlockRegistry:
         block = self[header]
         return block, lines
 
-    def read_block(self, reader: TextIO) -> "Block | None":
+    def read_block(self, reader: TextIO):
         header = reader.readline()
         if header.strip() == ".":
             return None

@@ -1,13 +1,14 @@
 from proboj.types import Map, MyBot, Point, Bullet, Ping, SpawnPoint, Zone, Bot, TileAttribute
 from proboj.helper import ray_cast
+from typing import Optional
 
 
 class World:
     def __init__(self):
-        self.map: Map | None = None
-        self.my_bot: MyBot | None = None
-        self.my_bot_id: int | None = None
-        self.my_team_id: int | None = None
+        self.map: Optional[Map] = None
+        self.my_bot: Optional[MyBot] = None
+        self.my_bot_id: Optional[int] = None
+        self.my_team_id: Optional[int] = None
         self.visible_bullets: list[Bullet] = []
         self.visible_bots: list[Bot] = []
         self.pings: list[Ping] = []

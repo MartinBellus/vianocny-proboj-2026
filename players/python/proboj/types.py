@@ -1,5 +1,6 @@
 import enum
 from dataclasses import dataclass
+from typing import Union
 
 
 class Tile(enum.IntEnum):
@@ -262,7 +263,7 @@ class Map:
         self.height = height
         self.data = data
 
-    def __getitem__(self, item) -> list[Tile]|Tile:
+    def __getitem__(self, item) -> Union[list[Tile], Tile]:
         if isinstance(item, int):
             return self.data[item]
 
@@ -304,5 +305,3 @@ class Map:
         
         return True
     
-
-
