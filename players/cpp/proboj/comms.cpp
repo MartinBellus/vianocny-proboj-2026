@@ -112,8 +112,7 @@ std::vector<Bullet> read_bullets(int lines){
         float curx, cury, speed, damage;
         int dirx, diry, targetx, targety;
         int ttl, bullet_type, team_id;
-        if (!(std::cin >> curx >> cury >> speed >> damage >> dirx >> diry >>
-            targetx >> targety >> ttl >> bullet_type >> team_id)){
+        if (!(std::cin >> curx >> cury >> dirx >> diry >> targetx >> targety >> speed >> ttl >> damage >> bullet_type >> team_id)){
                 std::cerr << "Something went wrong\n";
                 exit(11);
             }
