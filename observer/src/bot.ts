@@ -22,6 +22,15 @@ export class Bot {
     shape: Konva.Group
     tween?: Konva.Tween
     private lastPos = [0,0]
+
+    get class() {
+        return this.data.class
+    }
+
+    get id() {
+        return this.data.bot_id
+    }
+
     constructor(private data: BotData) {
         this.shape = new Konva.Group({
             x: data.position[0] * MAP_CELLSIZE,

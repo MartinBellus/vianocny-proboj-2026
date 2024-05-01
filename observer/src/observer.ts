@@ -51,6 +51,7 @@ export interface BulletData {
     direction: [number, number]
     owner: number
     id: number
+    bot_id?: number
 }
 
 export interface PingData {
