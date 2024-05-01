@@ -46,7 +46,7 @@ enum class BotClass : unsigned{
     ShooterBot = 1,
     HealerBot = 2,
     BomberBot = 3,
-    PLACEHOLDER3,
+    MinerBot = 4,
     PLACEHOLDER4,
     MAX
 };

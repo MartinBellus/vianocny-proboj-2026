@@ -35,6 +35,11 @@ BotClassStats get_stats(BotClass bot_class){
             };
             break;
 
+        case BotClass::MinerBot:
+            return BotClassStats{
+                3, 3, 8, 30, 3, 0, 10, 3, 5, 5
+            };
+            break;
         default:
             break;
     }

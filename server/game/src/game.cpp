@@ -6,6 +6,8 @@
 #include "shooter_bot.h"
 #include "healer_bot.h"
 #include "helper_classes.h"
+#include "bomber_bot.h"
+#include "miner_bot.h"
 #include "ping.h"
 #include "string"
 #include "spawn_positions.h"
@@ -217,6 +219,12 @@ void Game::spawn_bot(const DeadBot& dead_bot){
             break;
         case 2:
             bot = HealerBot::make(dead_bot.bot_name, dead_bot.bot_id, dead_bot.owner_id, spawn_position, map, bot_positions);
+            break;
+        case 3:
+            bot = BomberBot::make(dead_bot.bot_name, dead_bot.bot_id, dead_bot.owner_id, spawn_position, map, bot_positions);
+            break;
+        case 4:
+            bot = MinerBot::make(dead_bot.bot_name, dead_bot.bot_id, dead_bot.owner_id, spawn_position, map, bot_positions);
             break;
         default:
             cerr << "Invalid bot class : " << bot_class << ", spawning failed\n";
