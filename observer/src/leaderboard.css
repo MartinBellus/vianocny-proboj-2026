@@ -6,6 +6,7 @@
     padding: 0.3rem;
     border-bottom-right-radius: 0.5rem;
     z-index: 30;
+    width: 15vw;  
   }
   
   .leaderboard h1 {
