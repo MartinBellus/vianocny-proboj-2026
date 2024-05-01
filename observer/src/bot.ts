@@ -1,5 +1,5 @@
 import Konva from "konva";
-import { BotData } from "./observer";
+import { BotClass, BotData } from "./observer";
 import { MAP_CELLSIZE } from "./map";
 import Playback from "./playback";
 import './stats.css'
@@ -17,6 +17,13 @@ export function stringToColour(str: string) {
     return colour
 }
 
+
+const classImages: Record<BotClass, string> = {
+    'BomberBot': './bot.png',
+    'HealerBot': './healer_bot.png',
+    'MinerBot': './miner_bot.png',
+    'ShooterBot': './bot.png'
+}
 
 export class Bot {
     shape: Konva.Group
@@ -36,8 +43,8 @@ export class Bot {
             x: data.position[0] * MAP_CELLSIZE,
             y: data.position[1] * MAP_CELLSIZE
         })
-        const img = new Image();
-        img.src = '/bot.png'
+        const img = new Image()
+        img.src = classImages[data.class]
         const body = new Konva.Image({
             // fill: 'red',
             x: -data.width / 2 * MAP_CELLSIZE,

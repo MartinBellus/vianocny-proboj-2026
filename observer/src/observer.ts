@@ -33,9 +33,11 @@ export interface MapTile {
     type: TileType
 }
 
+export type BotClass = 'ShooterBot' | 'HealerBot' | 'BomberBot' | 'MinerBot'
+
 export interface BotData {
     name: string
-    class: string
+    class: BotClass
     position: [number, number],
     health: number
     width: number

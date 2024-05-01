@@ -3,31 +3,28 @@ import { BotClass, BulletData, loadImage } from "./observer";
 import Playback from "./playback";
 import { MAP_CELLSIZE } from "./map";
 
-let bulletTemplates: Record<string, Konva.Image> = {}
-
+let bulletImg: Konva.Image
 
 function init() {
-    const bulletImages: Record<BotClass, string> = {
-        'HealerBot': './syringe.png',
-        'BomberBot': './bomb.png',
-        'MinerBot': './mine.png',
-        'ShooterBot': './bullet.png'
-    }
-    for (const bullet of Object.keys(bulletImages)) {
-        loadImage(bulletImages[bullet as BotClass]).then((img)=>{
-            img.setAttrs({
-                width: 20,
-                height: 8,
-                offsetX: 10,
-                offsetY: -4,
-                rotation: 90
-            })
-            bulletTemplates[bullet as BotClass] = img
+    loadImage('/bullet.png').then((img)=>{
+        img.setAttrs({
+            width: 20,
+            height: 8,
+            offsetX: 10,
+            offsetY: -4,
+            rotation: 90
         })
-    }
+        bulletImg = img
+    })
 }
 init()
 
+const bulletImages: Record<BotClass, string> = {
+    'HealerBot': './syringe.png',
+    'BomberBot': './bomb.png',
+    'MinerBot': './mine.png',
+    'ShooterBot': './bullet.png'
+}
 
 export class Bullet {
     shape: Konva.Group
@@ -40,18 +37,7 @@ export class Bullet {
             rotation: angle + 90,
             opacity: 0
         })
-
-        this.shape.add(bulletTemplates[this.getBotClassById(data.bot_id)].clone())
-    }
-
-    private getBotClassById(id: number | undefined) {
-        for (const bot of Object.values(Playback.inst.bots)) {
-            if(bot.id === id){
-                return bot.class
-            }
-        }
-
-        return 'ShooterBot'
+        this.shape.add(bulletImg.clone())
     }
 
     public move(newPos: [number, number]) {
