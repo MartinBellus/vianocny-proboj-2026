@@ -10,7 +10,7 @@ constexpr unsigned short VISION_RANGE = 8;
 constexpr unsigned short HP = 30;
 constexpr unsigned short SHOOT_COOLDOWN = 4;
 constexpr unsigned short BULLET_SPEED = 0;
-constexpr float BULLET_DAMAGE = 15;
+constexpr float BULLET_DAMAGE = 10;
 constexpr unsigned BULLET_LIFETIME = 20;
 }  // namespace MinerBotStats
 
