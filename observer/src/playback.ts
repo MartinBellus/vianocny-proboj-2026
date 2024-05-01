@@ -173,8 +173,8 @@ export default class Playback {
     private pingsClear = true
     public renderPings(turn: Turn) {
         if(this.pingsClear && botStats.selectedBot == undefined) return
-        for (let i = 0; i < Playback.map.width; i++) {
-            for (let j = 0; j < Playback.map.height; j++) {
+        for (let i = 0; i < Playback.map.height; i++) {
+            for (let j = 0; j < Playback.map.width; j++) {
                 if(mapTiles[i][j].pingValue != undefined){
                     mapTiles[i][j].setPing(undefined)
                 }
