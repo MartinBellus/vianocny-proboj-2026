@@ -28,6 +28,7 @@ Purple='\033[1;35m'
 Cyan='\033[1;36m'
 White='\033[1;37m'
 
+.PHONY: $(PROGRAM).zip
 
 all: $(PROGRAM) $(PROGRAM).zip
 
@@ -47,7 +48,7 @@ $(COBJECTS): $$(call reverse,$$@)
 
 $(PROGRAM).zip:
 	@echo -e $(Blue)"Making zip archive "$(Purple)$<$(Color_Off)
-	zip $(PROGRAM) proboj/* *.cpp *.h Makefile
+	@zip $(PROGRAM) proboj/* *.cpp *.h Makefile
 
 clean:
 	@rm -rf $(PROGRAM) $(OBJDIR)
