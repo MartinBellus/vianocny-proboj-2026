@@ -6,7 +6,7 @@ export const MAP_CELLSIZE = 20;
 export const mapTiles: MapTile[][] = [];
 export let pingGrp: Konva.Group;
  // grass wall water bush spawn zone 
-let images: any[] = ['/grass.png', '/wall.png', '/water.png', '/grass.png', '/grass.png', '/grass.png']
+let images: any[] = ['./grass.png', './wall.png', './water.png', './grass.png', './grass.png', './grass.png']
 export async function createMap(mapLayer: Konva.Layer, map: GameMap) {
     const grp = new Konva.Group();
     pingGrp = new Konva.Group({

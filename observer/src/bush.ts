@@ -4,7 +4,7 @@ import { MAP_CELLSIZE } from "./map";
 
 export async function CreateBushes(map: GameMap, bushLayer: Konva.Layer) {
     const bushGroup = new Konva.Group()
-    const img = await loadImage('/bush.png')
+    const img = await loadImage('./bush.png')
     img.width(MAP_CELLSIZE)
     img.height(MAP_CELLSIZE)
     img.offsetX(MAP_CELLSIZE / 2)
