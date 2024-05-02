@@ -65,21 +65,21 @@ Turn parse_turn(data_stream &data){
         if(type == "MOVE"){
             if(ret.move.has_value())
                 continue;
-            unsigned short x, y;
+            int x, y;
             ss >> x >> y;
             ret.move = {x,y};
         }
         if(type == "SHOOT"){
             if(ret.shoot.has_value())
                 continue;
-            unsigned short x, y;
+            int x, y;
             ss >> x >> y;
             ret.shoot = {x,y};
         }
         if(type == "PING"){
             if(ret.ping.has_value())
                 continue;
-            unsigned short x, y;
+            int x, y;
             unsigned value;
             ss >> x >> y >> value;
             ret.ping = {x,y,value};

@@ -42,7 +42,7 @@ ostream& operator<<(ostream &os, const Point& a){
     return os;
 }
 
-int dot(const Point& lhs, const Point& rhs){
+long long dot(const Point& lhs, const Point& rhs){
     return lhs.x*rhs.x + lhs.y*rhs.y;
 }
 

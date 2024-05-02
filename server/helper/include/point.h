@@ -26,7 +26,7 @@ struct Point{
 /// @param lhs 
 /// @param rhs 
 /// @return Dot product of `lhs` and `rhs`
-int dot(const Point&, const Point&);
+long long dot(const Point&, const Point&);
 
 /// @brief Get points inside rectangle defined by 2 points
 /// @param left_top
