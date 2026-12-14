@@ -12,13 +12,13 @@ from proboj.communication import blocks  # noqa
 _active_bot: Optional["PlayerBot"] = None
 
 
-def debug_draw_dot(pos: Union[Point, Vec2D], color: str = "#ff0000"):
+def debug_draw_dot(pos: Union[Point, Vec2D], color: int = 0xff0000):
     if _active_bot is None:
         return
     _active_bot.debug_draw_dot(pos, color)
 
 
-def debug_draw_line(start: Union[Point, Vec2D], end: Union[Point, Vec2D], color: str = "#ff0000"):
+def debug_draw_line(start: Union[Point, Vec2D], end: Union[Point, Vec2D], color: int = 0xff0000):
     if _active_bot is None:
         return
     _active_bot.debug_draw_line(start, end, color)
@@ -75,13 +75,11 @@ class PlayerBot:
         while True:
             self.process_round(reader)
 
-    def debug_draw_dot(self, pos: Union[Point, Vec2D], color: str = "#ff0000"):
-        safe_color = str(color).replace("\n", "").replace("\r", "") or "#ff0000"
-        self._debug_draws.append(f"DEBUG_DOT {pos.x} {pos.y} {safe_color}")
+    def debug_draw_dot(self, pos: Union[Point, Vec2D], color: int = 0xff0000):
+        self._debug_draws.append(f"DEBUG_DOT {pos.x} {pos.y} {int(color) & 0xFFFFFF}")
 
-    def debug_draw_line(self, start: Union[Point, Vec2D], end: Union[Point, Vec2D], color: str = "#ff0000"):
-        safe_color = str(color).replace("\n", "").replace("\r", "") or "#ff0000"
-        self._debug_draws.append(f"DEBUG_LINE {start.x} {start.y} {end.x} {end.y} {safe_color}")
+    def debug_draw_line(self, start: Union[Point, Vec2D], end: Union[Point, Vec2D], color: int = 0xff0000):
+        self._debug_draws.append(f"DEBUG_LINE {start.x} {start.y} {end.x} {end.y} {int(color) & 0xFFFFFF}")
 
     def log(self, *args, **kwargs):
         kwargs["file"] = sys.stderr

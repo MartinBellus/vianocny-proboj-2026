@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstdint>
 #include <sstream>
 #include <optional>
 #include <iostream>
@@ -80,14 +81,14 @@ struct Turn{
     struct DebugDotTurn{
         float x;
         float y;
-        std::string color;
+        uint32_t color;
     };
     struct DebugLineTurn{
         float x1;
         float y1;
         float x2;
         float y2;
-        std::string color;
+        uint32_t color;
     };
     std::vector<DebugDotTurn> debug_dots;
     std::vector<DebugLineTurn> debug_lines;
@@ -105,7 +106,7 @@ struct DebugDraw{
     float y1;
     float x2;
     float y2;
-    std::string color;
+    uint32_t color;
     BotID bot;
     PlayerID player;
 };

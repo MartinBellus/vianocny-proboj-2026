@@ -28,8 +28,8 @@ class TestPlayer(PlayerBot):
         ping_turn = PingTurn(Point(0, 0), 1)
 
         # Local-only debug drawings (NOOP on the real server)
-        self.debug_draw_dot(next_pos, "#00e5ff")
-        self.debug_draw_line(position, shoot_target, "#ff9500")
+        self.debug_draw_dot(next_pos, 0x00e5ff)
+        self.debug_draw_line(position, shoot_target, 0xff9500)
 
         # construct a Turn from all the Turn types
         turn = Turn(shoot_turn, move_turn, ping_turn)

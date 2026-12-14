@@ -2,6 +2,7 @@
 
 #include <cmath>
 #include <compare>
+#include <cstdint>
 #include <iostream>
 #include <map>
 #include <optional>
@@ -354,37 +355,32 @@ struct INIT {
 namespace proboj_detail {
 void clear_debug_draws();
 void flush_debug_draws();
-void push_debug_dot(float x, float y, const std::string& color);
-void push_debug_line(float x1, float y1, float x2, float y2,
-                     const std::string& color);
+void push_debug_dot(float x, float y, uint32_t color);
+void push_debug_line(float x1, float y1, float x2, float y2, uint32_t color);
 }  // namespace proboj_detail
 
-inline void debug_draw_dot(const Point& pos,
-                           const std::string& color = "#ff0000") {
+inline void debug_draw_dot(const Point& pos, uint32_t color = 0xff0000) {
     proboj_detail::push_debug_dot(static_cast<float>(pos.x),
                                   static_cast<float>(pos.y), color);
 }
-inline void debug_draw_dot(const Vec2D& pos,
-                           const std::string& color = "#ff0000") {
+inline void debug_draw_dot(const Vec2D& pos, uint32_t color = 0xff0000) {
     proboj_detail::push_debug_dot(pos.x, pos.y, color);
 }
 inline void debug_draw_line(const Point& start, const Point& end,
-                            const std::string& color = "#ff0000") {
+                            uint32_t color = 0xff0000) {
     proboj_detail::push_debug_line(
         static_cast<float>(start.x), static_cast<float>(start.y),
         static_cast<float>(end.x), static_cast<float>(end.y), color);
 }
 inline void debug_draw_line(const Vec2D& start, const Vec2D& end,
-                            const std::string& color = "#ff0000") {
+                            uint32_t color = 0xff0000) {
     proboj_detail::push_debug_line(start.x, start.y, end.x, end.y, color);
 }
 #else
-inline void debug_draw_dot(const Point&, const std::string& = "#ff0000") {}
-inline void debug_draw_dot(const Vec2D&, const std::string& = "#ff0000") {}
-inline void debug_draw_line(const Point&, const Point&,
-                            const std::string& = "#ff0000") {}
-inline void debug_draw_line(const Vec2D&, const Vec2D&,
-                            const std::string& = "#ff0000") {}
+inline void debug_draw_dot(const Point&, uint32_t = 0xff0000) {}
+inline void debug_draw_dot(const Vec2D&, uint32_t = 0xff0000) {}
+inline void debug_draw_line(const Point&, const Point&, uint32_t = 0xff0000) {}
+inline void debug_draw_line(const Vec2D&, const Vec2D&, uint32_t = 0xff0000) {}
 #endif
 
 /// @brief struct reprezentujuci tah pohybu
@@ -426,11 +422,11 @@ struct Turn {
     std::optional<ShootTurn> shoot_turn = std::nullopt;
     std::optional<PingTurn> ping_turn = std::nullopt;
 
-    void move(const MoveTurn& move) { move_turn = move; }
+    void move(Point position) { move_turn = MoveTurn(position); }
 
-    void shoot(const ShootTurn& shoot) { shoot_turn = shoot; }
+    void shoot(Point position) { shoot_turn = ShootTurn(position); }
 
-    void ping(const PingTurn& ping) { ping_turn = ping; }
+    void ping(Point position, int value) { ping_turn = PingTurn(position, value); }
 
     void print() {
         if (move_turn.has_value()) move_turn.value().print();

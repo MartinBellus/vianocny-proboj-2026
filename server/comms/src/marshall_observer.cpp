@@ -1,3 +1,4 @@
+#include <cstdio>
 #include <sstream>
 #include "marshall.h"
 #include "bot_positions.h"
@@ -68,18 +69,20 @@ namespace observer{
 
 #ifdef ENABLE_DEBUG_DRAW
     string marshall_debug_draw(const DebugDraw& item){
+        char hex_color[8];
+        std::snprintf(hex_color, sizeof(hex_color), "#%06x", item.color & 0xFFFFFFu);
         stringstream ss;
         if(item.type == DebugDraw::Type::Dot){
             ss << "{\"type\":\"dot\""
             << ",\"pos\":[" << item.x1 << "," << item.y1 << "]"
-            << ",\"color\":\"" << item.color << "\""
+            << ",\"color\":\"" << hex_color << "\""
             << ",\"bot\":" << item.bot
             << ",\"player\":" << item.player << "}";
         } else {
             ss << "{\"type\":\"line\""
             << ",\"start\":[" << item.x1 << "," << item.y1 << "]"
             << ",\"end\":[" << item.x2 << "," << item.y2 << "]"
-            << ",\"color\":\"" << item.color << "\""
+            << ",\"color\":\"" << hex_color << "\""
             << ",\"bot\":" << item.bot
             << ",\"player\":" << item.player << "}";
         }

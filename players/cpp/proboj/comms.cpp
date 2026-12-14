@@ -12,15 +12,6 @@
 namespace proboj_detail {
 namespace {
 std::vector<std::string> pending_debug_draws;
-
-std::string clean_color(const std::string& color) {
-    std::string out;
-    out.reserve(color.size());
-    for (char c : color) {
-        if (c != '\n' && c != '\r') out.push_back(c);
-    }
-    return out.empty() ? "#ff0000" : out;
-}
 }  // namespace
 
 void clear_debug_draws() {
@@ -34,17 +25,16 @@ void flush_debug_draws() {
     pending_debug_draws.clear();
 }
 
-void push_debug_dot(float x, float y, const std::string& color) {
+void push_debug_dot(float x, float y, uint32_t color) {
     std::ostringstream oss;
-    oss << "DEBUG_DOT " << x << " " << y << " " << clean_color(color);
+    oss << "DEBUG_DOT " << x << " " << y << " " << (color & 0xFFFFFFu);
     pending_debug_draws.push_back(oss.str());
 }
 
-void push_debug_line(float x1, float y1, float x2, float y2,
-                     const std::string& color) {
+void push_debug_line(float x1, float y1, float x2, float y2, uint32_t color) {
     std::ostringstream oss;
     oss << "DEBUG_LINE " << x1 << " " << y1 << " " << x2 << " " << y2 << " "
-        << clean_color(color);
+        << (color & 0xFFFFFFu);
     pending_debug_draws.push_back(oss.str());
 }
 }  // namespace proboj_detail

@@ -1,8 +1,9 @@
 #include "runner.h"
 #include "protocol.h"
 #include "marshall.h"
-#include <cctype>
+#include <charconv>
 #include <cmath>
+#include <cstdint>
 #include <string>
 #include <iostream>
 
@@ -10,21 +11,22 @@ using namespace std;
 
 #ifdef ENABLE_DEBUG_DRAW
 namespace {
-string sanitize_color(const string& raw){
-    size_t start = 0;
-    while(start < raw.size() && std::isspace(static_cast<unsigned char>(raw[start]))) start++;
-    size_t end = raw.size();
-    while(end > start && std::isspace(static_cast<unsigned char>(raw[end - 1]))) end--;
+constexpr uint32_t DEFAULT_DEBUG_COLOR = 0xff0000u;
 
-    string out;
-    out.reserve(end - start);
-    for(size_t i = start; i < end; i++){
-        unsigned char c = static_cast<unsigned char>(raw[i]);
-        if(std::isalnum(c) || c == '#' || c == '(' || c == ')' || c == ',' || c == '.' || c == '%' || c == '_' || c == '-' || c == ' '){
-            out.push_back(static_cast<char>(c));
-        }
+uint32_t parse_debug_color(data_stream& ss) {
+    string token;
+    if (!(ss >> token)) return DEFAULT_DEBUG_COLOR;
+    const char* begin = token.data();
+    const char* end = begin + token.size();
+    int base = 10;
+    if (token.size() > 2 && begin[0] == '0' && (begin[1] == 'x' || begin[1] == 'X')) {
+        begin += 2;
+        base = 16;
     }
-    return out;
+    uint32_t value = DEFAULT_DEBUG_COLOR;
+    auto [ptr, ec] = std::from_chars(begin, end, value, base);
+    if (ec != std::errc{} || ptr != end) return DEFAULT_DEBUG_COLOR;
+    return value & 0xFFFFFFu;
 }
 }  // namespace
 #endif
@@ -116,11 +118,8 @@ Turn parse_turn(data_stream &data){
         if(type == "DEBUG_DOT"){
             float x, y;
             if (ss >> x >> y && std::isfinite(x) && std::isfinite(y)) {
-                string raw_color;
-                getline(ss, raw_color);
-                string color = sanitize_color(raw_color);
-                if (color.empty()) color = "#ff0000";
-                ret.debug_dots.push_back({x, y, std::move(color)});
+                uint32_t color = parse_debug_color(ss);
+                ret.debug_dots.push_back({x, y, color});
             }
         }
         if(type == "DEBUG_LINE"){
@@ -128,11 +127,8 @@ Turn parse_turn(data_stream &data){
             if (ss >> x1 >> y1 >> x2 >> y2 &&
                 std::isfinite(x1) && std::isfinite(y1) &&
                 std::isfinite(x2) && std::isfinite(y2)) {
-                string raw_color;
-                getline(ss, raw_color);
-                string color = sanitize_color(raw_color);
-                if (color.empty()) color = "#ff0000";
-                ret.debug_lines.push_back({x1, y1, x2, y2, std::move(color)});
+                uint32_t color = parse_debug_color(ss);
+                ret.debug_lines.push_back({x1, y1, x2, y2, color});
             }
         }
 #endif
