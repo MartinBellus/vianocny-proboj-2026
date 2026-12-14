@@ -1,0 +1,20 @@
+{
+  "server": "./server/server",
+  "game_root": "matches",
+  "players": {
+    "alpha": {
+      "command": "./players/python/player.py",
+      "language": "py"
+    },
+    "bravo": {
+      "command": "./players/python/player.py",
+      "language": "py"
+    }
+  },
+  "timeout": {
+    "py": 1,
+    "cpp": 0.5
+  },
+  "processes_per_player": 3,
+  "disable_gzip": true
+}

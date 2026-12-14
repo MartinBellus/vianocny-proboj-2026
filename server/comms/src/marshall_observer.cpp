@@ -65,6 +65,27 @@ namespace observer{
         << "\"radius\":" << zone.get_radius() << "}";
         return ss.str();
     }
+
+#ifdef ENABLE_DEBUG_DRAW
+    string marshall_debug_draw(const DebugDraw& item){
+        stringstream ss;
+        if(item.type == DebugDraw::Type::Dot){
+            ss << "{\"type\":\"dot\""
+            << ",\"pos\":[" << item.x1 << "," << item.y1 << "]"
+            << ",\"color\":\"" << item.color << "\""
+            << ",\"bot\":" << item.bot
+            << ",\"player\":" << item.player << "}";
+        } else {
+            ss << "{\"type\":\"line\""
+            << ",\"start\":[" << item.x1 << "," << item.y1 << "]"
+            << ",\"end\":[" << item.x2 << "," << item.y2 << "]"
+            << ",\"color\":\"" << item.color << "\""
+            << ",\"bot\":" << item.bot
+            << ",\"player\":" << item.player << "}";
+        }
+        return ss.str();
+    }
+#endif
 };
 
 string observer::marshall_map(const Map& map){
@@ -153,3 +174,17 @@ string observer::marshall_scores(const map<string, int>& scores){
     ss << "]";
     return ss.str();
 }
+
+#ifdef ENABLE_DEBUG_DRAW
+string observer::marshall_debug_draws(const vector<DebugDraw>& debug_draws){
+    stringstream ss;
+    ss << "[";
+    for(unsigned i = 0; i < debug_draws.size(); i++){
+        ss << marshall_debug_draw(debug_draws[i]);
+        if(i != debug_draws.size() - 1)
+            ss << ",";
+    }
+    ss << "]";
+    return ss.str();
+}
+#endif

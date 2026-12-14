@@ -3,7 +3,51 @@
 #include "point.h"
 #include "bot.h"
 #include "stats.h"
+#include <cstdio>
 #include <iostream>
+#include <sstream>
+
+#ifdef ENABLE_DEBUG_DRAW
+namespace proboj_detail {
+namespace {
+std::vector<std::string> pending_debug_draws;
+
+std::string clean_color(const std::string& color) {
+    std::string out;
+    out.reserve(color.size());
+    for (char c : color) {
+        if (c != '\n' && c != '\r') out.push_back(c);
+    }
+    return out.empty() ? "#ff0000" : out;
+}
+}  // namespace
+
+void clear_debug_draws() {
+    pending_debug_draws.clear();
+}
+
+void flush_debug_draws() {
+    for (const auto& cmd : pending_debug_draws) {
+        printf("%s\n", cmd.c_str());
+    }
+    pending_debug_draws.clear();
+}
+
+void push_debug_dot(float x, float y, const std::string& color) {
+    std::ostringstream oss;
+    oss << "DEBUG_DOT " << x << " " << y << " " << clean_color(color);
+    pending_debug_draws.push_back(oss.str());
+}
+
+void push_debug_line(float x1, float y1, float x2, float y2,
+                     const std::string& color) {
+    std::ostringstream oss;
+    oss << "DEBUG_LINE " << x1 << " " << y1 << " " << x2 << " " << y2 << " "
+        << clean_color(color);
+    pending_debug_draws.push_back(oss.str());
+}
+}  // namespace proboj_detail
+#endif
 
 template<typename T>
 bool check(int member){
@@ -223,10 +267,14 @@ void process_init(Bot &bot, World &world, int turn){
     world.my_team_id = init.spawn_info.team_id;
     world.spawn_points = init.spawn_info.spawn_positions;
     world.zones = init.zones;
+#ifdef ENABLE_DEBUG_DRAW
+    proboj_detail::clear_debug_draws();
+#endif
     BotClass bot_class = bot.get_init(world, turn);
     world.my_bot.stats = get_stats(static_cast<BotClass>(bot_class));
     printf("%d\n", static_cast<int>(bot_class));
     printf(".\n");
+    fflush(stdout);
 }
 
 /// @brief nacitanie stavu v danom tahu
@@ -267,6 +315,9 @@ void parse_turn(World &world, int turn_id){
 /// @param turn_id 
 void process_turn(Bot& bot, World& world, int turn_id){
     parse_turn(world, turn_id);
+#ifdef ENABLE_DEBUG_DRAW
+    proboj_detail::clear_debug_draws();
+#endif
     Turn turn = bot.get_turn(world, turn_id);
     turn.print();
 }

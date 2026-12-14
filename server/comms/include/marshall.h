@@ -38,6 +38,13 @@ namespace observer{
     /// @param scores 
     /// @return Dict {player : score}
     std::string marshall_scores(const std::map<std::string, int>&);
+
+#ifdef ENABLE_DEBUG_DRAW
+    /// @brief Create json string representation of local debug draw primitives
+    /// @param debug_draws debug draw items collected in this turn
+    /// @return Json list of debug draw dicts
+    std::string marshall_debug_draws(const std::vector<DebugDraw>&);
+#endif
 };
 
 /// @brief Helper namespace for client marshall functions

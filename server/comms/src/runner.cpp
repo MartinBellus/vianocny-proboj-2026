@@ -1,10 +1,33 @@
 #include "runner.h"
 #include "protocol.h"
 #include "marshall.h"
+#include <cctype>
+#include <cmath>
 #include <string>
 #include <iostream>
 
 using namespace std;
+
+#ifdef ENABLE_DEBUG_DRAW
+namespace {
+string sanitize_color(const string& raw){
+    size_t start = 0;
+    while(start < raw.size() && std::isspace(static_cast<unsigned char>(raw[start]))) start++;
+    size_t end = raw.size();
+    while(end > start && std::isspace(static_cast<unsigned char>(raw[end - 1]))) end--;
+
+    string out;
+    out.reserve(end - start);
+    for(size_t i = start; i < end; i++){
+        unsigned char c = static_cast<unsigned char>(raw[i]);
+        if(std::isalnum(c) || c == '#' || c == '(' || c == ')' || c == ',' || c == '.' || c == '%' || c == '_' || c == '-' || c == ' '){
+            out.push_back(static_cast<char>(c));
+        }
+    }
+    return out;
+}
+}  // namespace
+#endif
 
 data_stream Runner::read_player(const string& player, runner::Status& status){
     runner::sendCommand("READ PLAYER", {player}, "");
@@ -33,7 +56,7 @@ expected<unsigned, unsigned> Runner::init_player(const string& bot_name,
     // Zone info (position, radius, owner_id)
     payload << client::marshall_zones(zones);
 
-    runner::sendCommand("TO PLAYER" , {bot_name, "Player init"}, payload.str()); 
+    runner::sendCommand("TO PLAYER" , {bot_name, "Player init"}, payload.str());
     runner::read(status);
     if(status != runner::Status::Ok){
         cerr << "Runner could not send data to " << bot_name << endl;
@@ -87,6 +110,30 @@ Turn parse_turn(data_stream &data){
                 ret.ping = {x,y,value};
             }
         }
+#ifdef ENABLE_DEBUG_DRAW
+        if(type == "DEBUG_DOT"){
+            float x, y;
+            if (ss >> x >> y && std::isfinite(x) && std::isfinite(y)) {
+                string raw_color;
+                getline(ss, raw_color);
+                string color = sanitize_color(raw_color);
+                if (color.empty()) color = "#ff0000";
+                ret.debug_dots.push_back({x, y, std::move(color)});
+            }
+        }
+        if(type == "DEBUG_LINE"){
+            float x1, y1, x2, y2;
+            if (ss >> x1 >> y1 >> x2 >> y2 &&
+                std::isfinite(x1) && std::isfinite(y1) &&
+                std::isfinite(x2) && std::isfinite(y2)) {
+                string raw_color;
+                getline(ss, raw_color);
+                string color = sanitize_color(raw_color);
+                if (color.empty()) color = "#ff0000";
+                ret.debug_lines.push_back({x1, y1, x2, y2, std::move(color)});
+            }
+        }
+#endif
     }
     return ret;
 }
@@ -169,17 +216,23 @@ void Runner::init_observer(const Map& map, const vector<Zone>& zones, const vect
     payload << "\"scores\":null";
 
     payload << "}\n";
-    
+
     runner::sendCommand("TO OBSERVER", payload.str());
     runner::read(status);
- 
+
     if(status != runner::Status::Ok){
         cerr << "Could not send data to observer" << endl;
     }
 }
 
+#ifdef ENABLE_DEBUG_DRAW
+void Runner::send_turn_to_observer(const Map& mapa, const vector<Bot*> &bots,
+    const set<Bullet*> &bullets, const vector<Ping> &pings, const map<string, int>& scores,
+    const vector<DebugDraw> &debug_draws, unsigned turn_num){
+#else
 void Runner::send_turn_to_observer(const Map& mapa, const vector<Bot*> &bots,
     const set<Bullet*> &bullets, const vector<Ping> &pings, const map<string, int>& scores, unsigned turn_num){
+#endif
     data_stream payload;
     runner::Status status;
 
@@ -204,8 +257,13 @@ void Runner::send_turn_to_observer(const Map& mapa, const vector<Bot*> &bots,
     // Scores
     payload << "\"players\":" << observer::marshall_scores(scores);
 
+#ifdef ENABLE_DEBUG_DRAW
+    // Local debug draw primitives
+    payload << ",\"debug_draw\":" << observer::marshall_debug_draws(debug_draws);
+#endif
+
     payload << "}\n";
-    
+
     runner::sendCommand("TO OBSERVER", payload.str());
     runner::read(status);
 

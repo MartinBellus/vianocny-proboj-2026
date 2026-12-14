@@ -3,6 +3,8 @@
 #include <sstream>
 #include <optional>
 #include <iostream>
+#include <string>
+#include <vector>
 
 //using PlayerID = unsigned short;
 enum class PlayerID : unsigned short {};
@@ -74,4 +76,37 @@ struct Turn{
     std::optional<MoveTurn> move;
     std::optional<ShootTurn> shoot;
     std::optional<PingPosition> ping;
+#ifdef ENABLE_DEBUG_DRAW
+    struct DebugDotTurn{
+        float x;
+        float y;
+        std::string color;
+    };
+    struct DebugLineTurn{
+        float x1;
+        float y1;
+        float x2;
+        float y2;
+        std::string color;
+    };
+    std::vector<DebugDotTurn> debug_dots;
+    std::vector<DebugLineTurn> debug_lines;
+#endif
 };
+
+#ifdef ENABLE_DEBUG_DRAW
+struct DebugDraw{
+    enum class Type{
+        Dot,
+        Line
+    };
+    Type type;
+    float x1;
+    float y1;
+    float x2;
+    float y2;
+    std::string color;
+    BotID bot;
+    PlayerID player;
+};
+#endif

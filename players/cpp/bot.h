@@ -8,7 +8,7 @@ public:
     /// @brief Process init
     /// @param map
     /// @param turn_num
-    /// @return class id (always should be `1`)
+    /// @return class id
     BotClass get_init(const World&, int);
 
     /// @brief Process turn

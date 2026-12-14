@@ -49,7 +49,11 @@ public:
     /// @param pings
     /// @param scores
     /// @param turn_num
+#ifdef ENABLE_DEBUG_DRAW
+    void send_turn_to_observer(const Map&, const std::vector<Bot*>&, const std::set<Bullet*>&, const std::vector<Ping>&, const std::map<std::string,int>&, const std::vector<DebugDraw>&, unsigned);
+#else
     void send_turn_to_observer(const Map&, const std::vector<Bot*>&, const std::set<Bullet*>&, const std::vector<Ping>&, const std::map<std::string,int>&, unsigned);
+#endif
 
     /// @brief Sends scores after game ends
     /// @param scores Map of player names and their scores 

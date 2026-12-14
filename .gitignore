@@ -1,7 +1,7 @@
 .vscode
 server/build
 server/server
-hra
+matches/
 config.json
 games.json    
 players/testing/echo
@@ -9,3 +9,4 @@ players/testing/move
 players/rust
 game
 .idea
+*.swp

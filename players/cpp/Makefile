@@ -6,7 +6,11 @@ OBJDIR = build
 #c++ compiler
 CC = g++
 
+# Build with `make local` or `make ENABLE_DEBUG_DRAW=1` to enable local debug_draw_*
 CFLAGS = -std=c++23 -O3 -Wall -c -Wno-reorder
+ifdef ENABLE_DEBUG_DRAW
+CFLAGS += -DENABLE_DEBUG_DRAW
+endif
 CSOURCES := $(wildcard **/*.cpp) $(wildcard *.cpp)
 COBJECTS := $(patsubst %.cpp,$(OBJDIR)/%.o,$(subst /,/,$(CSOURCES)))
 reverse =  $(subst /,/,$(patsubst $(OBJDIR)/%.o,%.cpp,$1))
@@ -28,9 +32,12 @@ Purple='\033[1;35m'
 Cyan='\033[1;36m'
 White='\033[1;37m'
 
-.PHONY: $(PROGRAM).zip
+.PHONY: all local clean $(PROGRAM).zip
 
 all: $(PROGRAM) $(PROGRAM).zip
+
+local: clean
+	@$(MAKE) ENABLE_DEBUG_DRAW=1 $(PROGRAM)
 
 $(PROGRAM): $(COBJECTS) $(NOBJECTS)
 	@$(LINKER) $(COBJECTS) $(NOBJECTS) -o $@ $(LFLAGS)

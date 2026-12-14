@@ -110,6 +110,10 @@ void Game::game_end() {
 void Game::tick(){
     
     cerr << "\n\n Turn " << turn << "\n\n";
+
+#ifdef ENABLE_DEBUG_DRAW
+    debug_draws.clear();
+#endif
     
     process_bullets();
     purge_dead_bots();
@@ -142,7 +146,11 @@ void Game::send_to_observer() {
     for(auto& [id, player]:players) {
         scores[player.get_name()] = player.get_score();
     }
+#ifdef ENABLE_DEBUG_DRAW
+    runner.send_turn_to_observer(map, bot_ptrs, bullets, pings, scores, debug_draws, turn);
+#else
     runner.send_turn_to_observer(map, bot_ptrs, bullets, pings, scores, turn);
+#endif
 }
 
 void Game::spawn_zones() {
@@ -442,6 +450,15 @@ void Game::process_bot_turn(const BotID id){
 
         process_bot_turn_ping(id, ping);
     }
+
+#ifdef ENABLE_DEBUG_DRAW
+    for(const auto& dot : turn.debug_dots) {
+        debug_draws.push_back({DebugDraw::Type::Dot, dot.x, dot.y, 0.0f, 0.0f, dot.color, id, bot->get_owner()});
+    }
+    for(const auto& line : turn.debug_lines) {
+        debug_draws.push_back({DebugDraw::Type::Line, line.x1, line.y1, line.x2, line.y2, line.color, id, bot->get_owner()});
+    }
+#endif
 
     bot->tick();
 }

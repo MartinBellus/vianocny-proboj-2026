@@ -50,6 +50,9 @@ public:
     Runner runner;
     BotPositions bot_positions;
     SpawnPositions spawn_positions;
+#ifdef ENABLE_DEBUG_DRAW
+    std::vector<DebugDraw> debug_draws;
+#endif
     unsigned turn = 0;
     const unsigned turn_limit;
 

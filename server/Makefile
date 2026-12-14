@@ -6,8 +6,11 @@ OBJDIR = build
 #c++ compiler
 CC = g++
 
-#add -DSHOW_PINGS_IN_OBSERVER if needed
+#add -DSHOW_PINGS_IN_OBSERVER if needed; build with `make local` or `make ENABLE_DEBUG_DRAW=1` for local debug draw
 CFLAGS = -std=c++23 -O3 -g3 -Wall -c -Wno-reorder -DSHOW_PINGS_IN_OBSERVER -static
+ifdef ENABLE_DEBUG_DRAW
+CFLAGS += -DENABLE_DEBUG_DRAW
+endif
 CSOURCES := $(wildcard **/src/*.cpp) $(wildcard *.cpp)
 COBJECTS := $(patsubst %.cpp,$(OBJDIR)/%.o,$(subst /src/,/,$(CSOURCES)))
 reverse =  $(subst /,/src/,$(patsubst $(OBJDIR)/%.o,%.cpp,$1))
@@ -30,7 +33,12 @@ Cyan='\033[1;36m'
 White='\033[1;37m'
 
 
+.PHONY: all local clean
+
 all: $(PROGRAM)
+
+local: clean
+	@$(MAKE) ENABLE_DEBUG_DRAW=1 $(PROGRAM)
 
 $(PROGRAM): $(COBJECTS) $(NOBJECTS)
 	@$(LINKER) $(COBJECTS) $(NOBJECTS) -o $@ $(LFLAGS)
