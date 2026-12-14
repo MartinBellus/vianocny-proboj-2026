@@ -4,6 +4,7 @@
 #include "bot.h"
 #include "stats.h"
 #include <iostream>
+#include <utility>
 
 template<typename T>
 bool check(int member){
@@ -218,11 +219,13 @@ void process_init(Bot &bot, World &world, int turn){
     std::cerr << "Init start" << std::endl;
     INIT init = parse_init();
     std::cerr << "Init end" << std::endl;
-    world.map = init.map;
+    if (init.map.has_value()) {
+        world.map = std::move(init.map.value());
+    }
     world.my_bot_id = init.spawn_info.bot_id;
     world.my_team_id = init.spawn_info.team_id;
-    world.spawn_points = init.spawn_info.spawn_positions;
-    world.zones = init.zones;
+    world.spawn_points = std::move(init.spawn_info.spawn_positions);
+    world.zones = std::move(init.zones);
     BotClass bot_class = bot.get_init(world, turn);
     world.my_bot.stats = get_stats(static_cast<BotClass>(bot_class));
     printf("%d\n", static_cast<int>(bot_class));

@@ -12,7 +12,7 @@ data_stream Runner::read_player(const string& player, runner::Status& status){
 }
 
 expected<unsigned, unsigned> Runner::init_player(const string& bot_name,
-    int team_id, const Map& map, const vector<Zone>& zones, const vector<pair<Point, PlayerID>>& spawn_info, unsigned turn_num){
+    int team_id, const Map& map, const vector<Zone>& zones, const vector<pair<Point, PlayerID>>& spawn_info, unsigned turn_num, bool send_map){
 
     const char delim = '_';
 
@@ -24,8 +24,10 @@ expected<unsigned, unsigned> Runner::init_player(const string& bot_name,
 
     payload << "INIT " << turn_num << "\n";
 
-    // Map info
-    payload << client::marshall_map(map);
+    // Map info (only sent on first init)
+    if (send_map) {
+        payload << client::marshall_map(map);
+    }
 
     // Spawn point info (my team id, my bot id, spawn point locations)
     payload << client::marshall_spawn_info(spawn_info, bot_id, team_id);

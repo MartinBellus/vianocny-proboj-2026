@@ -1,8 +1,19 @@
+import contextlib
+import io
 import unittest
 
+from proboj.bot import PlayerBot
 from proboj.types import Point, Vec2D, Tile, Map, Bot, MyBot, BotClass, BotClassStats
 from proboj.world import World
 from proboj.static import BOT_CLASS_STATS
+
+
+class _DummyBot(PlayerBot):
+    def init(self):
+        return BotClass.SHOOTER_BOT
+
+    def turn(self):
+        raise NotImplementedError
 
 
 class TestWorld(unittest.TestCase):
@@ -28,3 +39,45 @@ class TestWorld(unittest.TestCase):
 
         self.assertFalse(world.can_move_to(Point(2, 3)))
         self.assertTrue(world.can_move_to(Point(2, 4)))
+
+    def test_respawn_init_without_map_preserves_map(self):
+        bot = _DummyBot()
+
+        first_init = io.StringIO(
+            "INIT 0\n"
+            "MAP 3\n"
+            "2 2\n"
+            "0 1\n"
+            "2 3\n"
+            "SPAWN_INFO 2\n"
+            "0 1\n"
+            "0 0 1\n"
+            "ZONES 1\n"
+            "1 1 7 20\n"
+            ".\n"
+        )
+        with contextlib.redirect_stdout(io.StringIO()):
+            bot.process_round(first_init)
+
+        self.assertIsNotNone(bot.world.map)
+        self.assertEqual(bot.world.map.width, 2)
+        self.assertEqual(bot.world.map.height, 2)
+        self.assertEqual(bot.world.map[Point(1, 0)], Tile.WALL)
+
+        respawn_init = io.StringIO(
+            "INIT 12\n"
+            "SPAWN_INFO 2\n"
+            "0 1\n"
+            "0 0 1\n"
+            "ZONES 1\n"
+            "1 1 7 20\n"
+            ".\n"
+        )
+        with contextlib.redirect_stdout(io.StringIO()):
+            bot.process_round(respawn_init)
+
+        self.assertEqual(bot.round, 12)
+        self.assertIsNotNone(bot.world.map)
+        self.assertEqual(bot.world.map.width, 2)
+        self.assertEqual(bot.world.map.height, 2)
+        self.assertEqual(bot.world.map[Point(1, 0)], Tile.WALL)

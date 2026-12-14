@@ -46,6 +46,7 @@ public:
     std::vector<Zone> zones;
     std::map<BotID, PlayerID> bot_owners;
     std::map<BotID, unsigned> bot_team_ids;
+    std::set<BotID> initialized_bots;
     Map map;
     Runner runner;
     BotPositions bot_positions;
