@@ -3,6 +3,7 @@
     right: 0;
     top: 0;
     max-width: 20vw;
+    min-width: 230px;
     width: 250px;
     padding: 0.6rem;
     margin: 10px;
@@ -13,12 +14,20 @@
 }
 
 .stats h3 {
-    font-size: 1.5rem;
-    margin: 0;
+    font-size: 1.25rem;
+    margin: 0 1.6rem 0.4rem 0;
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    word-break: break-word;
+}
+
+.stats p {
+    margin: 0.25rem 0;
 }
 
 .coords {
-    opacity: 0.5;
+    opacity: 0.6;
 }
 
 .close {
@@ -35,4 +44,26 @@
     background-color: rgb(114, 25, 25);
     color: rgb(189, 165, 165);
     outline: none;
+}
+
+.stats-debug-actions {
+    display: flex;
+    gap: 6px;
+    margin-top: 0.6rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid #3c3a3a;
+}
+
+.stats-debug-btn {
+    flex: 1;
+    padding: 0.3rem 0.5rem;
+    font-size: 0.8rem;
+    border-radius: 5px;
+    background-color: #3a3a3a;
+    color: #eee;
+}
+
+.stats-debug-btn.is-on {
+    background-color: var(--controls-color);
+    color: var(--controls-text);
 }

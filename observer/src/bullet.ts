@@ -1,75 +1,79 @@
 import Konva from "konva";
-import { BotClass, BulletData, loadImage } from "./observer";
-import Playback from "./playback";
+import { BotClass, BulletData, loadHtmlImage } from "./observer";
 import { MAP_CELLSIZE } from "./map";
 
-let bulletTemplates: Record<string, Konva.Image> = {}
+const bulletImagePaths: Record<BotClass, string> = {
+    HealerBot: './syringe.png',
+    BomberBot: './bomb.png',
+    MinerBot: './mine.png',
+    ShooterBot: './bullet.png',
+};
 
+const bulletImages: Partial<Record<BotClass, HTMLImageElement>> = {};
+let preloadPromise: Promise<void> | null = null;
 
-function init() {
-    const bulletImages: Record<BotClass, string> = {
-        'HealerBot': './syringe.png',
-        'BomberBot': './bomb.png',
-        'MinerBot': './mine.png',
-        'ShooterBot': './bullet.png'
-    }
-    for (const bullet of Object.keys(bulletImages)) {
-        loadImage(bulletImages[bullet as BotClass]).then((img)=>{
-            img.setAttrs({
-                width: 20,
-                height: 8,
-                offsetX: 10,
-                offsetY: -4,
-                rotation: 90
+export function preloadBulletImages(): Promise<void> {
+    if (!preloadPromise) {
+        const entries = Object.entries(bulletImagePaths) as [BotClass, string][];
+        preloadPromise = Promise.all(
+            entries.map(async ([cls, src]) => {
+                bulletImages[cls] = await loadHtmlImage(src);
             })
-            bulletTemplates[bullet as BotClass] = img
-        })
+        ).then(() => undefined);
     }
+    return preloadPromise;
 }
-init()
-
 
 export class Bullet {
-    shape: Konva.Group
-    tween?: Konva.Tween
-    constructor(data: BulletData) {
-        const angle = Math.atan2(data.direction[1], data.direction[0]) * 180 / Math.PI
-        this.shape = new Konva.Group({
-            x: data.position[0] * MAP_CELLSIZE,
-            y: data.position[1] * MAP_CELLSIZE,
-            rotation: angle + 90,
-            opacity: 0
-        })
+    shape: Konva.Image;
+    private fromX: number;
+    private fromY: number;
+    private toX: number;
+    private toY: number;
 
-        this.shape.add(bulletTemplates[this.getBotClassById(data.bot_id)].clone())
+    constructor(data: BulletData, botClass: BotClass) {
+        const angle = Math.atan2(data.direction[1], data.direction[0]) * 180 / Math.PI;
+        const x = data.position[0] * MAP_CELLSIZE;
+        const y = data.position[1] * MAP_CELLSIZE;
+
+        this.fromX = x;
+        this.fromY = y;
+        this.toX = x;
+        this.toY = y;
+
+        this.shape = new Konva.Image({
+            x,
+            y,
+            width: 20,
+            height: 8,
+            offsetX: 10,
+            offsetY: 4,
+            rotation: angle + 180,
+            image: bulletImages[botClass] ?? bulletImages.ShooterBot,
+            listening: false,
+            perfectDrawEnabled: false,
+            shadowForStrokeEnabled: false,
+        });
     }
 
-    private getBotClassById(id: number | undefined) {
-        for (const bot of Object.values(Playback.inst.bots)) {
-            if(bot.id === id){
-                return bot.class
-            }
+    public setTarget(curPos: [number, number], nextPos?: [number, number]): void {
+        this.fromX = curPos[0] * MAP_CELLSIZE;
+        this.fromY = curPos[1] * MAP_CELLSIZE;
+        if (nextPos) {
+            this.toX = nextPos[0] * MAP_CELLSIZE;
+            this.toY = nextPos[1] * MAP_CELLSIZE;
+        } else {
+            this.toX = this.fromX;
+            this.toY = this.fromY;
         }
-
-        return 'ShooterBot'
     }
 
-    public move(newPos: [number, number]) {
-        this.tween?.finish();
-        this.tween = new Konva.Tween({
-            node: this.shape,
-            opacity: 1, 
-            duration: Playback.turnTime,
-            x: newPos[0] * MAP_CELLSIZE,
-            y: newPos[1] * MAP_CELLSIZE,
-            onFinish: () => {
-                this.tween = undefined
-            }
-        })
-        this.tween.play()
+    public applyInterpolation(alpha: number): void {
+        this.shape.x(this.fromX + (this.toX - this.fromX) * alpha);
+        this.shape.y(this.fromY + (this.toY - this.fromY) * alpha);
     }
 
-    public destroy() {
-        this.shape.destroy()
+    public destroy(): void {
+        this.shape.destroy();
     }
 }

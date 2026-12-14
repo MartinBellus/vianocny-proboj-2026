@@ -1,115 +1,138 @@
 import Konva from "konva";
-import { GameMap, TileType } from "./observer";
-
+import { BotData, GameMap, PingData, loadHtmlImage } from "./observer";
 
 export const MAP_CELLSIZE = 20;
-export const mapTiles: MapTile[][] = [];
-export let pingGrp: Konva.Group;
- // grass wall water bush spawn zone 
-let images: any[] = ['./grass.png', './wall.png', './water.png', './grass.png', './grass.png', './grass.png']
-export async function createMap(mapLayer: Konva.Layer, map: GameMap) {
-    const grp = new Konva.Group();
-    pingGrp = new Konva.Group({
-        visible: false
-    });
-    images = images.map(getImage)
-    images = await Promise.all(images)
-    
+
+interface ActivePing {
+    x: number;
+    y: number;
+    value: string;
+    mine: boolean;
+}
+
+let pingLayerRef: Konva.Layer | null = null;
+let activePings: ActivePing[] = [];
+
+export async function createMap(mapLayer: Konva.Layer, map: GameMap): Promise<void> {
+    const [grassImg, wallImg, waterImg] = await Promise.all([
+        loadHtmlImage('./grass.png'),
+        loadHtmlImage('./wall.png'),
+        loadHtmlImage('./water.png'),
+    ]);
+
+    const tileImages: Record<number, HTMLImageElement> = {
+        0: grassImg,
+        1: wallImg,
+        2: waterImg,
+        3: grassImg,
+        4: grassImg,
+        5: grassImg,
+    };
+
+    const canvas = document.createElement('canvas');
+    canvas.width = map.width * MAP_CELLSIZE;
+    canvas.height = map.height * MAP_CELLSIZE;
+    const ctx = canvas.getContext('2d')!;
+    ctx.imageSmoothingEnabled = false;
+
+    const halfCell = MAP_CELLSIZE / 2;
 
     for (let i = 0; i < map.height; i++) {
-        mapTiles.push([])
+        const row = map.tiles[i];
+        const py = i * MAP_CELLSIZE;
         for (let j = 0; j < map.width; j++) {
-            mapTiles[i].push(new MapTile(map.tiles[i][j].type, j, i))
-            grp.add(mapTiles[i][j].group)
-            pingGrp.add(mapTiles[i][j].pingGrp)
+            const tile = row[j];
+            if (!tile) continue;
+            const px = j * MAP_CELLSIZE;
+            const img = tileImages[tile.type] ?? grassImg;
+            ctx.drawImage(img, px, py, MAP_CELLSIZE, MAP_CELLSIZE);
+
+            if (tile.type === 4) {
+                ctx.save();
+                ctx.fillStyle = 'rgba(255, 0, 0, 0.4)';
+                ctx.beginPath();
+                ctx.arc(px + halfCell, py + halfCell, halfCell, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
         }
     }
 
-    grp.cache()
-    mapLayer.add(grp, pingGrp);
+    mapLayer.destroyChildren();
+    mapLayer.add(new Konva.Image({
+        image: canvas,
+        x: -halfCell,
+        y: -halfCell,
+        width: canvas.width,
+        height: canvas.height,
+        listening: false,
+        perfectDrawEnabled: false,
+    }));
+    mapLayer.batchDraw();
 }
 
-async function getImage(src: string): Promise<Konva.Image> {
-    return new Promise(resolve=> {
-        Konva.Image.fromURL(src, (img)=> {
-            img.cache()
-            img.width(MAP_CELLSIZE)
-            img.height(MAP_CELLSIZE)
-            resolve(img)
-        })
-    })
+export function createPingOverlay(pingLayer: Konva.Layer): void {
+    pingLayerRef = pingLayer;
+    activePings = [];
+    pingLayer.destroyChildren();
+
+    const halfCell = MAP_CELLSIZE / 2;
+    const pingShape = new Konva.Shape({
+        listening: false,
+        perfectDrawEnabled: false,
+        sceneFunc: (context) => {
+            if (activePings.length === 0) return;
+            const ctx = context._context;
+            ctx.save();
+            ctx.font = '20px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+
+            for (let i = 0; i < activePings.length; i++) {
+                const p = activePings[i];
+                const cx = p.x * MAP_CELLSIZE;
+                const cy = p.y * MAP_CELLSIZE;
+
+                ctx.globalAlpha = 0.5;
+                ctx.fillStyle = p.mine ? 'green' : 'gray';
+                ctx.fillRect(cx - halfCell, cy - halfCell, MAP_CELLSIZE, MAP_CELLSIZE);
+
+                ctx.globalAlpha = 1;
+                ctx.fillStyle = 'black';
+                ctx.fillText(p.value, cx, cy);
+            }
+            ctx.restore();
+        },
+    });
+
+    pingLayer.add(pingShape);
+    pingLayer.batchDraw();
 }
 
+export function updatePings(
+    pings: PingData[] | null | undefined,
+    selectedBot: BotData | undefined,
+): void {
+    if (!pingLayerRef) return;
 
+    const hadPings = activePings.length > 0;
+    activePings = [];
 
-export class MapTile {
-    group: Konva.Group
-    pingGrp: Konva.Group
-    size = MAP_CELLSIZE
-    pingText!: Konva.Text
-    pingValue: number | undefined
-    constructor(type: TileType, x: number, y: number) {
-        this.group = new Konva.Group({
-            x: x * this.size,
-            y: y * this.size,
-            width: this.size,
-            height: this.size,
-        });
-
-        this.pingGrp = new Konva.Group({
-            x: x * this.size,
-            y: y * this.size,
-            width: this.size,
-            height: this.size,
-            visible: false
-        });
-        
-        const img = images[type].clone({
-            x: -this.size / 2,
-            y: -this.size / 2,
-            width: this.size,
-            height: this.size
-        })
-        const pingText = new Konva.Text({
-            fill: 'black',
-            x: -10,
-            y: -10,
-            width: 20,
-            height: 20,
-            fontSize: 20,
-            text: '1',
-            align: 'center',
-            verticalAlign: 'middle',
-            id: 'ping',
-            // visible: false
-        })
-        this.pingText = pingText
-        this.group.add(img)
-        if(type === 4){
-            this.group.add(new Konva.Circle({
-                fill: 'red',
-                opacity: 0.4,
-                radius: MAP_CELLSIZE / 2
-            }))
+    if (selectedBot && pings && pings.length > 0) {
+        for (let i = 0; i < pings.length; i++) {
+            const ping = pings[i];
+            if (ping.player === selectedBot.player) {
+                activePings.push({
+                    x: ping.position[0],
+                    y: ping.position[1],
+                    value: ping.value.toString(),
+                    mine: ping.bot === selectedBot.bot_id,
+                });
+            }
         }
-
-        this.pingGrp.add(new Konva.Rect({
-            width: 20,
-            height: 20,
-            x: -10,
-            y: -10,
-            fill: 'gray',
-            opacity: 0.5
-        }), pingText)
     }
 
-    setPing(value: number | undefined, mine: boolean = false) {
-        this.pingValue = value
-        if(value === undefined) this.pingGrp.visible(false)
-        else {
-            this.pingGrp.visible(true);
-            (this.pingGrp.children[0] as Konva.Rect).fill(mine ? 'green' : 'gray')
-            this.pingText.text(value.toString())
-        }
+    if (hadPings || activePings.length > 0) {
+        pingLayerRef.batchDraw();
     }
 }

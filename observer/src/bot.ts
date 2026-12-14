@@ -1,144 +1,312 @@
 import Konva from "konva";
-import { BotClass, BotData } from "./observer";
+import { BotClass, BotData, getTeamName, loadHtmlImage, stringToColour } from "./observer";
 import { MAP_CELLSIZE } from "./map";
 import Playback from "./playback";
-import './stats.css'
+import './stats.css';
 
-export function stringToColour(str: string) {
-    let hash = 0;
-    str.split('').forEach(char => {
-      hash = char.charCodeAt(0) + ((hash << 5) - hash)
-    })
-    let colour = '#'
-    for (let i = 0; i < 3; i++) {
-      const value = (hash >> (i * 8)) & 0xff
-      colour += value.toString(16).padStart(2, '0')
+export { stringToColour };
+
+const classImagePaths: Record<BotClass, string> = {
+    BomberBot: './bomber_bot.png',
+    HealerBot: './healer_bot.png',
+    MinerBot: './miner_bot.png',
+    ShooterBot: './bot.png',
+};
+
+const botImages: Partial<Record<BotClass, HTMLImageElement>> = {};
+let preloadPromise: Promise<void> | null = null;
+
+export function preloadBotImages(): Promise<void> {
+    if (!preloadPromise) {
+        const entries = Object.entries(classImagePaths) as [BotClass, string][];
+        preloadPromise = Promise.all(
+            entries.map(async ([cls, src]) => {
+                botImages[cls] = await loadHtmlImage(src);
+            })
+        ).then(() => undefined);
     }
-    return colour
+    return preloadPromise;
 }
 
+const MAX_INTERP_DISTANCE_SQ = 16; // > 4 tiles implies respawn/teleport, snap instead
 
-const classImages: Record<BotClass, string> = {
-    'BomberBot': './bot.png',
-    'HealerBot': './healer_bot.png',
-    'MinerBot': './miner_bot.png',
-    'ShooterBot': './bot.png'
+function shortestAngleDelta(fromDeg: number, toDeg: number): number {
+    return (((toDeg - fromDeg + 180) % 360) + 360) % 360 - 180;
 }
 
 export class Bot {
-    shape: Konva.Group
-    tween?: Konva.Tween
-    private lastPos = [0,0]
+    shape: Konva.Group;
+    private body: Konva.Image;
+    private fromX: number;
+    private fromY: number;
+    private toX: number;
+    private toY: number;
+    private fromRot = 0;
+    private rotDelta = 0;
+    private currentRot = 0;
 
-    get class() {
-        return this.data.class
+    get class(): BotClass {
+        return this.data.class;
     }
 
-    get id() {
-        return this.data.bot_id
+    get id(): number {
+        return this.data.bot_id;
+    }
+
+    get currentData(): BotData {
+        return this.data;
     }
 
     constructor(private data: BotData) {
-        this.shape = new Konva.Group({
-            x: data.position[0] * MAP_CELLSIZE,
-            y: data.position[1] * MAP_CELLSIZE
-        })
-        const img = new Image()
-        img.src = classImages[data.class]
-        const body = new Konva.Image({
-            // fill: 'red',
-            x: -data.width / 2 * MAP_CELLSIZE,
-            y: -data.length / 2 * MAP_CELLSIZE,
+        const x = data.position[0] * MAP_CELLSIZE;
+        const y = data.position[1] * MAP_CELLSIZE;
+        this.fromX = x;
+        this.fromY = y;
+        this.toX = x;
+        this.toY = y;
+
+        this.shape = new Konva.Group({ x, y });
+
+        this.body = new Konva.Image({
+            x: (-data.width / 2) * MAP_CELLSIZE,
+            y: (-data.length / 2) * MAP_CELLSIZE,
             width: data.width * MAP_CELLSIZE,
             height: data.length * MAP_CELLSIZE,
-            image: img
-        })
+            image: botImages[data.class] ?? botImages.ShooterBot,
+            perfectDrawEnabled: false,
+            shadowForStrokeEnabled: false,
+        });
 
         const head = new Konva.Circle({
-            fill: stringToColour(data.name.split('_')[0]),
+            fill: stringToColour(getTeamName(data.name)),
             x: 0,
             y: 0,
-            radius: MAP_CELLSIZE / 2
-        })
+            radius: MAP_CELLSIZE / 2,
+            listening: false,
+            perfectDrawEnabled: false,
+            shadowForStrokeEnabled: false,
+        });
 
-        this.shape.on('click', () => {
-            botStats.html(this.data)
-        })
+        this.shape.on('click tap', () => {
+            botStats.show(this.data);
+        });
 
-        this.lastPos = data.position
-        this.shape.add(body, head)
+        this.shape.add(this.body, head);
     }
 
-    public move(newData: BotData, animate: boolean = true) {
-        this.data.position = newData.position
-        this.data.health = newData.health
-        if(botStats.selectedBot?.bot_id == this.data.bot_id){
-            botStats.html(newData)
+    public setTarget(curData: BotData, nextData?: BotData, prevData?: BotData, snap = false): void {
+        if (curData.class !== this.data.class) {
+            this.body.image(botImages[curData.class] ?? botImages.ShooterBot);
         }
-        const delta = {
-            x: this.lastPos[0] - newData.position[0],
-            y: this.lastPos[1] - newData.position[1]
+        this.data = curData;
+
+        const cx = curData.position[0] * MAP_CELLSIZE;
+        const cy = curData.position[1] * MAP_CELLSIZE;
+        this.fromX = cx;
+        this.fromY = cy;
+
+        if (snap && prevData) {
+            const pdx = curData.position[0] - prevData.position[0];
+            const pdy = curData.position[1] - prevData.position[1];
+            const pDistSq = pdx * pdx + pdy * pdy;
+            if (pDistSq > 0 && pDistSq <= MAX_INTERP_DISTANCE_SQ) {
+                this.currentRot = (Math.atan2(pdy, pdx) * 180) / Math.PI + 90;
+                this.shape.rotation(this.currentRot);
+            }
         }
-        this.tween?.finish()
-        if(!animate) {
-            this.shape.position({
-                x: newData.position[0] * MAP_CELLSIZE,
-                y: newData.position[1] * MAP_CELLSIZE
-            })
-            return
+
+        if (nextData) {
+            const dxTiles = nextData.position[0] - curData.position[0];
+            const dyTiles = nextData.position[1] - curData.position[1];
+            const distSq = dxTiles * dxTiles + dyTiles * dyTiles;
+
+            if (distSq > 0 && distSq <= MAX_INTERP_DISTANCE_SQ) {
+                this.toX = nextData.position[0] * MAP_CELLSIZE;
+                this.toY = nextData.position[1] * MAP_CELLSIZE;
+                const targetRot = (Math.atan2(dyTiles, dxTiles) * 180) / Math.PI + 90;
+                if (snap && !prevData) {
+                    this.currentRot = targetRot;
+                    this.shape.rotation(this.currentRot);
+                }
+                this.fromRot = this.currentRot;
+                this.rotDelta = shortestAngleDelta(this.fromRot, targetRot);
+                return;
+            }
         }
-        this.shape.rotation(Math.atan2(delta.y, delta.x) * 180 / Math.PI - 90)
-            
-        this.tween = new Konva.Tween({
-            node: this.shape,
-            x: newData.position[0] * MAP_CELLSIZE,
-            y: newData.position[1] * MAP_CELLSIZE,
-            rotation: Math.atan2(delta.y, delta.x) * 180 / Math.PI - 90,
-            duration: Playback.turnTime
-        })
-        this.tween.play()
-        this.lastPos = newData.position
+
+        this.toX = cx;
+        this.toY = cy;
+        this.fromRot = this.currentRot;
+        this.rotDelta = 0;
     }
 
-    public destroy() {
-        this.shape.destroy()
+    public applyInterpolation(alpha: number): void {
+        this.shape.x(this.fromX + (this.toX - this.fromX) * alpha);
+        this.shape.y(this.fromY + (this.toY - this.fromY) * alpha);
+        if (this.rotDelta !== 0) {
+            // Reach target facing smoothly in the first 40% of the step so turns feel snappy
+            const rotAlpha = alpha < 0.4 ? alpha / 0.4 : 1;
+            this.currentRot = this.fromRot + this.rotDelta * rotAlpha;
+            this.shape.rotation(this.currentRot);
+        }
+    }
+
+    public destroy(): void {
+        this.shape.destroy();
     }
 }
 
 class BotStats {
-    parent: HTMLElement;
-    selectedBot: BotData | undefined
-    constructor(parent: string) {
-        this.parent = document.getElementById(parent)!
+    selectedBot: BotData | undefined;
+    private parent: HTMLElement | null = null;
+    private mountedBotId: number | null = null;
+
+    private titleTextEl: Text | null = null;
+    private pillEl: HTMLDivElement | null = null;
+    private coordsEl: HTMLParagraphElement | null = null;
+    private healthEl: HTMLParagraphElement | null = null;
+    private cooldownEl: HTMLParagraphElement | null = null;
+    private visionEl: HTMLParagraphElement | null = null;
+    private debugToggleBtn: HTMLButtonElement | null = null;
+
+    private getParent(): HTMLElement | null {
+        if (!this.parent) {
+            this.parent = document.getElementById('stats');
+        }
+        return this.parent;
     }
 
-    html(data: BotData): void {
-        this.selectedBot = data
-        Playback.inst.renderPings(Playback.turn)
-        this.parent.innerHTML = `<div class="stats">
-            <button class="close">
-                <span class="material-icons-round">
-                close
-                </span>
-            </button>
-            <h3><div class="player-pill" style="background-color: ${stringToColour(this.selectedBot.name.split('_')[0])}"></div>${data.name} (${data.class})</h3>
-            <p class="coords">X: ${data.position[0]} Y: ${data.position[1]}</p>
-            <p>Health: ${data.health}</p>
-            <p>CoolDown: ${data.shoot_cooldown}</p>
-            <p>Vision: ${data.vision_range}</p>
-            
-        </div>`;
-        (this.parent.getElementsByClassName('close')[0] as HTMLButtonElement).onclick = this.clear.bind(this)
+    show(data: BotData): void {
+        const changedSelection = this.selectedBot?.bot_id !== data.bot_id;
+        this.selectedBot = data;
+
+        const parent = this.getParent();
+        if (!parent) return;
+
+        if (this.mountedBotId !== data.bot_id || !parent.firstElementChild) {
+            this.mountCard(parent, data);
+        }
+
+        this.updateCardValues(data);
+
+        if (changedSelection && Playback.inst && Playback.turn) {
+            Playback.inst.renderPings(Playback.turn);
+        }
+    }
+
+    updateIfSelected(data: BotData): void {
+        if (this.selectedBot?.bot_id === data.bot_id) {
+            this.selectedBot = data;
+            this.updateCardValues(data);
+        }
+    }
+
+    syncDebugState(): void {
+        if (!this.selectedBot || !this.debugToggleBtn || !Playback.inst?.debugDraw) return;
+        const visible = Playback.inst.debugDraw.isBotVisible(this.selectedBot.bot_id);
+        this.debugToggleBtn.textContent = visible ? 'Debug: ON' : 'Debug: OFF';
+        this.debugToggleBtn.classList.toggle('is-on', visible);
+    }
+
+    private mountCard(parent: HTMLElement, data: BotData): void {
+        this.mountedBotId = data.bot_id;
+        parent.innerHTML = '';
+
+        const card = document.createElement('div');
+        card.className = 'stats';
+
+        const closeBtn = document.createElement('button');
+        closeBtn.className = 'close';
+        closeBtn.type = 'button';
+        closeBtn.innerHTML = `<span class="material-icons-round">close</span>`;
+        closeBtn.addEventListener('click', () => this.clear());
+
+        const heading = document.createElement('h3');
+        const pill = document.createElement('div');
+        pill.className = 'player-pill';
+        const titleText = document.createTextNode('');
+        heading.append(pill, titleText);
+
+        const coords = document.createElement('p');
+        coords.className = 'coords';
+        const health = document.createElement('p');
+        const cooldown = document.createElement('p');
+        const vision = document.createElement('p');
+
+        const debugRow = document.createElement('div');
+        debugRow.className = 'stats-debug-actions';
+
+        const debugToggleBtn = document.createElement('button');
+        debugToggleBtn.type = 'button';
+        debugToggleBtn.className = 'stats-debug-btn';
+        debugToggleBtn.addEventListener('click', () => {
+            if (this.selectedBot && Playback.inst?.debugDraw) {
+                Playback.inst.debugDraw.toggleBot(this.selectedBot.bot_id);
+            }
+        });
+
+        const debugSoloBtn = document.createElement('button');
+        debugSoloBtn.type = 'button';
+        debugSoloBtn.className = 'stats-debug-btn';
+        debugSoloBtn.textContent = 'Solo Debug';
+        debugSoloBtn.title = 'Show debug draws only for this bot';
+        debugSoloBtn.addEventListener('click', () => {
+            if (this.selectedBot && Playback.inst?.debugDraw) {
+                Playback.inst.debugDraw.soloBot(this.selectedBot.bot_id);
+            }
+        });
+
+        debugRow.append(debugToggleBtn, debugSoloBtn);
+        card.append(closeBtn, heading, coords, health, cooldown, vision, debugRow);
+        parent.append(card);
+
+        this.pillEl = pill;
+        this.titleTextEl = titleText;
+        this.coordsEl = coords;
+        this.healthEl = health;
+        this.cooldownEl = cooldown;
+        this.visionEl = vision;
+        this.debugToggleBtn = debugToggleBtn;
+    }
+
+    private updateCardValues(data: BotData): void {
+        if (this.pillEl) {
+            this.pillEl.style.backgroundColor = stringToColour(getTeamName(data.name));
+        }
+        if (this.titleTextEl) {
+            this.titleTextEl.textContent = `${data.name} (${data.class})`;
+        }
+        if (this.coordsEl) {
+            this.coordsEl.textContent = `X: ${data.position[0]} Y: ${data.position[1]}`;
+        }
+        if (this.healthEl) {
+            this.healthEl.textContent = `Health: ${data.health}`;
+        }
+        if (this.cooldownEl) {
+            this.cooldownEl.textContent = `CoolDown: ${data.shoot_cooldown}`;
+        }
+        if (this.visionEl) {
+            this.visionEl.textContent = `Vision: ${data.vision_range}`;
+        }
+        this.syncDebugState();
     }
 
     clear(): void {
-        this.parent.innerHTML = '';
-        this.selectedBot = undefined
-        Playback.inst.renderPings(Playback.turn)
+        const parent = this.getParent();
+        if (parent) parent.innerHTML = '';
+        this.selectedBot = undefined;
+        this.mountedBotId = null;
+        this.pillEl = null;
+        this.titleTextEl = null;
+        this.coordsEl = null;
+        this.healthEl = null;
+        this.cooldownEl = null;
+        this.visionEl = null;
+        this.debugToggleBtn = null;
+        if (Playback.inst && Playback.turn) {
+            Playback.inst.renderPings(Playback.turn);
+        }
     }
 }
 
-export let botStats : BotStats
-setTimeout(() => {
-    botStats = new BotStats('stats')
-}, 10);
+export const botStats = new BotStats();
