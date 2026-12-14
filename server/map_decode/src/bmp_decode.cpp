@@ -31,8 +31,10 @@ bool read_header(ifstream &file, Header &h){
     file.seekg(0x0, ios::beg);
     raw<Header> buf;
     file.read(buf.c, sizeof(buf));
+    if(!file)
+        return false;
     h = buf.s;
-    return 1;
+    return true;
 }
 
 pair<uint32_t, uint32_t> get_size(ifstream &file){
@@ -53,7 +55,7 @@ vector<vector<Pixel>> get_data(ifstream &file, Header &h){
     file.seekg(h.offset, ios::beg);
 
     raw<int_Pixel> px;
-    int offset = (width*sizeof(int_Pixel))%4;
+    int offset = (4 - (width * sizeof(int_Pixel)) % 4) % 4;
     for(int r = height-1;r >= 0; r--){
         for(int c = 0;c < (int) width; c++){
             file.read(px.c, sizeof(px));

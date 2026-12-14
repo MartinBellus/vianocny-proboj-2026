@@ -31,23 +31,29 @@ std::expected<const Point, unsigned> Bot::change_position(const Point target_pos
             return std::unexpected(3);
     }
 
-    const Point old_left_top = get_left_top();
-    const Point old_right_bottom = get_right_bottom();
-
-    // Remove the bot from the old position
-    
-    bot_positions.clear_rect(old_left_top, old_right_bottom);
+    // Remove the bot from the old position if it has already been placed on the map
+    if (is_placed) {
+        const Point old_left_top = get_left_top();
+        const Point old_right_bottom = get_right_bottom();
+        bot_positions.clear_rect(old_left_top, old_right_bottom);
+    }
 
     // Add the bot to the new position
-    
     bot_positions.fill_rect(new_left_top, new_right_bottom, bot_id, owner_id);
 
     position = target_position;
+    is_placed = true;
     return position;
 }
 
 void Bot::take_damage(Bullet *bullet) {
-    if (bullet->get_owner_id() != owner_id || bullet->get_damage() < 0) {
+    if (!is_alive()) return;
+    if (bullet->get_damage() < 0) {
+        if (bullet->get_owner_id() == owner_id) {
+            hp = hp - bullet->get_damage();
+            hp = std::min(hp, max_hp);
+        }
+    } else if (bullet->get_owner_id() != owner_id) {
         hp = hp - bullet->get_damage();
         hp = std::min(hp, max_hp);
     }
@@ -95,7 +101,7 @@ std::vector<Bullet *> Bot::get_visible_bullets(const Map &map, const std::set<Bu
 
         if((position-bullet_position).euclidean_dist() > vision_range) continue;
 
-        auto rs = ray_cast(position, bullet_position, [&map](Point const pos){return map.blocks_bullets(pos);});
+        auto rs = ray_cast(position, bullet_position, [&map](Point const pos){return map.blocks_vision(pos);});
 
         if(rs == bullet_position) {
             result.push_back(i);
@@ -107,11 +113,24 @@ std::vector<Bullet *> Bot::get_visible_bullets(const Map &map, const std::set<Bu
 
 Bot::Bot(const std::string &name, const BotID bot_id,
          const PlayerID owner_id)
-    : name(name), bot_id(bot_id), owner_id(owner_id){
+    : name(name),
+      bot_id(bot_id),
+      hp(0),
+      owner_id(owner_id),
+      position(0, 0),
+      width(0),
+      length(0),
+      vision_range(0),
+      shoot_cooldown_remaining(0),
+      max_hp(0),
+      is_placed(false) {
 }
 
 void Bot::die(BotPositions &bot_positions) {
-    bot_positions.clear_rect(get_left_top(), get_right_bottom());
+    if (is_placed) {
+        bot_positions.clear_rect(get_left_top(), get_right_bottom());
+        is_placed = false;
+    }
 }
 
 std::vector<Point> Bot::get_in_vision_range() const {

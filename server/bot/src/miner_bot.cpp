@@ -24,7 +24,10 @@ std::expected<Bot*, std::vector<BotID>> MinerBot::make(
     if (!ret.has_value()) {
         // i know incredibly ugly
         std::vector<BotID> err;
-        if (ret.error() == 2) return std::unexpected(err);
+        if (ret.error() == 2) {
+            delete res;
+            return std::unexpected(err);
+        }
         const Point new_left_top = res->get_left_top(position);
         const Point new_right_bottom = res->get_right_bottom(position);
 
@@ -35,6 +38,7 @@ std::expected<Bot*, std::vector<BotID>> MinerBot::make(
                 err.push_back(content.value());
         }
 
+        delete res;
         return std::unexpected(err);
     }
 

@@ -19,8 +19,8 @@ expected<unsigned, unsigned> Runner::init_player(const string& bot_name,
     data_stream payload;
     runner::Status status;
 
-    int delim_pos = bot_name.find(delim);
-    int bot_id = stoi(bot_name.substr(delim_pos+1));
+    size_t delim_pos = bot_name.rfind(delim);
+    int bot_id = stoi(bot_name.substr(delim_pos + 1));
 
     payload << "INIT " << turn_num << "\n";
 
@@ -66,23 +66,26 @@ Turn parse_turn(data_stream &data){
             if(ret.move.has_value())
                 continue;
             int x, y;
-            ss >> x >> y;
-            ret.move = {x,y};
+            if (ss >> x >> y) {
+                ret.move = {x,y};
+            }
         }
         if(type == "SHOOT"){
             if(ret.shoot.has_value())
                 continue;
             int x, y;
-            ss >> x >> y;
-            ret.shoot = {x,y};
+            if (ss >> x >> y) {
+                ret.shoot = {x,y};
+            }
         }
         if(type == "PING"){
             if(ret.ping.has_value())
                 continue;
             int x, y;
             unsigned value;
-            ss >> x >> y >> value;
-            ret.ping = {x,y,value};
+            if (ss >> x >> y >> value) {
+                ret.ping = {x,y,value};
+            }
         }
     }
     return ret;
@@ -187,7 +190,7 @@ void Runner::send_turn_to_observer(const Map& mapa, const vector<Bot*> &bots,
     payload << "\"turn\":" << turn_num << ",";
 
     // Map info
-    payload << "\"map\":" << "\"null\"" << ",";
+    payload << "\"map\":null" << ",";
 
     // Players info
     payload << "\"bots\":" << observer::marshall_bots(bots) << ",";

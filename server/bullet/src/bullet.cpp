@@ -19,7 +19,10 @@ Bullet::Bullet(const Point& source, const Point& target, float damage,
 {
 
     position = Vec2D(source.x, source.y);
-    direction = Vec2D(target.x - source.x, target.y - source.y).normalize()*speed;
+    Vec2D diff(static_cast<float>((long long)target.x - source.x),
+               static_cast<float>((long long)target.y - source.y));
+    float len = diff.length();
+    direction = (len > 0.0f) ? (diff / len) * speed : Vec2D(0.0f, 0.0f);
     ignored_bots.insert(bot_id); // don't hit the bot that fired the bullet
 }
 

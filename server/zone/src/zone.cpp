@@ -10,12 +10,12 @@ std::map<PlayerID, int> Zone::get_player_counts(BotPositions& bot_positions) {
     Point left_bottom = position - offset_vec;
     Point right_top = position + offset_vec;
 
+    std::set<BotID> seen_bots;
+
     for(Point p : points_in_rectangle(left_bottom, right_top)){
-        if((p - position).euclidean_dist() > radius){
+        if((p - position).dist2() > (long long)radius * radius){
             continue;
         }
-
-        std::set<BotID> seen_bots;
 
         auto bot = bot_positions.get_bot(p);
         if(bot.has_value()){

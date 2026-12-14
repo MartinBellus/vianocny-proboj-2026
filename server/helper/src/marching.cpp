@@ -1,9 +1,11 @@
 #include "marching.h"
+#include <cstdlib>
+#include <limits>
 
 using namespace std;
 
 vector<Point> ray_marching(const Point& current, const Point& last, const Point& offset, const Point& reduced_dir, function <bool(const Point&)> isBlocked){
-    int dx = reduced_dir.x, dy = reduced_dir.y;
+    long long dx = reduced_dir.x, dy = reduced_dir.y;
     Point norm = reduced_dir.ort();
 
     if((dx == 0 && dy == 0) || isBlocked(current))
@@ -12,31 +14,38 @@ vector<Point> ray_marching(const Point& current, const Point& last, const Point&
     vector<Point> dir;
 
     if(dx != 0)
-        dir.push_back({dx/abs(dx), 0});
+        dir.push_back({dx > 0 ? 1 : -1, 0});
     if(dy != 0)
-        dir.push_back({0, dy/abs(dy)});
+        dir.push_back({0, dy > 0 ? 1 : -1});
 
-    dx = abs(dx);
-    dy = abs(dy);
+    dx = std::llabs(dx);
+    dy = std::llabs(dy);
 
-    int skip_mod = 1<<30;
-    int period = dx + dy;
+    long long skip_mod = std::numeric_limits<long long>::max();
+    long long period = dx + dy;
     if(dx%2 && dy%2)
         skip_mod = (dx + dy)/2;
 
     Point cur = current - offset;
-    vector<Point> ret{current}; 
-    int step = cur.manhattan_dist()%period;
+    Point target_cur = last - offset;
+    vector<Point> ret{current};
+    long long step = (std::llabs((long long)cur.x) + std::llabs((long long)cur.y)) % period;
 
     if(dot(cur, reduced_dir) < 0)
-        step = period - step;
+        step = (period - step) % period;
 
-    while(cur != last - offset){
+    // Each step moves 1 Manhattan unit monotonically along dir; cap steps to guarantee termination
+    // even if `last` does not lie on the discrete ray.
+    long long max_steps = std::llabs((long long)last.x - current.x) + std::llabs((long long)last.y - current.y);
+    long long steps_taken = 0;
+
+    while(cur != target_cur && steps_taken < max_steps){
         step++;
-        int mn = 1<<30;
-        Point nxt;
+        steps_taken++;
+        long long mn = std::numeric_limits<long long>::max();
+        Point nxt = cur + dir[0];
         for(Point d : dir){
-            int dt = abs(dot(norm, cur + d));
+            long long dt = std::llabs(dot(norm, cur + d));
             if(dt < mn){
                 mn = dt;
                 nxt = cur + d;
@@ -56,36 +65,38 @@ vector<Point> ray_marching(const Point& current, const Point& last, const Point&
 }
 
 Point ray_cast(const Point& source, const Point& dest, function <bool(const Point&)> isBlocked, int range){
-    int dx = (dest - source).x, dy = (dest - source).y;
-    Point norm = Point(dx, dy).ort();
+    long long dx = (long long)dest.x - source.x, dy = (long long)dest.y - source.y;
 
     if((dx == 0 && dy == 0) || isBlocked(source))
         return source;
 
-    int _gcd = gcd(abs(dx), abs(dy));
-    int skip_mod = 1<<30, base_dx = abs(dx)/_gcd, base_dy = abs(dy)/_gcd;
-    int period = base_dx + base_dy;
+    long long _gcd = std::gcd(std::llabs(dx), std::llabs(dy));
+    long long skip_mod = std::numeric_limits<long long>::max();
+    long long base_dx = std::llabs(dx)/_gcd, base_dy = std::llabs(dy)/_gcd;
+    long long period = base_dx + base_dy;
     if(base_dx%2 && base_dy%2)
         skip_mod = (base_dx + base_dy)/2;
 
     vector<Point> dir;
 
     if(dx != 0)
-        dir.push_back({dx/abs(dx), 0});
+        dir.push_back({dx > 0 ? 1 : -1, 0});
     if(dy != 0)
-        dir.push_back({0, dy/abs(dy)});
+        dir.push_back({0, dy > 0 ? 1 : -1});
 
-    Point cur(0,0) ;
-    int step = 0;
-    while(cur != dest-source){
+    Point cur(0,0);
+    long long step = 0;
+    long long max_steps = std::llabs(dx) + std::llabs(dy);
+    while(((long long)cur.x != dx || (long long)cur.y != dy) && step < max_steps){
         step++;
-        int mn = 1<<30;
-        Point nxt;
+        long long mn = std::numeric_limits<long long>::max();
+        Point nxt = cur + dir[0];
         for(Point d : dir){
-            int dt = abs(dot(norm, cur + d));
+            Point cand = cur + d;
+            long long dt = std::llabs(dy * (long long)cand.x - dx * (long long)cand.y);
             if(dt < mn){
                 mn = dt;
-                nxt = cur + d;
+                nxt = cand;
             }
         }
 

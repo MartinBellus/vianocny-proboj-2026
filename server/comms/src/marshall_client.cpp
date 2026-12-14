@@ -56,7 +56,7 @@ namespace client{
 
         Point pos = ping.get_position();
 
-        ret << pos.x << " " << pos.y << " " << ping.get_value() << " " << ping.get_bot();
+        ret << pos.x << " " << pos.y << " " << ping.get_value() << " " << ping.get_team_bot_id();
         return ret.str();
     }
 };

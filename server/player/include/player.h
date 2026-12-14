@@ -23,8 +23,8 @@ public:
     void add_score(const int new_score) { score += new_score; }
     std::vector<Ping> get_pings() { return pings; }
     
-    void add_ping(Point position, unsigned value, BotID bot){
-        next_pings.push_back(Ping(position, value, id, bot));
+    void add_ping(Point position, unsigned value, BotID bot, unsigned team_bot_id){
+        next_pings.push_back(Ping(position, value, id, bot, team_bot_id));
     }
     
     void update_pings(){

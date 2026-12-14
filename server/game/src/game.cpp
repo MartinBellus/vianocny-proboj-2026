@@ -1,5 +1,8 @@
 #include <random>
 #include <algorithm>
+#include <cstdlib>
+#include <set>
+#include <utility>
 
 #include "game.h"
 #include "map.h"
@@ -42,6 +45,7 @@ Game::Game(const vector<BotName> &bot_names, const Map& map, int turn_limit, int
             bots_by_owner[player_ids[owner]].push_back((BotID)bot_ctr);
 
             bot_owners[(BotID)bot_ctr] = player_ids[owner];
+            bot_team_ids[(BotID)bot_ctr] = static_cast<unsigned>(team_id);
 
             dead_bots.emplace((BotID)bot_ctr++ , player_ids[owner], bot, owner, 0);
             
@@ -61,6 +65,15 @@ Game::Game(const vector<BotName> &bot_names, const Map& map, int turn_limit, int
         auto spawn_squares = map.get_spawn_info();
         
         spawn_positions.init(spawn_squares, bot_teams);
+}
+
+Game::~Game() {
+    for (auto& [id, bot] : bots) {
+        delete bot;
+    }
+    for (auto* bullet : bullets) {
+        delete bullet;
+    }
 }
 
 void Game::run() {
@@ -99,7 +112,9 @@ void Game::tick(){
     cerr << "\n\n Turn " << turn << "\n\n";
     
     process_bullets();
+    purge_dead_bots();
     process_respawns();
+    purge_dead_bots();
     process_zones();
     process_bot_turns();
     update_pings();
@@ -171,8 +186,8 @@ void Game::process_respawns(){
     while(!dead_bots.empty()){
         DeadBot t = dead_bots.top();
         if(t.respawn_time <= turn){
-            spawn_bot(t);
             dead_bots.pop();
+            spawn_bot(t);
         } else {
             break;
         }
@@ -193,7 +208,29 @@ void Game::process_zones(){
 void Game::spawn_bot(const DeadBot& dead_bot){
     
     cerr << "Spawning bot " << dead_bot.bot_name << " for player " << players[dead_bot.owner_id].get_name() << "\n";
-    
+
+    Point spawn_position = spawn_positions.get_position(dead_bot.bot_id);
+
+    // Check if the spawnpoint (3x3 area) is occupied before sending INIT to the client
+    constexpr int SPAWN_HALF = 1;
+    std::set<BotID> blocking_bots;
+    for (Point pos : points_in_rectangle(spawn_position - Point(SPAWN_HALF, SPAWN_HALF),
+                                         spawn_position + Point(SPAWN_HALF, SPAWN_HALF))) {
+        auto content = bot_positions.get_bot(pos);
+        if (content.has_value() && content.value() != dead_bot.bot_id) {
+            blocking_bots.insert(content.value());
+        }
+    }
+    if (!blocking_bots.empty()) {
+        for (auto botid : blocking_bots) {
+            bots[botid]->kill();
+        }
+        DeadBot new_bot(dead_bot.bot_id, dead_bot.owner_id, dead_bot.bot_name,
+                        players[dead_bot.owner_id].get_name(), turn + 1);
+        dead_bots.push(new_bot);
+        return;
+    }
+
     auto& mp = spawn_positions.dump_data();
     std::vector<std::pair<Point, PlayerID>> spawn_info;
 
@@ -210,8 +247,6 @@ void Game::spawn_bot(const DeadBot& dead_bot){
     unsigned bot_class = res.value();
 
     expected<Bot*,std::vector<BotID>> bot;
-    
-    Point spawn_position = spawn_positions.get_position(dead_bot.bot_id);
 
     switch(bot_class){
         case 1:
@@ -292,6 +327,13 @@ void Game::process_bot_turn_move(const BotID id, const Turn::MoveTurn turn) {
 void Game::process_bot_turn_shoot(const BotID id, const Turn::ShootTurn turn) {
     Bot* bot = bots[id];
 
+    constexpr long long MAX_SHOOT_COORD = 100000000LL;
+    if (std::llabs((long long)turn.x) > MAX_SHOOT_COORD ||
+        std::llabs((long long)turn.y) > MAX_SHOOT_COORD) {
+        cerr << "Bot " << bot->get_bot_name() << " failed to shoot: coordinates out of bounds\n";
+        return;
+    }
+
     const Point dest = Point(turn.x, turn.y);
 
     auto response = bot->shoot(dest);
@@ -328,7 +370,14 @@ void Game::process_bot_turn_ping(const BotID id, const Turn::PingPosition turn) 
 
     const Point dst(turn.x, turn.y);
 
-    players[owner].add_ping(dst, turn.value, id);
+    if(!map.is_inside(dst)){
+        #ifdef SHOW_PINGS_IN_OBSERVER
+        cerr << "Bot " << bot->get_bot_name() << " tried to ping outside map at " << dst.x << ", " << dst.y << "\n";
+        #endif
+        return;
+    }
+
+    players[owner].add_ping(dst, turn.value, id, bot_team_ids[id]);
 
 #ifdef SHOW_PINGS_IN_OBSERVER
     cerr << "Bot " << bot->get_bot_name() << " pinged at " << dst.x << ", " << dst.y << " with value " << turn.value << "\n";
@@ -362,6 +411,7 @@ void Game::process_bot_turn(const BotID id){
 
     if(!response.has_value()) {
         cerr << "Invalid turn response - code " << response.error() << "\n";
+        bot->tick();
         return;
     }
 
@@ -413,17 +463,14 @@ expected<Game, unsigned> game_factory(const vector<string>& players, const strin
 
     vector<BotName> bots;
     for(auto& player : players){
-        size_t delimiter_pos = player.find(delimiter);
+        size_t delimiter_pos = player.rfind(delimiter);
         if(delimiter_pos == string::npos){
             cerr << player << endl;
             cerr << "Invalid player name format" << endl;
             return unexpected(2);
         }
-        data_stream player_data(player);
-        string team_name;
-        unsigned bot_id;
-        getline(player_data, team_name, delimiter);
-        player_data >> bot_id;
+        string team_name = player.substr(0, delimiter_pos);
+        unsigned bot_id = stoul(player.substr(delimiter_pos + 1));
 
         bots.push_back({player, team_name, (BotID) bot_id});
     }

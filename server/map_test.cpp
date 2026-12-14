@@ -16,7 +16,7 @@ int main(){
         cerr << "Error: " << _g.error() << endl;
         return 1;
     }
-    Game g = _g.value();
+    Game g = std::move(_g.value());
     g.run();
     runner::sendCommand("END");
     pause();

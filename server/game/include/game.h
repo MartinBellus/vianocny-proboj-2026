@@ -23,6 +23,11 @@ public:
     /// @param turn_limit
     /// @param seed
     Game(const std::vector<BotName> &bots, const Map &map, int, int);
+    Game(const Game&) = delete;
+    Game& operator=(const Game&) = delete;
+    Game(Game&&) = default;
+    Game& operator=(Game&&) = delete;
+    ~Game();
 
     /// @brief Begin the game.
     void run();
@@ -40,6 +45,7 @@ public:
     std::set<Bullet *> bullets;
     std::vector<Zone> zones;
     std::map<BotID, PlayerID> bot_owners;
+    std::map<BotID, unsigned> bot_team_ids;
     Map map;
     Runner runner;
     BotPositions bot_positions;
