@@ -5,12 +5,12 @@
 namespace BomberBotStats {
     constexpr unsigned short WIDTH = 3;
     constexpr unsigned short LENGHT = 3;
-    constexpr unsigned short VISION_RANGE = 30;
-    constexpr unsigned short HP = 10;
-    constexpr unsigned short SHOOT_COOLDOWN = 8;
+    constexpr unsigned short VISION_RANGE = 24;
+    constexpr unsigned short HP = 12;
+    constexpr unsigned short SHOOT_COOLDOWN = 7;
     constexpr unsigned short BULLET_SPEED = 5;
     constexpr float BULLET_DAMAGE = 0;
-    constexpr unsigned BULLET_LIFETIME = 3;
+    constexpr unsigned BULLET_LIFETIME = 4;
 }
 
 std::expected<Bot *, std::vector<BotID>> BomberBot::make(const std::string &name, const BotID bot_id, const PlayerID owner_id,
@@ -51,7 +51,7 @@ BomberBot::BomberBot(const std::string& name, const BotID bot_id,
     length = BomberBotStats::LENGHT;
     vision_range = BomberBotStats::VISION_RANGE;
     hp = BomberBotStats::HP;
-    shoot_cooldown_remaining = BomberBotStats::SHOOT_COOLDOWN;
+    shoot_cooldown_remaining = 0;
     max_hp = BomberBotStats::HP;
     }
 

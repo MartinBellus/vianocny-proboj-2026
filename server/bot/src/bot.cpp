@@ -61,7 +61,7 @@ void Bot::take_damage(Bullet *bullet) {
 
 std::set<BotID> Bot::get_visible_bots(const Map &map, const BotPositions &bot_positions) {
     // TODO constant
-    constexpr unsigned SEE_THROUGH_BUSH_RANGE = 5;
+    constexpr unsigned SEE_THROUGH_BUSH_RANGE = 7;
     std::set<BotID> result;
     auto visible_positions = get_in_vision_range();
 

@@ -283,7 +283,7 @@ void Game::spawn_bot(const DeadBot& dead_bot){
 
 void Game::purge_dead_bots(){
     
-    constexpr unsigned RESPAWN_PERIOD = 5;
+    constexpr unsigned RESPAWN_PERIOD = 8;
 
     std::map<BotID, Bot *> new_bots;
     for(auto& [id, bot] : bots){

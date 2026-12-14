@@ -5,11 +5,11 @@
 namespace HealerBotStats {
     constexpr unsigned short WIDTH = 3;
     constexpr unsigned short LENGHT = 3;
-    constexpr unsigned short VISION_RANGE = 55;
+    constexpr unsigned short VISION_RANGE = 36;
     constexpr unsigned short HP = 20;
-    constexpr unsigned short SHOOT_COOLDOWN = 2;
+    constexpr unsigned short SHOOT_COOLDOWN = 3;
     constexpr unsigned short BULLET_SPEED = 10;
-    constexpr float BULLET_DAMAGE = -1;
+    constexpr float BULLET_DAMAGE = -2;
     constexpr unsigned BULLET_LIFETIME = 3;
 }
 
@@ -51,7 +51,7 @@ HealerBot::HealerBot(const std::string& name, const BotID bot_id,
     length = HealerBotStats::LENGHT;
     vision_range = HealerBotStats::VISION_RANGE;
     hp = HealerBotStats::HP;
-    shoot_cooldown_remaining = HealerBotStats::SHOOT_COOLDOWN;
+    shoot_cooldown_remaining = 0;
     max_hp = HealerBotStats::HP;
     }
 

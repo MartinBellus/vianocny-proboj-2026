@@ -74,16 +74,23 @@ Existujú tieto typy políčok:
 - **Prázdne políčko**
 - **Stena** - blokuje náboje, viditeľnosť a pohyb
 - **Voda** - blokuje len pohyb, náboje cez ňu letia
-- **Krík** - keď sa v ňom nachádza bot, tak ho nie je vidno %TODO
+- **Krík** - keď sa v ňom nachádza bot, tak ho nie je vidno zo vzdialenosti väčšej ako **7** políčok
 - **Zóna**
 - **Spawn point**
 
 ### Zóny
 
-Zóny majú tvar kruhu so stredom v políčku typu **Zóna** s nejakým **radiusom**. Každé kolo dostane tím, ktorý má v zóne najviac botov **score** bodov. Ak sú takéto tímy 2, tak body nedostane nikto.
+Zóny majú tvar kruhu so stredom v políčku typu **Zóna** s polomerom **7** a hodnotou **15 / 20 / 25** bodov za kolo. Každé kolo dostane tím, ktorý má v zóne najviac botov **score** bodov. Ak sú takéto tímy 2, tak body nedostane nikto.
 
 ### Respawn pointy a oživovanie
 
-Po tom, čo bot zomrie sa po **5** %TODO kolách ide oživovať. Oživuje sa na jemu pridelenom **spawn pointe**. Ak sa ale náhodnou stane, že políčka, na ktorých sa chce objaviť sú obsadené inými botmi, tak všetci títo boti zomrú a respawn práve sa spawnujúceho bota sa presnie na nasledujúce kolo.
+Po tom, čo bot zomrie sa po **8** kolách ide oživovať. Oživuje sa na jemu pridelenom **spawn pointe**. Ak sa ale náhodnou stane, že políčka, na ktorých sa chce objaviť sú obsadené inými botmi, tak všetci títo boti zomrú a respawn práve sa spawnujúceho bota sa presnie na nasledujúce kolo.
 
 ### Rôzne classy
+
+| Class (ID) | HP | Vision | Cooldown | Bullet Speed | Damage | TTL | Max Range | Poznámka |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| **ShooterBot** (1) | 15 | 26 | 5 | 6 | 4 | 5 | 30 | Univerzálny strelec s najdlhším dostrelom |
+| **HealerBot** (2) | 20 | 36 | 3 | 10 | -2 | 3 | 30 | Podpora a scout s najväčším dohľadom |
+| **BomberBot** (3) | 12 | 24 | 7 | 5 | 7 | 4 | 20 | Bomba letí ponad steny, výbuch 3×3 |
+| **MinerBot** (4) | 26 | 14 | 6 | 0 | 11 | 30 | 0 | Tank, kladie míny pod seba |

@@ -17,10 +17,10 @@ std::vector<BotID> BombBullet::tick(Map& map, BotPositions& bot_positions){
     if(remaining_turns <= 0) alive = false;
 
     if(!alive){
-        constexpr int BOMB_EXPLOSION_DMG = 10;
+        constexpr int BOMB_EXPLOSION_DMG = 7;
         damage = BOMB_EXPLOSION_DMG;
 
-        const Point EXPLOSION_OFFSET = Point(2,2);
+        const Point EXPLOSION_OFFSET = Point(1,1);
 
         auto pos_square = get_square();
         auto upper_left = pos_square - EXPLOSION_OFFSET;
