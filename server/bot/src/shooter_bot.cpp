@@ -6,12 +6,12 @@
 namespace ShooterBotStats {
 constexpr unsigned short WIDTH = 3;
 constexpr unsigned short LENGHT = 3;
-constexpr unsigned short VISION_RANGE = 25;
+constexpr unsigned short VISION_RANGE = 26;
 constexpr unsigned short HP = 15;
 constexpr unsigned short SHOOT_COOLDOWN = 5;
-constexpr unsigned short BULLET_SPEED = 7;
+constexpr unsigned short BULLET_SPEED = 6;
 constexpr float BULLET_DAMAGE = 4;
-constexpr unsigned BULLET_LIFETIME = 7;
+constexpr unsigned BULLET_LIFETIME = 5;
 }  // namespace ShooterBotStats
 
 std::expected<Bot*, std::vector<BotID>> ShooterBot::make(
@@ -48,7 +48,7 @@ ShooterBot::ShooterBot(const std::string& name, const BotID bot_id,
     length = ShooterBotStats::LENGHT;
     vision_range = ShooterBotStats::VISION_RANGE;
     hp = ShooterBotStats::HP;
-    shoot_cooldown_remaining = ShooterBotStats::SHOOT_COOLDOWN;
+    shoot_cooldown_remaining = 0;
     max_hp = ShooterBotStats::HP;
 }
 

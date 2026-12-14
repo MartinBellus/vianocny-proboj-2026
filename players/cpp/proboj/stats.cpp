@@ -10,19 +10,19 @@ BotClassStats get_stats(BotClass bot_class) {
 
     switch (bot_class) {
         case BotClass::ShooterBot:
-            return BotClassStats{3, 3, 25, 15, 5, 7, 4, 7, 5, 5};
+            return BotClassStats{3, 3, 26, 15, 5, 6, 4, 5, 8, 7};
             break;
 
         case BotClass::HealerBot:
-            return BotClassStats{3, 3, 55, 20, 2, 20, -1, 3, 5, 5};
+            return BotClassStats{3, 3, 36, 20, 3, 10, -2, 3, 8, 7};
             break;
 
         case BotClass::BomberBot:
-            return BotClassStats{3, 3, 30, 10, 8, 5, 10, 3, 5, 5};
+            return BotClassStats{3, 3, 24, 12, 7, 5, 7, 4, 8, 7};
             break;
 
         case BotClass::MinerBot:
-            return BotClassStats{3, 3, 10, 30, 8, 0, 18, 50, 5, 5};
+            return BotClassStats{3, 3, 14, 26, 6, 0, 11, 30, 8, 7};
             break;
         default:
             break;

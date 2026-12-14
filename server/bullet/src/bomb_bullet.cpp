@@ -10,7 +10,7 @@ std::vector<BotID> BombBullet::tick(Map& map, BotPositions& bot_positions){
     remaining_turns--;
 
     if(is_behind_target){
-        constexpr int BOMB_EXPLOSION_DMG = 10;
+        constexpr int BOMB_EXPLOSION_DMG = 7;
         damage = BOMB_EXPLOSION_DMG;
         
         position = target.to_vec2d();
@@ -22,7 +22,7 @@ std::vector<BotID> BombBullet::tick(Map& map, BotPositions& bot_positions){
     
     
     if(!alive){
-        const Point EXPLOSION_OFFSET = Point(2,2);
+        const Point EXPLOSION_OFFSET = Point(1,1);
         
         auto pos_square = Point(position.x, position.y);
         auto upper_left = pos_square - EXPLOSION_OFFSET;
