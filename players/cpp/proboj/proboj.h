@@ -8,6 +8,7 @@
 #include <set>
 #include <string>
 #include <unordered_set>
+#include <utility>
 #include <vector>
 
 #include "point.h"
@@ -45,8 +46,8 @@ enum class BotClass : unsigned {
 /// @param height vyska mapy
 /// @param fields 2d vector, v ktorom su ulozene policka mapy
 struct Map {
-    int width;
-    int height;
+    int width = 0;
+    int height = 0;
     std::vector<std::vector<TileType>> fields;
 
     Map(int width, int height, std::vector<std::vector<TileType>> fields)
@@ -337,14 +338,16 @@ struct World {
 
 /// @brief pomocna struct na nacitanie initu
 struct INIT {
-    Map map;
+    std::optional<Map> map;
     SpawnInfo spawn_info;
     std::vector<Zone> zones;
 
     INIT(Map map, SpawnInfo spawn_info, std::vector<Zone> zones)
-        : map(map), spawn_info(spawn_info), zones(zones) {}
+        : map(std::move(map)),
+          spawn_info(std::move(spawn_info)),
+          zones(std::move(zones)) {}
 
-    INIT(){};
+    INIT() = default;
 };
 
 #ifdef ENABLE_DEBUG_DRAW

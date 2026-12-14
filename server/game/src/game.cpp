@@ -246,11 +246,13 @@ void Game::spawn_bot(const DeadBot& dead_bot){
         spawn_info.emplace_back(i.second, bot_owners[i.first]);
     }
 
-    auto res = runner.init_player(dead_bot.bot_name, (int)dead_bot.owner_id, map, zones, spawn_info, turn);
+    bool send_map = !initialized_bots.contains(dead_bot.bot_id);
+    auto res = runner.init_player(dead_bot.bot_name, (int)dead_bot.owner_id, map, zones, spawn_info, turn, send_map);
     if(!res.has_value()){
         cerr << "Bot initialization failed\n";
         return;
     }  // if bot failed to initialize, it will not be spawned nor added to respawn queue
+    initialized_bots.insert(dead_bot.bot_id);
     
     unsigned bot_class = res.value();
 

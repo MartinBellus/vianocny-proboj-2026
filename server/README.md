@@ -12,7 +12,7 @@ Komunikáciu v každom kole začína server (niektoré kolá ale môže vášho 
 
 Ak je prvý riadok vstupu `INIT #kolo`, tak váš klient sa ide oživovať. Za týmto riadkom nasleduje niekoľko blokov, každý začína headerom v tvare `HEADER #počet_ďalších_riadkov`. Tieto bloky popisujú to, ako vyzerá mapa, kde sú zóny a podobné. Správa sa končí riadkom obsahujúcim `.`.
 
-Správa obsahuje bloky Map, Spawn Info a Zones (v tomto poradí, ale nespoliehajte sa na to radšej, môžu pribudnúť ďalšie bloky).
+Správa obsahuje bloky Map (len pri prvom `INIT`, pri ďalších respawnoch sa mapa už neposiela), Spawn Info a Zones (v tomto poradí, ale nespoliehajte sa na to radšej, môžu pribudnúť ďalšie bloky).
 
 Server od vás očakáva ako správu len class id bota, na ktorého sa chce váš client v hre zmeniť. Teda môže vyzerať napríklad takto:
 ```

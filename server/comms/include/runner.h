@@ -15,15 +15,16 @@ class Runner{
 public:
     Runner(){};
     
-    /// @brief Sends basic data to bot (map, bot data) and get his class
+    /// @brief Sends basic data to bot (map on first init, bot data) and get his class
     /// @param bot_name Full name of the bot
     /// @param team_id
     /// @param map
     /// @param zones
     /// @param spawn_info
     /// @param turn_num
+    /// @param send_map Whether to include the MAP block (true on first init, false on respawns)
     /// @return Class id or error code
-    std::expected<unsigned, unsigned> init_player(const std::string&, int, const Map&, const std::vector<Zone>&, const std::vector<std::pair<Point, PlayerID>>&, unsigned);
+    std::expected<unsigned, unsigned> init_player(const std::string&, int, const Map&, const std::vector<Zone>&, const std::vector<std::pair<Point, PlayerID>>&, unsigned, bool send_map = true);
 
     /// @brief Sends map data and player data to observer
     /// @param map
