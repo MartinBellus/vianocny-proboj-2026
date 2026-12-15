@@ -59,10 +59,17 @@ public:
     /// @brief Sends scores after game ends
     /// @param scores Map of player names and their scores 
     void send_scores(const std::map<std::string, int>&);
+
+    /// @brief Pause a player's process (with optional retries for startup race)
+    bool pause_player(const std::string& bot_name, bool retry_startup = false);
+
+    /// @brief Resume a paused player's process
+    void resume_player(const std::string& bot_name);
 private:
     /// @brief Request and read response from player
     /// @param player_name 
     /// @param status 
+    /// @param timeout_multiplier Optional timeout multiplier sent to runner when != 1.0
     /// @return data_stream containing player's response
-    data_stream read_player(const std::string&, runner::Status&);
+    data_stream read_player(const std::string&, runner::Status&, double timeout_multiplier = 1.0);
 };

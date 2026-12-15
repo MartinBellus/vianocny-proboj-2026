@@ -20,9 +20,9 @@
     }
   },
   "timeout": {
-    "py": 1,
-    "cpp": 0.5,
-    "rust": 0.5
+    "py": 0.6,
+    "cpp": 0.2,
+    "rust": 0.2
   },
   "processes_per_player": 3,
   "disable_gzip": true

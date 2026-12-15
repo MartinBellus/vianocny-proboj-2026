@@ -1,0 +1,53 @@
+name: Build Linux Server
+
+on:
+  workflow_dispatch:
+    inputs:
+      enable_debug_draw:
+        description: Build server binary with ENABLE_DEBUG_DRAW=1
+        type: boolean
+        default: false
+  push:
+    branches:
+      - master
+    paths:
+      - 'server/**'
+      - '.github/workflows/build-server-linux.yml'
+  pull_request:
+    paths:
+      - 'server/**'
+      - '.github/workflows/build-server-linux.yml'
+
+env:
+  ENABLE_DEBUG_DRAW: ${{ github.event_name == 'workflow_dispatch' && inputs.enable_debug_draw && '1' || '' }}
+
+jobs:
+  build-server-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build static Linux server (musl)
+        run: |
+          docker run --rm \
+            -e ENABLE_DEBUG_DRAW \
+            -v "${{ github.workspace }}:/src" \
+            -w /src \
+            alpine:3.21 \
+            sh -euxc "
+              apk add --no-cache g++ make
+              make -C server clean
+              make -C server -j\$(nproc) \
+                PROGRAM=server_linux \
+                EXTRA_CXXFLAGS='-g0' \
+                LFLAGS='-static -s'
+              rm -rf server/build
+            "
+          file server/server_linux
+          ls -lh server/server_linux
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: server-linux
+          path: server/server_linux
+          if-no-files-found: error

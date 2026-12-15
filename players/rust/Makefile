@@ -1,5 +1,5 @@
 PROGRAM = player
-COMPILE_TARGET = x86_64-unknown-linux-gnu
+COMPILE_TARGET = x86_64-unknown-linux-musl
 
 .PHONY: $(PROGRAM).zip
 

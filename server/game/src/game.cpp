@@ -36,6 +36,7 @@ Game::Game(const vector<BotName> &bot_names, const Map& map, int turn_limit, int
         unsigned bot_ctr = 0;
         
         for(auto& [bot, owner, team_id] : bot_names_cp){
+            all_bot_names.push_back(bot);
 
             cerr << "Bot named " << bot << " owned by " << owner << "_" << team_id << ", ID: " << bot_ctr << endl;
             if(!player_ids.contains(owner)){
@@ -78,6 +79,10 @@ Game::~Game() {
 
 void Game::run() {
     turn = 0;
+
+    for (const auto& bot_name : all_bot_names) {
+        runner.pause_player(bot_name, /*retry_startup=*/true);
+    }
 
     spawn_zones();
 

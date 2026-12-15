@@ -47,6 +47,7 @@ public:
     std::map<BotID, PlayerID> bot_owners;
     std::map<BotID, unsigned> bot_team_ids;
     std::set<BotID> initialized_bots;
+    std::vector<std::string> all_bot_names;
     Map map;
     Runner runner;
     BotPositions bot_positions;

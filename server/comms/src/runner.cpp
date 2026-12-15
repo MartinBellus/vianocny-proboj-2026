@@ -2,10 +2,12 @@
 #include "protocol.h"
 #include "marshall.h"
 #include <charconv>
+#include <chrono>
 #include <cmath>
 #include <cstdint>
 #include <string>
 #include <iostream>
+#include <thread>
 
 using namespace std;
 
@@ -31,8 +33,51 @@ uint32_t parse_debug_color(data_stream& ss) {
 }  // namespace
 #endif
 
-data_stream Runner::read_player(const string& player, runner::Status& status){
-    runner::sendCommand("READ PLAYER", {player}, "");
+namespace {
+constexpr double FIRST_INIT_TIMEOUT_MULTIPLIER = 10.0;
+
+struct ScopedResume {
+    Runner& runner;
+    const std::string& bot_name;
+    ScopedResume(Runner& r, const std::string& name) : runner(r), bot_name(name) {
+        runner.resume_player(bot_name);
+    }
+    ~ScopedResume() {
+        runner.pause_player(bot_name);
+    }
+};
+}  // namespace
+
+bool Runner::pause_player(const string& bot_name, bool retry_startup) {
+    const int max_attempts = retry_startup ? 20 : 1;
+    for (int attempt = 0; attempt < max_attempts; ++attempt) {
+        runner::Status status;
+        runner::sendCommand("PAUSE PLAYER", {bot_name}, "");
+        runner::read(status);
+        if (status == runner::Status::Ok) {
+            return true;
+        }
+        if (attempt + 1 < max_attempts) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(10));
+        }
+    }
+    return false;
+}
+
+void Runner::resume_player(const string& bot_name) {
+    runner::Status status;
+    runner::sendCommand("RESUME PLAYER", {bot_name}, "");
+    runner::read(status);
+}
+
+data_stream Runner::read_player(const string& player, runner::Status& status, double timeout_multiplier){
+    if (timeout_multiplier != 1.0) {
+        data_stream mult;
+        mult << timeout_multiplier;
+        runner::sendCommand("READ PLAYER", {player, mult.str()}, "");
+    } else {
+        runner::sendCommand("READ PLAYER", {player}, "");
+    }
     return runner::read(status);
 }
 
@@ -60,6 +105,8 @@ expected<unsigned, unsigned> Runner::init_player(const string& bot_name,
     // Zone info (position, radius, owner_id)
     payload << client::marshall_zones(zones);
 
+    ScopedResume guard(*this, bot_name);
+
     runner::sendCommand("TO PLAYER" , {bot_name, "Player init"}, payload.str());
     runner::read(status);
     if(status != runner::Status::Ok){
@@ -67,8 +114,9 @@ expected<unsigned, unsigned> Runner::init_player(const string& bot_name,
         return unexpected(1);
     }
 
-    // get bot class
-    data_stream data = read_player(bot_name, status);
+    // get bot class (give extra time on first init for startup + map parsing/precomputation)
+    const double timeout_multiplier = send_map ? FIRST_INIT_TIMEOUT_MULTIPLIER : 1.0;
+    data_stream data = read_player(bot_name, status, timeout_multiplier);
 
     if(status != runner::Status::Ok){
         cerr << "Player " << bot_name << " died during init" << endl;
@@ -165,6 +213,8 @@ expected<Turn, unsigned> Runner::get_bot_turn(const Bot* bot, const Map& map,
 
     // Teammate pings
     payload << client::marshall_pings(pings);
+
+    ScopedResume guard(*this, bot_name);
 
     runner::sendCommand("TO PLAYER" , {bot_name, log.str()}, payload.str());
     runner::read(status);
