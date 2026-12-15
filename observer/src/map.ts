@@ -1,7 +1,23 @@
 import Konva from "konva";
-import { BotData, GameMap, PingData, loadHtmlImage } from "./observer";
+import { BotData, GameMap, PingData } from "./observer";
+import { ThemeImages } from "./theme";
 
 export const MAP_CELLSIZE = 20;
+
+export function prepareTileSprite(img: HTMLImageElement): HTMLImageElement | HTMLCanvasElement {
+    if (img.naturalWidth <= MAP_CELLSIZE * 2 && img.naturalHeight <= MAP_CELLSIZE * 2) {
+        return img;
+    }
+
+    const tileCanvas = document.createElement('canvas');
+    tileCanvas.width = MAP_CELLSIZE;
+    tileCanvas.height = MAP_CELLSIZE;
+    const tileCtx = tileCanvas.getContext('2d')!;
+    tileCtx.imageSmoothingEnabled = true;
+    tileCtx.imageSmoothingQuality = 'high';
+    tileCtx.drawImage(img, 0, 0, MAP_CELLSIZE, MAP_CELLSIZE);
+    return tileCanvas;
+}
 
 interface ActivePing {
     x: number;
@@ -13,20 +29,18 @@ interface ActivePing {
 let pingLayerRef: Konva.Layer | null = null;
 let activePings: ActivePing[] = [];
 
-export async function createMap(mapLayer: Konva.Layer, map: GameMap): Promise<void> {
-    const [grassImg, wallImg, waterImg] = await Promise.all([
-        loadHtmlImage('./grass.png'),
-        loadHtmlImage('./wall.png'),
-        loadHtmlImage('./water.png'),
-    ]);
+export function createMap(mapLayer: Konva.Layer, map: GameMap, images: ThemeImages): void {
+    const grassSprite = prepareTileSprite(images.grass);
+    const wallSprite = prepareTileSprite(images.wall);
+    const waterSprite = prepareTileSprite(images.water);
 
-    const tileImages: Record<number, HTMLImageElement> = {
-        0: grassImg,
-        1: wallImg,
-        2: waterImg,
-        3: grassImg,
-        4: grassImg,
-        5: grassImg,
+    const tileImages: Record<number, HTMLImageElement | HTMLCanvasElement> = {
+        0: grassSprite,
+        1: wallSprite,
+        2: waterSprite,
+        3: grassSprite,
+        4: grassSprite,
+        5: grassSprite,
     };
 
     const canvas = document.createElement('canvas');
@@ -44,7 +58,7 @@ export async function createMap(mapLayer: Konva.Layer, map: GameMap): Promise<vo
             const tile = row[j];
             if (!tile) continue;
             const px = j * MAP_CELLSIZE;
-            const img = tileImages[tile.type] ?? grassImg;
+            const img = tileImages[tile.type] ?? grassSprite;
             ctx.drawImage(img, px, py, MAP_CELLSIZE, MAP_CELLSIZE);
 
             if (tile.type === 4) {
@@ -58,16 +72,22 @@ export async function createMap(mapLayer: Konva.Layer, map: GameMap): Promise<vo
         }
     }
 
-    mapLayer.destroyChildren();
-    mapLayer.add(new Konva.Image({
-        image: canvas,
-        x: -halfCell,
-        y: -halfCell,
-        width: canvas.width,
-        height: canvas.height,
-        listening: false,
-        perfectDrawEnabled: false,
-    }));
+    const existing = mapLayer.findOne<Konva.Image>('.map');
+    if (existing) {
+        existing.image(canvas);
+    } else {
+        mapLayer.destroyChildren();
+        mapLayer.add(new Konva.Image({
+            name: 'map',
+            image: canvas,
+            x: -halfCell,
+            y: -halfCell,
+            width: canvas.width,
+            height: canvas.height,
+            listening: false,
+            perfectDrawEnabled: false,
+        }));
+    }
     mapLayer.batchDraw();
 }
 

@@ -1,37 +1,23 @@
 import Konva from "konva";
-import { BotClass, BulletData, loadHtmlImage } from "./observer";
+import { BotClass, BulletData } from "./observer";
 import { MAP_CELLSIZE } from "./map";
+import { getActiveThemeImages } from "./theme";
 
-const bulletImagePaths: Record<BotClass, string> = {
-    HealerBot: './syringe.png',
-    BomberBot: './bomb.png',
-    MinerBot: './mine.png',
-    ShooterBot: './bullet.png',
-};
-
-const bulletImages: Partial<Record<BotClass, HTMLImageElement>> = {};
-let preloadPromise: Promise<void> | null = null;
-
-export function preloadBulletImages(): Promise<void> {
-    if (!preloadPromise) {
-        const entries = Object.entries(bulletImagePaths) as [BotClass, string][];
-        preloadPromise = Promise.all(
-            entries.map(async ([cls, src]) => {
-                bulletImages[cls] = await loadHtmlImage(src);
-            })
-        ).then(() => undefined);
-    }
-    return preloadPromise;
+function getBulletImage(botClass: BotClass): HTMLImageElement | undefined {
+    const images = getActiveThemeImages();
+    return images?.bullets[botClass] ?? images?.bullets.ShooterBot;
 }
 
 export class Bullet {
     shape: Konva.Image;
+    private botClass: BotClass;
     private fromX: number;
     private fromY: number;
     private toX: number;
     private toY: number;
 
     constructor(data: BulletData, botClass: BotClass) {
+        this.botClass = botClass;
         const angle = Math.atan2(data.direction[1], data.direction[0]) * 180 / Math.PI;
         const x = data.position[0] * MAP_CELLSIZE;
         const y = data.position[1] * MAP_CELLSIZE;
@@ -49,11 +35,18 @@ export class Bullet {
             offsetX: 10,
             offsetY: 4,
             rotation: angle + 180,
-            image: bulletImages[botClass] ?? bulletImages.ShooterBot,
+            image: getBulletImage(botClass),
             listening: false,
             perfectDrawEnabled: false,
             shadowForStrokeEnabled: false,
         });
+    }
+
+    public refreshImage(): void {
+        const img = getBulletImage(this.botClass);
+        if (img) {
+            this.shape.image(img);
+        }
     }
 
     public setTarget(curPos: [number, number], nextPos?: [number, number]): void {

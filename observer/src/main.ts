@@ -1,7 +1,8 @@
 import './style.css';
-import { createCanvas } from './canvas';
+import { createCanvas, refreshCanvasTheme } from './canvas';
 import { Turn, loadGame } from './observer';
 import Playback from './playback';
+import { ThemeId, initTheme, onThemeApplied, onThemeChange, resolveInitialTheme, toggleTheme } from './theme';
 import 'material-icons/iconfont/material-icons.css';
 
 document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
@@ -29,6 +30,10 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
           <span class="material-icons-round">layers</span>
           <span class="btn-label">Debug</span>
         </button>
+        <button id="themeToggleBtn" class="theme-toggle-btn" title="Toggle Christmas theme (press C)" aria-pressed="false">
+          <span class="material-icons-round">ac_unit</span>
+          <span class="btn-label">Christmas</span>
+        </button>
       </div>
       <div class="slider" id="turnSlider">
         <input type="range" min="1" value="1" />
@@ -43,7 +48,27 @@ const turnSlider = document.querySelector<HTMLDivElement>('#turnSlider')!;
 const slider = turnSlider.querySelector<HTMLInputElement>('input')!;
 const sliderText = turnSlider.querySelector<HTMLParagraphElement>('p')!;
 const controls = document.querySelector<HTMLDivElement>('.controls')!;
+const themeToggleBtn = document.querySelector<HTMLButtonElement>('#themeToggleBtn')!;
 controls.style.display = 'none';
+
+function syncThemeButton(theme: ThemeId) {
+  const isChristmas = theme === 'christmas';
+  themeToggleBtn.classList.toggle('active', isChristmas);
+  themeToggleBtn.setAttribute('aria-pressed', String(isChristmas));
+}
+
+onThemeChange(syncThemeButton);
+onThemeApplied((images) => {
+  refreshCanvasTheme(images);
+  Playback.inst?.refreshTheme();
+});
+
+themeToggleBtn.addEventListener('click', () => {
+  void toggleTheme();
+});
+
+const urlParams = new URLSearchParams(window.location.search);
+initTheme(resolveInitialTheme(urlParams));
 
 fileInput.addEventListener('change', async () => {
   const file = fileInput.files?.[0];
@@ -62,7 +87,6 @@ function setSlider(value: number) {
   slider.style.background = `linear-gradient(to right, var(--controls-color) 0%, var(--controls-color) ${pct}%, #616161 ${pct}%, #616161 100%)`;
 }
 
-const urlParams = new URLSearchParams(window.location.search);
 if (urlParams.get('file')) {
   fetch(urlParams.get('file')!).then(async (response) => {
     const game = await loadGame(await response.blob());

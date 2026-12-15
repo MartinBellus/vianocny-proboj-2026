@@ -1,8 +1,9 @@
 import Konva from "konva";
-import { GameMap, loadHtmlImage } from "./observer";
-import { MAP_CELLSIZE } from "./map";
+import { GameMap } from "./observer";
+import { MAP_CELLSIZE, prepareTileSprite } from "./map";
+import { ThemeImages } from "./theme";
 
-export async function CreateBushes(map: GameMap, bushLayer: Konva.Layer): Promise<void> {
+export function CreateBushes(map: GameMap, bushLayer: Konva.Layer, images: ThemeImages): void {
     let hasBushes = false;
     for (let i = 0; i < map.height && !hasBushes; i++) {
         for (let j = 0; j < map.width; j++) {
@@ -14,7 +15,7 @@ export async function CreateBushes(map: GameMap, bushLayer: Konva.Layer): Promis
     }
     if (!hasBushes) return;
 
-    const img = await loadHtmlImage('./bush.png');
+    const sprite = prepareTileSprite(images.bush);
     const canvas = document.createElement('canvas');
     canvas.width = map.width * MAP_CELLSIZE;
     canvas.height = map.height * MAP_CELLSIZE;
@@ -27,18 +28,27 @@ export async function CreateBushes(map: GameMap, bushLayer: Konva.Layer): Promis
         const py = i * MAP_CELLSIZE;
         for (let j = 0; j < map.width; j++) {
             if (row[j]?.type === 3) {
-                ctx.drawImage(img, j * MAP_CELLSIZE, py, MAP_CELLSIZE, MAP_CELLSIZE);
+                ctx.drawImage(sprite, j * MAP_CELLSIZE, py, MAP_CELLSIZE, MAP_CELLSIZE);
             }
         }
     }
 
-    bushLayer.add(new Konva.Image({
-        image: canvas,
-        x: -MAP_CELLSIZE / 2,
-        y: -MAP_CELLSIZE / 2,
-        width: canvas.width,
-        height: canvas.height,
-        listening: false,
-        perfectDrawEnabled: false,
-    }));
+    const existing = bushLayer.findOne<Konva.Image>('.bushes');
+    if (existing) {
+        existing.image(canvas);
+    } else {
+        const bushImage = new Konva.Image({
+            name: 'bushes',
+            image: canvas,
+            x: -MAP_CELLSIZE / 2,
+            y: -MAP_CELLSIZE / 2,
+            width: canvas.width,
+            height: canvas.height,
+            listening: false,
+            perfectDrawEnabled: false,
+        });
+        bushLayer.add(bushImage);
+        bushImage.moveToBottom();
+    }
+    bushLayer.batchDraw();
 }

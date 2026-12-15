@@ -1,31 +1,15 @@
 import Konva from "konva";
-import { BotClass, BotData, getTeamName, loadHtmlImage, stringToColour } from "./observer";
+import { BotClass, BotData, getTeamName, stringToColour } from "./observer";
 import { MAP_CELLSIZE } from "./map";
 import Playback from "./playback";
+import { getActiveThemeImages } from "./theme";
 import './stats.css';
 
 export { stringToColour };
 
-const classImagePaths: Record<BotClass, string> = {
-    BomberBot: './bomber_bot.png',
-    HealerBot: './healer_bot.png',
-    MinerBot: './miner_bot.png',
-    ShooterBot: './bot.png',
-};
-
-const botImages: Partial<Record<BotClass, HTMLImageElement>> = {};
-let preloadPromise: Promise<void> | null = null;
-
-export function preloadBotImages(): Promise<void> {
-    if (!preloadPromise) {
-        const entries = Object.entries(classImagePaths) as [BotClass, string][];
-        preloadPromise = Promise.all(
-            entries.map(async ([cls, src]) => {
-                botImages[cls] = await loadHtmlImage(src);
-            })
-        ).then(() => undefined);
-    }
-    return preloadPromise;
+function getBotImage(cls: BotClass): HTMLImageElement | undefined {
+    const images = getActiveThemeImages();
+    return images?.bots[cls] ?? images?.bots.ShooterBot;
 }
 
 const MAX_INTERP_DISTANCE_SQ = 16; // > 4 tiles implies respawn/teleport, snap instead
@@ -72,7 +56,7 @@ export class Bot {
             y: (-data.length / 2) * MAP_CELLSIZE,
             width: data.width * MAP_CELLSIZE,
             height: data.length * MAP_CELLSIZE,
-            image: botImages[data.class] ?? botImages.ShooterBot,
+            image: getBotImage(data.class),
             perfectDrawEnabled: false,
             shadowForStrokeEnabled: false,
         });
@@ -94,9 +78,19 @@ export class Bot {
         this.shape.add(this.body, head);
     }
 
+    public refreshImage(): void {
+        const img = getBotImage(this.data.class);
+        if (img) {
+            this.body.image(img);
+        }
+    }
+
     public setTarget(curData: BotData, nextData?: BotData, prevData?: BotData, snap = false): void {
         if (curData.class !== this.data.class) {
-            this.body.image(botImages[curData.class] ?? botImages.ShooterBot);
+            const img = getBotImage(curData.class);
+            if (img) {
+                this.body.image(img);
+            }
         }
         this.data = curData;
 

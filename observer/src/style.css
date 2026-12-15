@@ -14,6 +14,10 @@
   --controls-text: #fff;
 }
 
+:root[data-theme="christmas"] {
+  --controls-color: #b71c1c;
+}
+
 body {
   margin: 0;
   display: flex;
@@ -147,8 +151,23 @@ input[type="range"] {
   opacity: 0.65;
 }
 
-.debug-menu-btn .btn-label {
+.debug-menu-btn .btn-label,
+.theme-toggle-btn .btn-label {
   font-size: 0.85rem;
+}
+
+.theme-toggle-btn {
+  background-color: #3a3a3a !important;
+}
+
+.theme-toggle-btn.active {
+  background-color: #1b7a3d !important;
+  border-color: #6ee7b7;
+}
+
+:root[data-theme="christmas"] #speedLabel.is-modified,
+:root[data-theme="christmas"] .debug-menu-btn.debug-filtered {
+  background-color: #7f1d1d !important;
 }
 
 #fileInput {

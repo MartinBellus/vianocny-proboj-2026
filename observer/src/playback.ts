@@ -5,6 +5,7 @@ import { DebugDrawController } from "./debugDraw";
 import { leaderboard, resetLeaderboard } from "./leaderboard";
 import { updatePings } from "./map";
 import { BotData, BulletData, GameMap, Turn } from "./observer";
+import { toggleTheme } from "./theme";
 
 const SPEED_PRESETS = [0.25, 0.5, 1, 2, 4, 8, 16] as const;
 const DEFAULT_SPEED_INDEX = 2; // 1x
@@ -114,6 +115,9 @@ export default class Playback {
             } else if (e.key === 'd' || e.key === 'D') {
                 e.preventDefault();
                 this.debugDraw.toggleMaster();
+            } else if (e.key === 'c' || e.key === 'C') {
+                e.preventDefault();
+                void toggleTheme();
             } else if (e.key === 'Escape') {
                 this.debugDraw.setPanelOpen(false);
             }
@@ -384,5 +388,15 @@ export default class Playback {
 
     public renderPings(turn: Turn): void {
         updatePings(turn?.pings, botStats.selectedBot);
+    }
+
+    public refreshTheme(): void {
+        for (const key in this.bots) {
+            this.bots[key].refreshImage();
+        }
+        for (const key in this.bullets) {
+            this.bullets[key].refreshImage();
+        }
+        playerLayer.batchDraw();
     }
 }

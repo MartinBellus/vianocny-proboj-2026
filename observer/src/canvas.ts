@@ -1,16 +1,24 @@
 import Konva from 'konva';
-import { Turn } from './observer';
+import { GameMap, Turn } from './observer';
 import { MAP_CELLSIZE, createMap, createPingOverlay } from './map';
 import { CreateBushes } from './bush';
 import { CreateZones } from './zone';
-import { preloadBotImages } from './bot';
-import { preloadBulletImages } from './bullet';
+import { ThemeImages, getTheme, loadThemeImages, setActiveThemeImages } from './theme';
 
 export let playerLayer: Konva.Layer;
 export let debugLayer: Konva.Layer;
 
 let activeStage: Konva.Stage | null = null;
+let activeMapLayer: Konva.Layer | null = null;
+let activeBushLayer: Konva.Layer | null = null;
+let activeMap: GameMap | null = null;
 let resizeHandler: (() => void) | null = null;
+
+export function refreshCanvasTheme(images: ThemeImages): void {
+    if (!activeMap || !activeMapLayer || !activeBushLayer) return;
+    createMap(activeMapLayer, activeMap, images);
+    CreateBushes(activeMap, activeBushLayer, images);
+}
 
 export async function createCanvas(id: string, data: Turn[]): Promise<Konva.Stage> {
     if (resizeHandler) {
@@ -21,6 +29,9 @@ export async function createCanvas(id: string, data: Turn[]): Promise<Konva.Stag
         activeStage.destroy();
         activeStage = null;
     }
+    activeMapLayer = null;
+    activeBushLayer = null;
+    activeMap = null;
 
     const map = data[0].map!;
 
@@ -52,12 +63,20 @@ export async function createCanvas(id: string, data: Turn[]): Promise<Konva.Stag
 
     stage.add(mapLayer, pingLayer, playerLayer, bushLayer, debugLayer);
 
-    await Promise.all([
-        createMap(mapLayer, map),
-        CreateBushes(map, bushLayer),
-        preloadBotImages(),
-        preloadBulletImages(),
-    ]);
+    const initialTheme = getTheme();
+    let images = await loadThemeImages(initialTheme);
+    const latestTheme = getTheme();
+    if (latestTheme !== initialTheme) {
+        images = await loadThemeImages(latestTheme);
+    }
+    setActiveThemeImages(images);
+
+    activeMapLayer = mapLayer;
+    activeBushLayer = bushLayer;
+    activeMap = map;
+
+    createMap(mapLayer, map, images);
+    CreateBushes(map, bushLayer, images);
 
     createPingOverlay(pingLayer);
     CreateZones(data[0].zones, bushLayer);
