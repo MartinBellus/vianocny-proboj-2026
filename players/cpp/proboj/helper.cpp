@@ -1,4 +1,5 @@
 #include "helper.h"
+#include <algorithm>
 #include <cstdlib>
 #include <limits>
 #include <numeric>
@@ -94,7 +95,34 @@ std::vector<Point> get_squares(const Point& start, const Point& end) {
     return march(start, end, start, dx, dy, [](const Point&) { return false; });
 }
 
+std::optional<BombExplosion> predict_bomb(const Bullet& bullet, const Map& map) {
+    if (bullet.bullet_class != BulletClass::BombBullet || bullet.ttl <= 0) return std::nullopt;
+
+    Vec2D pos = bullet.position, target_vec(bullet.target);
+    int turns_left = 1;
+    for (; turns_left <= bullet.ttl; ++turns_left) {
+        Vec2D next_pos = pos + bullet.direction;
+        if ((target_vec - pos) * (target_vec - next_pos) <= 0.0f) break;
+        pos = next_pos;
+    }
+    Point center = turns_left <= bullet.ttl ? bullet.target : pos.get_square();
+    turns_left = std::min(turns_left, bullet.ttl);
+
+    std::vector<Point> squares;
+    squares.reserve(9);
+    for (int dy = -1; dy <= 1; ++dy)
+        for (int dx = -1; dx <= 1; ++dx)
+            if (Point p(center.x + dx, center.y + dy); map.is_inside(p))
+                squares.push_back(p);
+    return BombExplosion{center, turns_left, std::move(squares)};
+}
+
 std::vector<Point> get_hit_squares(const Bullet& bullet, const Map& map) {
+    if (bullet.bullet_class == BulletClass::BombBullet) {
+        auto exp = predict_bomb(bullet, map);
+        return exp && exp->turns_left == 1 ? std::move(exp->squares) : std::vector<Point>{};
+    }
+
     Point current = bullet.position.get_square();
     if (!map.is_inside(current)) return {};
 

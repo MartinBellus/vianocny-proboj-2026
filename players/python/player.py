@@ -9,30 +9,31 @@ from random import randint
 
 
 class TestPlayer(PlayerBot):
-    def init(self):
+    def init(self) -> BotClass:
         self.log("Nepouzivame print.")
+        # vratte classu vasho bota
+        return BotClass.SHOOTER_BOT
 
     def turn(self) -> Turn:
-        # shoot at (0,0)
-        shoot_target = Point(0, 0)
-        shoot_turn = ShootTurn(shoot_target)
+        turn = Turn()
 
-        # move in random direction
-        # ignored if both deltas are nonzero
+        # shoot at (0, 0)
+        shoot_target = Point(0, 0)
+        turn.shoot(shoot_target)
+
+        # move in random direction (ignored if both deltas are nonzero)
         position = self.world.my_bot.position
         delta = Point(randint(-1, 1), randint(-1, 1))
         next_pos = position + delta
-        move_turn = MoveTurn(next_pos)
+        turn.move(next_pos)
 
-        # Ping at (0, 0) with value 1
-        ping_turn = PingTurn(Point(0, 0), 1)
+        # ping at (0, 0) with value 1
+        turn.ping(Point(0, 0), 1)
 
         # Local-only debug drawings (NOOP on the real server)
         self.debug_draw_dot(next_pos, 0x00e5ff)
         self.debug_draw_line(position, shoot_target, 0xff9500)
 
-        # construct a Turn from all the Turn types
-        turn = Turn(shoot_turn, move_turn, ping_turn)
         return turn
 
 

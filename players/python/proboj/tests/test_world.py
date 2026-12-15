@@ -3,7 +3,7 @@ import io
 import unittest
 
 from proboj.bot import PlayerBot
-from proboj.types import Point, Vec2D, Tile, Map, Bot, MyBot, BotClass, BotClassStats
+from proboj.types import Point, Tile, Map, OtherBot, MyBot, BotClass
 from proboj.world import World
 from proboj.static import BOT_CLASS_STATS
 
@@ -25,8 +25,8 @@ class TestWorld(unittest.TestCase):
         visible_bots = []
 
         for i in range(1, 2):
-            bot = Bot(Point(i, i), BotClass.SHOOTER_BOT, 0,
-                      BOT_CLASS_STATS[BotClass.SHOOTER_BOT])
+            bot = OtherBot(Point(i, i), BotClass.SHOOTER_BOT, 0,
+                           BOT_CLASS_STATS[BotClass.SHOOTER_BOT])
             visible_bots.append(bot)
 
         my_bot = MyBot(Point(4, 4), BotClass.SHOOTER_BOT, 0, 0,
@@ -81,3 +81,25 @@ class TestWorld(unittest.TestCase):
         self.assertEqual(bot.world.map.width, 2)
         self.assertEqual(bot.world.map.height, 2)
         self.assertEqual(bot.world.map[Point(1, 0)], Tile.WALL)
+
+    def test_run_exits_cleanly_on_eof(self):
+        bot = _DummyBot()
+        stream = io.StringIO(
+            "INIT 0\n"
+            "MAP 3\n"
+            "2 2\n"
+            "0 1\n"
+            "2 3\n"
+            "SPAWN_INFO 2\n"
+            "0 1\n"
+            "0 0 1\n"
+            "ZONES 1\n"
+            "1 1 7 20\n"
+            ".\n"
+        )
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            bot.run(stream)
+
+        self.assertEqual(out.getvalue(), "1\n.\n")
+        self.assertEqual(len(bot.world.spawn_points), 1)

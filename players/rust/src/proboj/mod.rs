@@ -7,7 +7,7 @@ use std::cell::RefCell;
 use std::io::{self, Write};
 
 pub use comms::{run, run_with_io};
-pub use helper::{get_hit_squares, get_squares, ray_cast};
+pub use helper::{get_hit_squares, get_squares, predict_bomb, ray_cast};
 pub use types::*;
 
 pub const DEFAULT_DEBUG_COLOR: u32 = 0xff0000;

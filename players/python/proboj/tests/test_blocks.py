@@ -6,7 +6,7 @@ from proboj.communication.blocks import MapBlock, MyBotBlock, \
     VisibleBotsBlock
 from proboj.communication import ParseError
 from proboj.static import BOT_CLASS_STATS
-from proboj.types import Tile, Point, Bullet, Ping, SpawnPoint, Zone, Bot, Vec2D, BotClass, BulletType, BotClassStats
+from proboj.types import Tile, Point, Bullet, Ping, SpawnPoint, Zone, OtherBot, Vec2D, BotClass, BulletType, BotClassStats
 
 
 class TestMapBlock(unittest.TestCase):
@@ -64,11 +64,11 @@ class TestMyBotBlock(unittest.TestCase):
         block.read(3, data)
 
         self.assertEqual(block.position, Point(0, 1))
-        self.assertEqual(block.class_id, BotClass.SHOOTER_BOT)
+        self.assertEqual(block.bot_class, BotClass.SHOOTER_BOT)
         self.assertEqual(block.team_id, 3)
 
         self.assertEqual(block.hp, 50)
-        self.assertEqual(block.remaining_shoot_cooldown, 10)
+        self.assertEqual(block.shoot_cooldown, 10)
 
     def test_unknown_class(self):
         data = io.StringIO("\n".join(["0 1 6 3", "50", "10"]))
@@ -77,11 +77,11 @@ class TestMyBotBlock(unittest.TestCase):
         block.read(3, data)
 
         self.assertEqual(block.position, Point(0, 1))
-        self.assertEqual(block.class_id, BotClass.UNKNOWN)
+        self.assertEqual(block.bot_class, BotClass.UNKNOWN)
         self.assertEqual(block.team_id, 3)
 
         self.assertEqual(block.hp, 50)
-        self.assertEqual(block.remaining_shoot_cooldown, 10)
+        self.assertEqual(block.shoot_cooldown, 10)
 
     def test_bad_data(self):
         inputs = [
@@ -174,7 +174,7 @@ class TestVisibleBotsBlocks(unittest.TestCase):
         block.read(len(input_data), io.StringIO("\n".join(input_data)))
 
         self.assertEqual(len(block.bots), len(input_data))
-        self.assertEqual(block.bots[0], Bot(
+        self.assertEqual(block.bots[0], OtherBot(
             Point(0, 1), BotClass.HEALER_BOT, 3, BOT_CLASS_STATS[BotClass.HEALER_BOT]))
 
     def test_unknown_class(self):
@@ -186,7 +186,7 @@ class TestVisibleBotsBlocks(unittest.TestCase):
         block.read(len(input_data), io.StringIO("\n".join(input_data)))
 
         self.assertEqual(len(block.bots), len(input_data))
-        self.assertEqual(block.bots[0], Bot(
+        self.assertEqual(block.bots[0], OtherBot(
             Point(0, 1), BotClass.UNKNOWN, 3, BotClassStats(0, 0, 0, 0, 0, 0, 0, 0)))
 
     def test_bad_data(self):
@@ -213,11 +213,11 @@ class TestSpawnInfoBlocks(unittest.TestCase):
         block = SpawnInfoBlock()
         block.read(len(input_data), io.StringIO("\n".join(input_data)))
 
-        self.assertEqual(len(block.spawns), len(input_data) - 1)
+        self.assertEqual(len(block.spawn_points), len(input_data) - 1)
         self.assertEqual(block.bot_id, 0)
         self.assertEqual(block.team_id, 1)
-        self.assertEqual(block.spawns[0], SpawnPoint(Point(2, 3), 4))
-        self.assertEqual(block.spawns[1], SpawnPoint(Point(5, 6), 7))
+        self.assertEqual(block.spawn_points[0], SpawnPoint(Point(2, 3), 4))
+        self.assertEqual(block.spawn_points[1], SpawnPoint(Point(5, 6), 7))
 
     def test_bad_data(self):
         inputs = [

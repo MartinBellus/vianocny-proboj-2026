@@ -1,4 +1,4 @@
-from proboj.types import Map, MyBot, Point, Bullet, Ping, SpawnPoint, Zone, Bot, TileAttribute
+from proboj.types import Map, MyBot, Point, Bullet, Ping, SpawnPoint, Zone, OtherBot, TileAttribute
 from proboj.helper import fov, ray_cast
 from typing import Optional
 
@@ -10,9 +10,9 @@ class World:
         self.my_bot_id: Optional[int] = None
         self.my_team_id: Optional[int] = None
         self.visible_bullets: list[Bullet] = []
-        self.visible_bots: list[Bot] = []
+        self.visible_bots: list[OtherBot] = []
         self.pings: list[Ping] = []
-        self.spawns: list[SpawnPoint] = []
+        self.spawn_points: list[SpawnPoint] = []
         self.zones: list[Zone] = []
 
     def __str__(self):
@@ -40,28 +40,21 @@ class World:
         if not self.map.is_walkable(position, my_width, my_height):
             return False
 
-        blocked = set()
+        my_x0 = position.x - my_width // 2
+        my_y0 = position.y - my_height // 2
+        my_x1 = position.x + (my_width - 1) // 2
+        my_y1 = position.y + (my_height - 1) // 2
 
         for bot in self.visible_bots:
             if bot.position == my_position:
                 continue
             stats = bot.stats
-            left_top = bot.position - \
-                Point(stats.width // 2, stats.height // 2)
-            right_bottom = bot.position + \
-                Point(stats.width // 2, stats.height // 2)
-
-            for x in range(left_top.x, right_bottom.x + 1):
-                for y in range(left_top.y, right_bottom.y + 1):
-                    blocked.add(Point(x, y))
-
-        left_top = position - Point(my_width // 2, my_height // 2)
-        right_bottom = position + Point(my_width // 2, my_height // 2)
-
-        for x in range(left_top.x, right_bottom.x + 1):
-            for y in range(left_top.y, right_bottom.y + 1):
-                if Point(x, y) in blocked:
-                    return False
+            bx0 = bot.position.x - stats.width // 2
+            by0 = bot.position.y - stats.height // 2
+            bx1 = bot.position.x + (stats.width - 1) // 2
+            by1 = bot.position.y + (stats.height - 1) // 2
+            if my_x0 <= bx1 and my_x1 >= bx0 and my_y0 <= by1 and my_y1 >= by0:
+                return False
 
         return True
     

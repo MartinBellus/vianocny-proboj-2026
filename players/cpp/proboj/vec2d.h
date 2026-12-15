@@ -8,6 +8,8 @@ struct Vec2D{
     float y;
     Vec2D(): x(0), y(0){}  
     Vec2D(float x, float y): x(x), y(y){}  
+    explicit Vec2D(const Point& p)
+        : x(static_cast<float>(p.x)), y(static_cast<float>(p.y)) {}
     Vec2D operator+(const Vec2D& rhs) const{
         return Vec2D(x + rhs.x, y + rhs.y);
     }

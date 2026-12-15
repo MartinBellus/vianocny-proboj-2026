@@ -9,7 +9,7 @@ namespace BomberBotStats {
     constexpr unsigned short HP = 12;
     constexpr unsigned short SHOOT_COOLDOWN = 7;
     constexpr unsigned short BULLET_SPEED = 5;
-    constexpr float BULLET_DAMAGE = 0;
+    constexpr float BULLET_DAMAGE = 7;
     constexpr unsigned BULLET_LIFETIME = 4;
 }
 

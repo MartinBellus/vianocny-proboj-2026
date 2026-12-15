@@ -1,6 +1,6 @@
 import unittest
 
-from proboj.types import Map, Tile, Point, Vec2D
+from proboj.types import Bullet, BulletType, Map, Tile, Point, Vec2D
 
 
 class TestMap(unittest.TestCase):
@@ -25,6 +25,19 @@ class TestMap(unittest.TestCase):
         self.assertFalse(map.is_walkable(Point(-1, -1), 1, 1))
         self.assertTrue(map.is_walkable(Point(1, 0), 1, 1))
         self.assertTrue(map.is_walkable(Point(0, 1), 1, 1))
+
+    def test_map_walkable_3x3(self):
+        grid = [[Tile.EMPTY] * 5 for _ in range(5)]
+        grid[0][4] = Tile.WATER
+        grid[4][0] = Tile.WALL
+        game_map = Map(5, 5, grid)
+
+        self.assertTrue(game_map.is_walkable(Point(2, 2), 3, 3))
+        self.assertFalse(game_map.is_walkable(Point(0, 2), 3, 3))
+        self.assertFalse(game_map.is_walkable(Point(3, 1), 3, 3))  # touches water at (4, 0)
+        self.assertFalse(game_map.is_walkable(Point(1, 3), 3, 3))  # touches wall at (0, 4)
+        self.assertTrue(game_map.is_walkable(Point(1, 1), 3, 3))
+        self.assertFalse(game_map.is_walkable(Point(2, 2), 0, 0))
 
 
 class TestPoints(unittest.TestCase):
@@ -62,9 +75,11 @@ class TestPoints(unittest.TestCase):
 
         self.assertTrue(a == b)
         self.assertFalse(a == c)
-
-        with self.assertRaises(TypeError):
-            _ = a == "b"
+        self.assertFalse(a == None)  # noqa: E711
+        self.assertTrue(a != None)  # noqa: E711
+        self.assertFalse(a == "b")
+        self.assertTrue(a != "b")
+        self.assertFalse(a == (1, 2))
 
 
 class TestVec2D(unittest.TestCase):
@@ -103,9 +118,32 @@ class TestVec2D(unittest.TestCase):
         
         self.assertTrue(a == b)
         self.assertFalse(a == c)
-    
-        with self.assertRaises(TypeError):
-            _ = a == "b"
+        self.assertFalse(a == None)  # noqa: E711
+        self.assertTrue(a != None)  # noqa: E711
+        self.assertFalse(a == "b")
+        self.assertTrue(a != "b")
+
+    def test_normalize_and_div(self):
+        v = Vec2D(3.0, 4.0)
+        self.assertEqual(v / 2.0, Vec2D(1.5, 2.0))
+        n = v.normalize()
+        self.assertAlmostEqual(n.x, 0.6)
+        self.assertAlmostEqual(n.y, 0.8)
+        self.assertEqual(Vec2D(0.0, 0.0).normalize(), Vec2D(0.0, 0.0))
+
+    def test_bullet_velocity(self):
+        b = Bullet(
+            position=Vec2D(1.0, 2.0),
+            reduced_direction=Point(3, 4),
+            target=Point(10, 14),
+            speed=10.0,
+            ttl=3,
+            damage=4.0,
+            bullet_type=BulletType.BASIC_BULLET,
+            team_id=1,
+        )
+        self.assertAlmostEqual(b.direction.x, 6.0)
+        self.assertAlmostEqual(b.direction.y, 8.0)
     
     def test_into_point(self):
         a = Vec2D(1, 2)

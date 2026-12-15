@@ -4,7 +4,7 @@ import math
 from collections.abc import Callable, Iterator
 from typing import Any
 
-from proboj.types import Bullet, Map, Point, TileAttribute
+from proboj.types import BombExplosion, Bullet, BulletType, Map, Point, TileAttribute
 
 BlockingSpec = int | TileAttribute | Callable[[Point, Map], Any]
 
@@ -178,25 +178,58 @@ def get_squares(start: Point, end: Point) -> list[Point]:
     ]
 
 
+def predict_bomb(bullet: Bullet, map: Map) -> BombExplosion | None:
+    """Predict where and when a BombBullet will explode (and its in-bounds 3x3 blast squares)."""
+    if bullet.bullet_type != BulletType.BOMB_BULLET or bullet.ttl <= 0:
+        return None
+
+    pos, target_vec = bullet.position, bullet.target.into_vec2d()
+    for turns_left in range(1, bullet.ttl + 1):
+        next_pos = pos + bullet.direction
+        if (target_vec - pos).dot(target_vec - next_pos) <= 0.0:
+            center = bullet.target
+            break
+        pos = next_pos
+    else:
+        turns_left = bullet.ttl
+        center = Point(_round_half_away(pos.x), _round_half_away(pos.y))
+
+    squares = [
+        p
+        for dy in (-1, 0, 1)
+        for dx in (-1, 0, 1)
+        if map.is_inside(p := Point(center.x + dx, center.y + dy))
+    ]
+    return BombExplosion(center=center, turns_left=turns_left, squares=squares)
+
+
 def get_hit_square(bullet: Bullet, map: Map) -> list[Point]:
-    """Get all squares hit by `bullet` in the next turn in order (stopping at bullet-blocking tiles)."""
-    cur_x = _round_half_away(bullet.current.x)
-    cur_y = _round_half_away(bullet.current.y)
+    """Get all squares hit by `bullet` in the next turn (for BombBullet, only if it detonates next turn)."""
+    if bullet.bullet_type == BulletType.BOMB_BULLET:
+        exp = predict_bomb(bullet, map)
+        return exp.squares if exp is not None and exp.turns_left == 1 else []
+
+    cur_x = _round_half_away(bullet.position.x)
+    cur_y = _round_half_away(bullet.position.y)
     w, h = map.width, map.height
     if cur_x < 0 or cur_y < 0 or cur_x >= w or cur_y >= h:
         return []
 
-    length = math.hypot(bullet.direction.x, bullet.direction.y)
-    vx = (bullet.direction.x / length) * bullet.speed if length > 0.0 else 0.0
-    vy = (bullet.direction.y / length) * bullet.speed if length > 0.0 else 0.0
-    last_x = _round_half_away(bullet.current.x + vx)
-    last_y = _round_half_away(bullet.current.y + vy)
+    last_x = _round_half_away(bullet.position.x + bullet.direction.x)
+    last_y = _round_half_away(bullet.position.y + bullet.direction.y)
 
     attrs = map._attr_bytes
     mask = int(TileAttribute.BLOCKS_BULLETS)
     ret: list[Point] = []
     for px, py in _iter_ray(
-        cur_x, cur_y, last_x, last_y, bullet.target.x, bullet.target.y, bullet.direction.x, bullet.direction.y
+        cur_x,
+        cur_y,
+        last_x,
+        last_y,
+        bullet.target.x,
+        bullet.target.y,
+        bullet.reduced_direction.x,
+        bullet.reduced_direction.y,
     ):
         ret.append(Point(px, py))
         if px < 0 or py < 0 or px >= w or py >= h or (attrs[py * w + px] & mask):

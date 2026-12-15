@@ -21,3 +21,11 @@ class TestTurnMarshal(unittest.TestCase):
 
         with self.assertRaises(ValueError):
             turn = Turn(MoveTurn(Point(1, 2)), ShootTurn(Point(1, 2)), PingTurn(Point(1, 2), 3), 45)
+
+    def test_turn_builder(self):
+        turn = Turn()
+        turn.shoot(Point(3, 4)).move(Point(1, 2)).ping(Point(5, 6), 2)
+        self.assertEqual(turn.marshal(), "MOVE 1 2\nSHOOT 3 4\nPING 5 6 2")
+
+        turn.move(Point(7, 8))
+        self.assertEqual(turn.marshal(), "MOVE 7 8\nSHOOT 3 4\nPING 5 6 2")

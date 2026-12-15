@@ -211,8 +211,7 @@ struct Bullet {
           damage(damage),
           bullet_class(bullet_class),
           team_id(team_id) {
-        direction =
-            Vec2D(reduced_direction.x, reduced_direction.y).normalize() * speed;
+        direction = Vec2D(reduced_direction).normalize() * speed;
     }
 
     Bullet() {}

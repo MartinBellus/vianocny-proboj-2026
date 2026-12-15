@@ -412,6 +412,13 @@ impl Bullet {
     }
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct BombExplosion {
+    pub center: Point,
+    pub turns_left: i32,
+    pub squares: Vec<Point>,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct Ping {
     pub position: Point,

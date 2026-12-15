@@ -1,4 +1,4 @@
-use crate::types::{Bullet, Map, Point};
+use crate::types::{BombExplosion, Bullet, BulletType, Map, Point, Vec2D};
 
 fn gcd(mut a: i64, mut b: i64) -> i64 {
     a = a.abs();
@@ -107,8 +107,43 @@ pub fn get_squares(start: Point, end: Point) -> Vec<Point> {
     march(start, end, start, reduced(start, end), |_| false)
 }
 
-/// Get all squares hit by `bullet` on the next tick in order (stopping at bullet-blocking tiles).
+/// Predict where and when a `BombBullet` will explode (and its in-bounds 3x3 blast squares).
+pub fn predict_bomb(bullet: &Bullet, map: &Map) -> Option<BombExplosion> {
+    if bullet.bullet_type != BulletType::BombBullet || bullet.ttl <= 0 {
+        return None;
+    }
+
+    let mut pos = bullet.position;
+    let target_vec = Vec2D::from(bullet.target);
+    let (center, turns_left) = (1..=bullet.ttl)
+        .find_map(|t| {
+            let next = pos + bullet.direction;
+            let hit = (target_vec - pos).dot(target_vec - next) <= 0.0;
+            pos = next;
+            hit.then_some((bullet.target, t))
+        })
+        .unwrap_or_else(|| (pos.get_square(), bullet.ttl));
+
+    let squares = (-1..=1)
+        .flat_map(|dy| (-1..=1).map(move |dx| center + Point::new(dx, dy)))
+        .filter(|&p| map.is_inside(p))
+        .collect();
+
+    Some(BombExplosion {
+        center,
+        turns_left,
+        squares,
+    })
+}
+
+/// Get all squares hit by `bullet` on the next tick (for `BombBullet`, only if it detonates next tick).
 pub fn get_hit_squares(bullet: &Bullet, map: &Map) -> Vec<Point> {
+    if bullet.bullet_type == BulletType::BombBullet {
+        return predict_bomb(bullet, map)
+            .filter(|e| e.turns_left == 1)
+            .map_or_else(Vec::new, |e| e.squares);
+    }
+
     let current = bullet.position.get_square();
     if !map.is_inside(current) {
         return Vec::new();
@@ -186,5 +221,99 @@ mod tests {
                 Point::new(3, 0),
             ]
         );
+    }
+
+    #[test]
+    fn bomb_prediction_and_hit_squares() {
+        let mut fields = vec![vec![Tile::Empty; 15]; 10];
+        for row in &mut fields {
+            row[5] = Tile::Wall;
+        }
+        let map = Map::new(15, 10, fields);
+
+        // In-flight bomb flying over wall at x=5 toward (10, 5) in 2 ticks.
+        let inflight = Bullet::new(
+            Vec2D::new(0.0, 5.0),
+            Point::new(1, 0),
+            Point::new(10, 5),
+            5.0,
+            4,
+            7.0,
+            BulletType::BombBullet,
+            0,
+        );
+        let exp = predict_bomb(&inflight, &map).unwrap();
+        assert_eq!(exp.center, Point::new(10, 5));
+        assert_eq!(exp.turns_left, 2);
+        assert_eq!(exp.squares.len(), 9);
+        assert!(get_hit_squares(&inflight, &map).is_empty());
+
+        // Detonates next tick when overshooting target.
+        let detonating = Bullet::new(
+            Vec2D::new(7.0, 5.0),
+            Point::new(1, 0),
+            Point::new(10, 5),
+            5.0,
+            3,
+            7.0,
+            BulletType::BombBullet,
+            0,
+        );
+        let exp2 = predict_bomb(&detonating, &map).unwrap();
+        assert_eq!(exp2.center, Point::new(10, 5));
+        assert_eq!(exp2.turns_left, 1);
+        assert_eq!(get_hit_squares(&detonating, &map), exp2.squares);
+
+        // Expires by ttl before reaching target.
+        let short_ttl = Bullet::new(
+            Vec2D::new(1.0, 1.0),
+            Point::new(1, 0),
+            Point::new(14, 1),
+            5.0,
+            2,
+            7.0,
+            BulletType::BombBullet,
+            0,
+        );
+        let exp3 = predict_bomb(&short_ttl, &map).unwrap();
+        assert_eq!(exp3.center, Point::new(11, 1));
+        assert_eq!(exp3.turns_left, 2);
+
+        // Corner clamping.
+        let corner = Bullet::new(
+            Vec2D::new(2.0, 0.0),
+            Point::new(-1, 0),
+            Point::new(0, 0),
+            5.0,
+            4,
+            7.0,
+            BulletType::BombBullet,
+            0,
+        );
+        let exp4 = predict_bomb(&corner, &map).unwrap();
+        assert_eq!(exp4.center, Point::new(0, 0));
+        assert_eq!(exp4.turns_left, 1);
+        assert_eq!(
+            exp4.squares,
+            vec![
+                Point::new(0, 0),
+                Point::new(1, 0),
+                Point::new(0, 1),
+                Point::new(1, 1),
+            ]
+        );
+
+        // Non-bomb returns None.
+        let basic = Bullet::new(
+            Vec2D::new(0.0, 0.0),
+            Point::new(1, 0),
+            Point::new(5, 0),
+            6.0,
+            5,
+            4.0,
+            BulletType::BasicBullet,
+            0,
+        );
+        assert!(predict_bomb(&basic, &map).is_none());
     }
 }

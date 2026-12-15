@@ -1,5 +1,5 @@
 import enum
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Union
 
 
@@ -51,6 +51,8 @@ TILE_ATTRIBUTES = {
     Tile.ZONE: 0,
 }
 
+_BLOCKS_MOVEMENT = int(TileAttribute.BLOCKS_MOVEMENT)
+
 @dataclass
 class Point:
     """
@@ -89,7 +91,7 @@ class Point:
 
     def __eq__(self, other):
         if not isinstance(other, Point):
-            raise TypeError(f"Cannot compare Point and {type(other)}")
+            return NotImplemented
 
         return self.x == other.x and self.y == other.y
 
@@ -144,6 +146,9 @@ class Vec2D:
     def __mul__(self, other):
         return Vec2D(self.x * other, self.y * other)
 
+    def __truediv__(self, other):
+        return Vec2D(self.x / other, self.y / other)
+
     def dot(self, other):
         if not isinstance(other, Vec2D):
             raise TypeError(f"Dot product cannot be made between Vec2D and {type(other)}")
@@ -152,7 +157,7 @@ class Vec2D:
 
     def __eq__(self, other):
         if not isinstance(other, Vec2D):
-            raise TypeError(f"Cannot compare Point and {type(other)}")
+            return NotImplemented
 
         return self.x == other.x and self.y == other.y
 
@@ -164,6 +169,12 @@ class Vec2D:
     
     def length(self, other=None):
         return self.dist2(other) ** 0.5
+
+    def normalize(self):
+        length = self.length()
+        if length > 0.0:
+            return self / length
+        return Vec2D(0.0, 0.0)
      
     def into_point(self):
         return Point(round(self.x), round(self.y))
@@ -192,14 +203,28 @@ class Bullet:
     """
     Represents a flying bullet
     """
-    current: Vec2D
-    direction: Point
+    position: Vec2D
+    reduced_direction: Point
     target: Point
     speed: float
     ttl: int
     damage: float
-    type: BulletType
+    bullet_type: BulletType
     team_id: int
+    direction: Vec2D = field(init=False)
+
+    def __post_init__(self):
+        self.direction = self.reduced_direction.into_vec2d().normalize() * self.speed
+
+
+@dataclass
+class BombExplosion:
+    """
+    Predicted detonation info for a BombBullet
+    """
+    center: Point
+    turns_left: int
+    squares: list[Point]
 
 
 @dataclass
@@ -238,20 +263,20 @@ class MyBot:
     Contains information about this bot
     """
     position: Point
-    class_id: BotClass
+    bot_class: BotClass
     team_id: int
     hp: int
-    remaining_shoot_cooldown: int
+    shoot_cooldown: int
     stats: BotClassStats
 
 
 @dataclass
-class Bot:
+class OtherBot:
     """
-    Contains information about a bot
+    Contains information about another visible bot
     """
     position: Point
-    class_id: BotClass
+    bot_class: BotClass
     team_id: int
     stats: BotClassStats
     
@@ -316,21 +341,26 @@ class Map:
             return False
         return bool(self._attr_bytes[point.y * self.width + point.x] & TileAttribute.CONCEAL_BOTS)
 
-    def is_walkable(self, position: Point, bot_width: int, bot_height: int):
+    def is_walkable(self, position: Point, bot_width: int, bot_height: int) -> bool:
         """
         Checks if a bot can fit in a spot (doesn't consider points blocked by bots)
         """
-        left_top = position - Point(bot_width // 2, bot_height // 2)
-        right_bottom = position + Point(bot_width // 2, bot_height // 2)
+        x0 = position.x - bot_width // 2
+        y0 = position.y - bot_height // 2
+        x1 = position.x + (bot_width - 1) // 2
+        y1 = position.y + (bot_height - 1) // 2
 
-        if not self.is_inside(left_top) or not self.is_inside(right_bottom):
+        if x0 < 0 or y0 < 0 or x1 >= self.width or y1 >= self.height or x0 > x1 or y0 > y1:
             return False
-        
-        for x in range(left_top.x, right_bottom.x + 1):
-            for y in range(left_top.y, right_bottom.y + 1):
-                attr = self.get_attributes(Point(x, y))
-                if attr & TileAttribute.BLOCKS_MOVEMENT:
+
+        attrs = self._attr_bytes
+        width = self.width
+        block_mask = _BLOCKS_MOVEMENT
+        end_x = x1 + 1
+        for row in range(y0 * width, (y1 + 1) * width, width):
+            for attr in attrs[row + x0 : row + end_x]:
+                if attr & block_mask:
                     return False
-        
+
         return True
     

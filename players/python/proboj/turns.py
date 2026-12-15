@@ -1,3 +1,5 @@
+from typing import Optional
+
 from proboj.types import Point
 
 
@@ -33,11 +35,37 @@ class PingTurn(TurnItem):
 
 class Turn:
     def __init__(self, *args: TurnItem):
-        self.items = []
+        self.move_turn: Optional[MoveTurn] = None
+        self.shoot_turn: Optional[ShootTurn] = None
+        self.ping_turn: Optional[PingTurn] = None
         for arg in args:
             if not isinstance(arg, TurnItem):
                 raise ValueError("Turn must be one of the TurnItems.")
-            self.items.append(arg)
+            if isinstance(arg, MoveTurn) and self.move_turn is None:
+                self.move_turn = arg
+            elif isinstance(arg, ShootTurn) and self.shoot_turn is None:
+                self.shoot_turn = arg
+            elif isinstance(arg, PingTurn) and self.ping_turn is None:
+                self.ping_turn = arg
+
+    def move(self, position: Point) -> "Turn":
+        self.move_turn = MoveTurn(position)
+        return self
+
+    def shoot(self, position: Point) -> "Turn":
+        self.shoot_turn = ShootTurn(position)
+        return self
+
+    def ping(self, position: Point, value: int) -> "Turn":
+        self.ping_turn = PingTurn(position, value)
+        return self
 
     def marshal(self) -> str:
-        return "\n".join([x.marshal() for x in self.items])
+        lines = []
+        if self.move_turn is not None:
+            lines.append(self.move_turn.marshal())
+        if self.shoot_turn is not None:
+            lines.append(self.shoot_turn.marshal())
+        if self.ping_turn is not None:
+            lines.append(self.ping_turn.marshal())
+        return "\n".join(lines)

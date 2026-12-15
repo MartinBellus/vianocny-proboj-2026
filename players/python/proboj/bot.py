@@ -30,13 +30,23 @@ class PlayerBot:
         self.round = -1
         self._debug_draws: list[str] = []
 
-    def process_round(self, reader: TextIO):
+    def process_round(self, reader: TextIO) -> bool:
         global _active_bot
         _active_bot = self
 
-        message, round = reader.readline().split()
+        while True:
+            line = reader.readline()
+            if not line:
+                return False
+            parts = line.split()
+            if parts:
+                break
+
+        if len(parts) != 2:
+            raise ParseError(f"Failed to parse round header: {line.strip()!r}")
+        message, round_str = parts
         try:
-            self.round = int(round)
+            self.round = int(round_str)
         except ValueError as e:
             raise ParseError(f"Failed to parse round number: {e}")
 
@@ -53,7 +63,7 @@ class PlayerBot:
             if cls is None:
                 cls = blocks.BotClass.SHOOTER_BOT
             cls = int(cls)
-            print(f"{cls}\n.", flush = True)
+            print(f"{cls}\n.", flush=True)
         elif message == "TURN":
             self._debug_draws.clear()
             turn = self.turn()
@@ -67,13 +77,15 @@ class PlayerBot:
             if self._debug_draws:
                 print("\n".join(self._debug_draws))
                 self._debug_draws.clear()
-            print(".", flush = True)
+            print(".", flush=True)
         else:
             raise ParseError(f"Unknown round type: {message}")
 
-    def run(self, reader: TextIO):
-        while True:
-            self.process_round(reader)
+        return True
+
+    def run(self, reader: TextIO = sys.stdin):
+        while self.process_round(reader):
+            pass
 
     def debug_draw_dot(self, pos: Union[Point, Vec2D], color: int = 0xff0000):
         self._debug_draws.append(f"DEBUG_DOT {pos.x} {pos.y} {int(color) & 0xFFFFFF}")

@@ -67,7 +67,7 @@ Header `VISIBLE_BULLETS #počet_riadkov`. Nasleduje `#počet_riadkov` riadkov, k
 - `target_x target_y` políčko, na ktoré bol náboj pôvodne vystrelený, potrebné na výpočet dráhy náboja. Náboj toto políčko môže aj preletieť. Typ: int
 - `speed` počet políčok, ktoré prejde náboj za jedno kolo. Typ: 32 bitový float
 - `ttl` ticks to live, počet tickov, ktoré ešte bude tento náboj existovať. Typ: unsigned int
-- `damage` poškodenie náboja (pre `BombBullet` počas letu je `0`, pri výbuchu `7`). Typ: 32 bitový float
+- `damage` poškodenie náboja (`7` pre `BombBullet` pri výbuchu). Typ: 32 bitový float
 - `bullet_type` typ náboja (`1` = `BasicBullet`, `2` = `BombBullet`). Typ: int
 - `team_id` id tímu, ktorý tento náboj vystrelil. Typ: int
 
