@@ -22,7 +22,7 @@ Game::Game(const vector<BotName> &bot_names, const Map& map, int turn_limit, int
 
         std::cerr << "Seed: " << seed << "\n";
 
-        auto rng = std::default_random_engine {(unsigned long)seed};
+        auto rng = std::default_random_engine {static_cast<std::default_random_engine::result_type>(seed)};
 
         auto bot_names_cp = bot_names;
 
