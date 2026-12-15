@@ -1,0 +1,21 @@
+[package]
+name = "player"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "proboj"
+path = "src/proboj/mod.rs"
+
+[[bin]]
+name = "player"
+path = "src/main.rs"
+
+[features]
+disable-debug-draw = []
+
+[dependencies]
+rand = "0.9"
+
+[lints.clippy]
+print_stdout = "warn"
