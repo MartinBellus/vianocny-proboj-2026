@@ -51,8 +51,8 @@ class Bullet {
     float get_speed() const { return speed; }
 
     /// @brief Get number of remaining turns the bullet will fly
-    float get_lifetime() const { return remaining_turns; }
-    
+    unsigned get_lifetime() const { return remaining_turns; }
+
     /// @brief Check whether the bullet is still flying
     virtual bool is_alive() const { return alive; }
 
@@ -97,7 +97,7 @@ class Bullet {
        const Point target;
        std::set<BotID> ignored_bots; // owning bot and bots that were already hit
        const BulletID bullet_id;
-        unsigned remaining_turns;
+       unsigned remaining_turns;
        bool alive;
 
        static unsigned id_counter;

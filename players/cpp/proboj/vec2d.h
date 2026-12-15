@@ -49,7 +49,8 @@ struct Vec2D{
         return std::sqrt(x*x + y*y);
     }
     Vec2D normalize() const{
-        return *this / length();
+        float len = length();
+        return len > 0.0f ? *this / len : Vec2D(0.0f, 0.0f);
     }
     Point get_square() const{
         return Point((int) round(x), (int) round(y));

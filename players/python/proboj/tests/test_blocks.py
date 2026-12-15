@@ -5,6 +5,7 @@ from proboj.communication.blocks import MapBlock, MyBotBlock, \
     VisibleBulletsBlock, PingsBlock, SpawnInfoBlock, ZonesBlock, \
     VisibleBotsBlock
 from proboj.communication import ParseError
+from proboj.static import BOT_CLASS_STATS
 from proboj.types import Tile, Point, Bullet, Ping, SpawnPoint, Zone, Bot, Vec2D, BotClass, BulletType, BotClassStats
 
 
@@ -69,7 +70,7 @@ class TestMyBotBlock(unittest.TestCase):
         self.assertEqual(block.hp, 50)
         self.assertEqual(block.remaining_shoot_cooldown, 10)
 
-    def test_ok(self):
+    def test_unknown_class(self):
         data = io.StringIO("\n".join(["0 1 6 3", "50", "10"]))
 
         block = MyBotBlock()
@@ -167,6 +168,18 @@ class TestVisibleBotsBlocks(unittest.TestCase):
     def test_ok(self):
         input_data = [
             "0 1 2 3",
+        ]
+
+        block = VisibleBotsBlock()
+        block.read(len(input_data), io.StringIO("\n".join(input_data)))
+
+        self.assertEqual(len(block.bots), len(input_data))
+        self.assertEqual(block.bots[0], Bot(
+            Point(0, 1), BotClass.HEALER_BOT, 3, BOT_CLASS_STATS[BotClass.HEALER_BOT]))
+
+    def test_unknown_class(self):
+        input_data = [
+            "0 1 99 3",
         ]
 
         block = VisibleBotsBlock()

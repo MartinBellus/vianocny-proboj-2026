@@ -1,12 +1,13 @@
 #include "point.h"
-#include<math.h>
+#include <cmath>
+#include <cstdlib>
 
 using namespace std;
 
 Point::Point(int x,int y) : x(x), y(y) {}
 
 long long Point::dist2() const{
-    return x*x + y*y;
+    return (long long)x * x + (long long)y * y;
 }
 
 double Point::euclidean_dist() const{
@@ -14,7 +15,7 @@ double Point::euclidean_dist() const{
 }
 
 unsigned Point::manhattan_dist() const{
-    return abs(x) + abs(y);
+    return static_cast<unsigned>(std::llabs((long long)x) + std::llabs((long long)y));
 }
 
 Point Point::ort() const{
@@ -42,14 +43,6 @@ ostream& operator<<(ostream &os, const Point& a){
     return os;
 }
 
-int dot(const Point& lhs, const Point& rhs){
-    return lhs.x*rhs.x + lhs.y*rhs.y;
-}
-
-int gcd(int a,int b){
-    if(a < b)
-        swap(a,b);
-    if(b == 0)
-        return a;
-    return gcd(b, a%b);
+long long dot(const Point& lhs, const Point& rhs){
+    return (long long)lhs.x * rhs.x + (long long)lhs.y * rhs.y;
 }

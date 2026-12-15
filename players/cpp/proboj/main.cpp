@@ -10,18 +10,23 @@
 int main(){
     Bot bot;
     World world;
-    while(1){
+    while(true){
         std::string tp;
         int turn_id;
-        if(!(std::cin >> tp >> turn_id)){
-            std::cerr << "Unexpected line " << tp << " " << turn_id << std::endl;
-            return 1;    
+        if(!(std::cin >> tp)){
+            return 0;
         }
-        if (tp.compare("INIT") == 0){
+        if(!(std::cin >> turn_id)){
+            std::cerr << "Unexpected line " << tp << std::endl;
+            return 1;
+        }
+        if (tp == "INIT"){
             process_init(bot, world, turn_id);
-        }
-        if (tp.compare("TURN") == 0){
+        } else if (tp == "TURN"){
             process_turn(bot, world, turn_id);
+        } else {
+            std::cerr << "Unexpected round type " << tp << std::endl;
+            return 1;
         }
     }
 }

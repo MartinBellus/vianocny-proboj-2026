@@ -4,9 +4,9 @@
 #include<compare>
 
 struct Point{
-    int x, y;
+    int x = 0, y = 0;
     Point(int ,int);
-    Point(){};
+    Point() = default;
     long long dist2() const;
     double euclidean_dist() const;
     unsigned manhattan_dist() const;
@@ -34,4 +34,4 @@ namespace std {
 /// @param lhs 
 /// @param rhs 
 /// @return Dot product of `lhs` and `rhs`
-int dot(const Point&, const Point&);
+long long dot(const Point&, const Point&);

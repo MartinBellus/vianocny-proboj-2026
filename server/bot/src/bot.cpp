@@ -97,6 +97,8 @@ std::vector<Bullet *> Bot::get_visible_bullets(const Map &map, const std::set<Bu
     std::vector<Bullet *> result;
 
     for (auto i: bullets) {
+        if (!i->is_alive()) continue;
+
         auto bullet_position = i->get_square();
 
         if((position-bullet_position).euclidean_dist() > vision_range) continue;

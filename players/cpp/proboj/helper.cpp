@@ -1,151 +1,115 @@
 #include "helper.h"
+#include <cstdlib>
+#include <limits>
 #include <numeric>
+#include <utility>
 
-bool ray_cast(const Point& start, const Point& end, const Map& map, std::function<bool(const Point&, const Map&)> isBlocking){
-    int dx = (end - start).x, dy = (end - start).y;
-    Point norm = Point(dx, dy).ort();
-
-    if((dx == 0 && dy == 0) || isBlocking(start, map))
-        return start == end;
-
-    int _gcd = std::gcd(dx, dy);
-    int skip_mod = 1<<30, base_dx = abs(dx)/_gcd, base_dy = abs(dy)/_gcd;
-    int period = base_dx + base_dy;
-    if(base_dx%2 && base_dy%2)
-        skip_mod = (base_dx + base_dy)/2;
-
-    std::vector<Point> dir;
-
-    if(dx != 0)
-        dir.push_back({dx/abs(dx), 0});
-    if(dy != 0)
-        dir.push_back({0, dy/abs(dy)});
-
-    Point cur(0,0) ;
-    int step = 0;
-    while(cur != end-start){
-        step++;
-        int mn = 1<<30;
-        Point nxt;
-        for(Point d : dir){
-            int dt = abs(dot(norm, cur + d));
-            if(dt < mn){
-                mn = dt;
-                nxt = cur + d;
-            }
-        }
-
-        cur = nxt;
-
-        if(step%period != skip_mod && isBlocking(cur + start, map))
-            break;
-    }
-    return cur + start == end;
-}
-
-std::vector<Point> get_squares(const Point& start, const Point& end){
-    int dx = (end - start).x, dy = (end - start).y;
-    Point norm = Point(dx, dy).ort();
-
-    if(dx == 0 && dy == 0)
-        return {start};
-
-    int _gcd = std::gcd(dx, dy);
-    int skip_mod = 1<<30, base_dx = abs(dx)/_gcd, base_dy = abs(dy)/_gcd;
-    int period = base_dx + base_dy;
-    if(base_dx%2 && base_dy%2)
-        skip_mod = (base_dx + base_dy)/2;
-
-    std::vector<Point> dir;
-
-    if(dx != 0)
-        dir.push_back({dx/abs(dx), 0});
-    if(dy != 0)
-        dir.push_back({0, dy/abs(dy)});
-
-    Point cur(0,0) ;
-    int step = 0;
-    std::vector<Point> ret{start};
-    while(cur != end-start){
-        step++;
-        int mn = 1<<30;
-        Point nxt;
-        for(Point d : dir){
-            int dt = abs(dot(norm, cur + d));
-            if(dt < mn){
-                mn = dt;
-                nxt = cur + d;
-            }
-        }
-
-        cur = nxt;
-
-        if(step%period != skip_mod)
-            ret.push_back(cur + start);
-    }
-    return ret;
-}
-
-std::vector<Point> get_hit_squares(const Bullet& bullet, const Map& map){
-    Point reduced_dir = bullet.reduced_direction;
-    Point current = bullet.position.get_square();
-    Point offset = bullet.target;
-    Point last = (bullet.position + bullet.direction).get_square();
-    int dx = reduced_dir.x, dy = reduced_dir.y;
-    Point norm = reduced_dir.ort();
-
-    if(!map.is_inside(current))
-        return {};
-    if((dx == 0 && dy == 0) || map.blocks_bullets(current))
+namespace {
+std::vector<Point> march(const Point& current, const Point& last,
+                         const Point& offset, long long dx, long long dy,
+                         const std::function<bool(const Point&)>& isBlocked) {
+    if ((dx == 0 && dy == 0) || isBlocked(current)) {
         return {current};
+    }
 
     std::vector<Point> dir;
+    if (dx != 0) dir.push_back({dx > 0 ? 1 : -1, 0});
+    if (dy != 0) dir.push_back({0, dy > 0 ? 1 : -1});
 
-    if(dx != 0)
-        dir.push_back({dx/abs(dx), 0});
-    if(dy != 0)
-        dir.push_back({0, dy/abs(dy)});
+    long long abs_dx = std::llabs(dx);
+    long long abs_dy = std::llabs(dy);
 
-    dx = abs(dx);
-    dy = abs(dy);
+    long long period = abs_dx + abs_dy;
+    long long skip_mod = std::numeric_limits<long long>::max();
+    if (abs_dx % 2 != 0 && abs_dy % 2 != 0) {
+        skip_mod = period / 2;
+    }
 
-    int skip_mod = 1<<30;
-    int period = dx + dy;
-    if(dx%2 && dy%2)
-        skip_mod = (dx + dy)/2;
+    long long cx = (long long)current.x - offset.x;
+    long long cy = (long long)current.y - offset.y;
+    long long tx = (long long)last.x - offset.x;
+    long long ty = (long long)last.y - offset.y;
 
-    Point cur = current - offset;
-    std::vector<Point> ret{current}; 
-    int step = cur.manhattan_dist()%period;
+    long long step = (std::llabs(cx) + std::llabs(cy)) % period;
+    if (cx * dx + cy * dy < 0) {
+        step = (period - step) % period;
+    }
 
-    if(dot(cur, reduced_dir) < 0)
-        step = period - step;
+    long long max_steps = std::llabs((long long)last.x - current.x) +
+                          std::llabs((long long)last.y - current.y);
+    long long steps_taken = 0;
 
-    while(cur != last - offset){
+    std::vector<Point> ret{current};
+    while ((cx != tx || cy != ty) && steps_taken < max_steps) {
         step++;
-        int mn = 1<<30;
-        Point nxt;
-        for(Point d : dir){
-            int dt = abs(dot(norm, cur + d));
-            if(dt < mn){
+        steps_taken++;
+        long long mn = std::numeric_limits<long long>::max();
+        long long nx = cx + dir[0].x;
+        long long ny = cy + dir[0].y;
+        for (Point d : dir) {
+            long long cand_x = cx + d.x;
+            long long cand_y = cy + d.y;
+            long long dt = std::llabs(dy * cand_x - dx * cand_y);
+            if (dt < mn) {
                 mn = dt;
-                nxt = cur + d;
+                nx = cand_x;
+                ny = cand_y;
             }
         }
 
-        cur = nxt;
+        cx = nx;
+        cy = ny;
 
-        if(step%period != skip_mod){
-            ret.push_back(cur + offset);
-            if (!map.is_inside(cur+offset) || map.blocks_bullets(cur + offset))
-                break;
+        if (step % period != skip_mod) {
+            Point pt(static_cast<int>(cx + offset.x),
+                     static_cast<int>(cy + offset.y));
+            ret.push_back(pt);
+            if (isBlocked(pt)) break;
         }
-
     }
     return ret;
 }
 
+std::pair<long long, long long> reduced_dir(const Point& start,
+                                            const Point& end) {
+    long long dx = (long long)end.x - start.x;
+    long long dy = (long long)end.y - start.y;
+    long long g = std::gcd(std::llabs(dx), std::llabs(dy));
+    if (g == 0) return {0, 0};
+    return {dx / g, dy / g};
+}
+}  // namespace
 
-bool World::is_visible(const Point& position) const{
-    return ray_cast(my_bot.position, position, map, [](const Point& p, const Map& m){return m.blocks_vision(p); });
+bool ray_cast(const Point& start, const Point& end, const Map& map,
+              std::function<bool(const Point&, const Map&)> isBlocking) {
+    auto [dx, dy] = reduced_dir(start, end);
+    auto squares =
+        march(start, end, start, dx, dy,
+              [&](const Point& p) { return isBlocking(p, map); });
+    return !squares.empty() && squares.back() == end;
+}
+
+std::vector<Point> get_squares(const Point& start, const Point& end) {
+    auto [dx, dy] = reduced_dir(start, end);
+    return march(start, end, start, dx, dy, [](const Point&) { return false; });
+}
+
+std::vector<Point> get_hit_squares(const Bullet& bullet, const Map& map) {
+    Point current = bullet.position.get_square();
+    if (!map.is_inside(current)) return {};
+
+    Point last = (bullet.position + bullet.direction).get_square();
+    return march(current, last, bullet.target, bullet.reduced_direction.x,
+                 bullet.reduced_direction.y,
+                 [&](const Point& p) { return map.blocks_bullets(p); });
+}
+
+bool World::is_visible(const Point& position) const {
+    long long range = my_bot.stats.vision_range;
+    auto dist2 = (position - my_bot.position).dist2();
+    if (dist2 > range * range) return false;
+    return ray_cast(my_bot.position, position, map,
+                    [](const Point& p, const Map& m) {
+                        return m.blocks_vision(p);
+                    });
 }

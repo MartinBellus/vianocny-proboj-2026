@@ -38,7 +38,6 @@ enum class BotClass : unsigned {
     HealerBot = 2,
     BomberBot = 3,
     MinerBot = 4,
-    PLACEHOLDER4,
     MAX
 };
 
@@ -79,7 +78,7 @@ struct Map {
     }
 
     bool conceals_bots(const Point& pos) const {
-        return !is_inside(pos) ||
+        return is_inside(pos) &&
                (tile_properties.at(get_field(pos)) & Properties::CONCEALS_BOTS);
     }
 
@@ -96,7 +95,8 @@ struct Map {
     bool is_walkable(const Point& position, int bot_width,
                      int bot_length) const {
         Point left_top = position - Point(bot_width / 2, bot_length / 2);
-        Point right_bottom = position + Point(bot_width / 2, bot_length / 2);
+        Point right_bottom =
+            position + Point((bot_width - 1) / 2, (bot_length - 1) / 2);
 
         if (!is_inside(left_top) || !is_inside(right_bottom)) return false;
 
@@ -141,12 +141,12 @@ struct BotClassStats {
 /// @param hp zivoty bota
 /// @param shoot_cooldown cas do dalsieho mozneho vystrelu
 struct MyBot {
-    BotClass bot_class;
-    BotClassStats stats;
-    int team_id;
+    BotClass bot_class = BotClass::ShooterBot;
+    BotClassStats stats{};
+    int team_id = 0;
     Point position;
-    int hp;
-    int shoot_cooldown;
+    int hp = 0;
+    int shoot_cooldown = 0;
 
     MyBot(BotClass bot_class, int team_id, Point position, int hp,
           int shoot_cooldown)
@@ -156,7 +156,7 @@ struct MyBot {
           hp(hp),
           shoot_cooldown(shoot_cooldown) {}
 
-    MyBot() {}
+    MyBot() = default;
 };
 
 /// @brief struct reprezentujuci zvyznych botov na mape
@@ -165,22 +165,19 @@ struct MyBot {
 /// @param team_id ID tymu ineho bota
 struct OtherBot {
     Point position;
-    BotClass bot_class;
-    BotClassStats stats;
-    int team_id;
+    BotClass bot_class = BotClass::ShooterBot;
+    BotClassStats stats{};
+    int team_id = 0;
 
     OtherBot(Point position, BotClass bot_class, int team_id)
         : position(position), bot_class(bot_class), team_id(team_id) {}
 
-    OtherBot() {}
+    OtherBot() = default;
 };
 
 enum class BulletClass : unsigned {
     BasicBullet = 1,
     BombBullet = 2,
-    PLACEHOLDE2,
-    PLACEHOLDE3,
-    PLACEHOLDE4,
     MAX
 };
 
@@ -282,8 +279,8 @@ struct Zone {
 struct World {
     Map map;
     MyBot my_bot;
-    int my_bot_id;
-    int my_team_id;
+    int my_bot_id = 0;
+    int my_team_id = 0;
     std::vector<OtherBot> visible_bots;
     std::vector<Bullet> visible_bullets;
     std::vector<Ping> pings;
@@ -306,35 +303,28 @@ struct World {
 
         if (!map.is_walkable(position, my_width, my_length)) return false;
 
-        std::set<Point> blocked;
+        Point my_lt = position - Point(my_width / 2, my_length / 2);
+        Point my_rb =
+            position + Point((my_width - 1) / 2, (my_length - 1) / 2);
 
-        for (auto bot : visible_bots) {
+        for (const auto& bot : visible_bots) {
             if (bot.position == my_position) continue;
 
-            BotClassStats stats = bot.stats;
-            Point left_top =
-                bot.position - Point(stats.width / 2, stats.height / 2);
-            Point right_bottom =
-                bot.position + Point(stats.width / 2, stats.height / 2);
+            Point lt =
+                bot.position - Point(bot.stats.width / 2, bot.stats.height / 2);
+            Point rb =
+                bot.position +
+                Point((bot.stats.width - 1) / 2, (bot.stats.height - 1) / 2);
 
-            for (int x = left_top.x; x <= right_bottom.x; x++) {
-                for (int y = left_top.y; y <= right_bottom.y; y++) {
-                    blocked.insert(Point(x, y));
-                }
-            }
-        }
-        Point left_top = position - Point(my_width / 2, my_length / 2);
-        Point right_bottom = position + Point(my_width / 2, my_length / 2);
-
-        for (int x = left_top.x; x <= right_bottom.x; x++) {
-            for (int y = left_top.y; y <= right_bottom.y; y++) {
-                if (blocked.find(Point(x, y)) != blocked.end()) return false;
+            if (my_lt.x <= rb.x && my_rb.x >= lt.x && my_lt.y <= rb.y &&
+                my_rb.y >= lt.y) {
+                return false;
             }
         }
         return true;
     }
 
-    World() {}
+    World() = default;
 };
 
 /// @brief pomocna struct na nacitanie initu

@@ -41,9 +41,19 @@ void push_debug_line(float x1, float y1, float x2, float y2, uint32_t color) {
 #endif
 
 template<typename T>
-bool check(int member){
-    return member >= 0 && member < static_cast<int>(T::MAX);
+bool check(int member, int min_val = 0){
+    return member >= min_val && member < static_cast<int>(T::MAX);
+}
 
+void skip_block(int lines){
+    std::string dummy;
+    std::getline(std::cin, dummy);
+    for(int i = 0; i < lines; i++){
+        if(!std::getline(std::cin, dummy)){
+            std::cerr << "Unexpected EOF while skipping unknown block\n";
+            exit(1);
+        }
+    }
 }
 
 /// @brief funkcia na nacitanie mapy
@@ -85,6 +95,10 @@ Map read_map(int lines){
 /// @param lines pocet riadkov
 /// @return instanciu MyBot
 MyBot read_my_bot(int lines){
+    if (lines != 3){
+        std::cerr << "Invalid MY_BOT block size\n";
+        exit(6);
+    }
     int x, y;
     int class_id, team_id, hp, shoot_cooldown;
     if (!(std::cin >> x >> y >> class_id >> team_id >> hp >> shoot_cooldown)){
@@ -92,28 +106,13 @@ MyBot read_my_bot(int lines){
         exit(6);
     }
     Point position(x ,y);
-    if (!check<BotClass>(class_id)){
+    if (!check<BotClass>(class_id, 1)){
         std::cerr << "Illegal bot class\n";
         exit(7);
     }
     MyBot mybot(static_cast<BotClass>(class_id), team_id, position, hp, shoot_cooldown);
     mybot.stats = get_stats(mybot.bot_class);
     return mybot;
-}
-
-/// @brief precita viditelne body
-/// @param lines pocet riadkov, ktore treba precitat
-/// @return set Point-ov
-std::unordered_set<Point> read_visible_positions(int lines){
-    std::unordered_set<Point> res;
-    for(int i = 0; i < lines; i++){
-        int x, y;
-        if (!(std::cin >> x >> y)){
-            std::cerr << "Missing position arguments\n";
-        }
-        res.insert(Point(x, y));
-    }
-    return res;
 }
 
 /// @brief funkcia, ktora precita info o ostatnych botoch
@@ -128,7 +127,7 @@ std::vector<OtherBot> read_bots(int lines){
             std::cerr << "Invalid OtherBot arguments\n";
             exit(9);
         }
-        if (!check<BotClass>(class_id)){
+        if (!check<BotClass>(class_id, 1)){
             std::cerr << "Invalid bot class id\n";
             exit(10);
         }
@@ -151,7 +150,7 @@ std::vector<Bullet> read_bullets(int lines){
                 std::cerr << "Something went wrong\n";
                 exit(11);
             }
-        if (!check<BulletClass>(bullet_type)){
+        if (!check<BulletClass>(bullet_type, 1)){
             std::cerr << "Illegal bullet type\n";
             exit(12);
         }
@@ -238,8 +237,7 @@ INIT parse_init(){
         } else if (!s.compare("ZONES")){
             init.zones = read_zones(lines);
         } else {
-            std::cerr << "Wrong Init argument\n";
-            exit(17);
+            skip_block(lines);
         }
     }
     return init;
@@ -250,9 +248,7 @@ INIT parse_init(){
 /// @param world svet
 /// @param turn cislo tahu
 void process_init(Bot &bot, World &world, int turn){
-    std::cerr << "Init start" << std::endl;
     INIT init = parse_init();
-    std::cerr << "Init end" << std::endl;
     if (init.map.has_value()) {
         world.map = std::move(init.map.value());
     }
@@ -273,7 +269,7 @@ void process_init(Bot &bot, World &world, int turn){
 /// @brief nacitanie stavu v danom tahu
 /// @param world world
 /// @param turn_number cislo tahu 
-void parse_turn(World &world, int turn_id){
+void parse_turn(World &world){
     while(1){
         std::string s;
         int lines;
@@ -296,8 +292,7 @@ void parse_turn(World &world, int turn_id){
         } else if (!s.compare("ZONES")){
             world.zones = read_zones(lines);
         } else {
-            std::cerr << "Illegal argument when reading turn\n";
-            exit(18);
+            skip_block(lines);
         }
     }
 }
@@ -307,7 +302,7 @@ void parse_turn(World &world, int turn_id){
 /// @param world 
 /// @param turn_id 
 void process_turn(Bot& bot, World& world, int turn_id){
-    parse_turn(world, turn_id);
+    parse_turn(world);
 #ifdef ENABLE_DEBUG_DRAW
     proboj_detail::clear_debug_draws();
 #endif
