@@ -1,5 +1,5 @@
 from proboj.types import Map, MyBot, Point, Bullet, Ping, SpawnPoint, Zone, Bot, TileAttribute
-from proboj.helper import ray_cast
+from proboj.helper import fov, ray_cast
 from typing import Optional
 
 
@@ -69,10 +69,22 @@ class World:
         """
         Checks if a player can see a tile
         """
-        my_pos = self.my_bot.position
-        if (position - my_pos).euclidean_dist() > self.my_bot.stats.vision_range:
-            return False
-        
-        is_free = ray_cast(my_pos, position, self.map, lambda p, m : m.get_attributes(p) & TileAttribute.BLOCKS_VISION)
+        return ray_cast(
+            self.my_bot.position,
+            position,
+            self.map,
+            TileAttribute.BLOCKS_VISION,
+            max_range=self.my_bot.stats.vision_range,
+        )
 
-        return is_free
+    def get_visible(self, in_bounds_only: bool = True) -> list[Point]:
+        """
+        Returns all tiles visible to my bot within its vision range.
+        """
+        return fov(
+            self.my_bot.position,
+            self.my_bot.stats.vision_range,
+            self.map,
+            TileAttribute.BLOCKS_VISION,
+            in_bounds_only=in_bounds_only,
+        )

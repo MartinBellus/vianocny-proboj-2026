@@ -262,6 +262,15 @@ class Map:
         self.width = width
         self.height = height
         self.data = data
+        self._attr_bytes = self._build_attr_bytes()
+
+    def _build_attr_bytes(self) -> bytes:
+        attrs = TILE_ATTRIBUTES
+        return bytes(attrs[tile] for row in self.data for tile in row)
+
+    def rebuild_cache(self) -> None:
+        """Rebuild the flat tile attribute cache after mutating `data`."""
+        self._attr_bytes = self._build_attr_bytes()
 
     def __getitem__(self, item) -> Union[list[Tile], Tile]:
         if isinstance(item, int):
@@ -280,12 +289,32 @@ class Map:
             return self.data[item.y][item.x]
 
         raise TypeError(f"Cannot index map with: {item}")
-    
+
     def get_attributes(self, point: Point):
         return TILE_ATTRIBUTES[self[point]]
-    
+
     def is_inside(self, position: Point):
         return 0 <= position.x < self.width and 0 <= position.y < self.height
+
+    def blocks_vision(self, point: Point) -> bool:
+        if not self.is_inside(point):
+            return True
+        return bool(self._attr_bytes[point.y * self.width + point.x] & TileAttribute.BLOCKS_VISION)
+
+    def blocks_movement(self, point: Point) -> bool:
+        if not self.is_inside(point):
+            return True
+        return bool(self._attr_bytes[point.y * self.width + point.x] & TileAttribute.BLOCKS_MOVEMENT)
+
+    def blocks_bullets(self, point: Point) -> bool:
+        if not self.is_inside(point):
+            return True
+        return bool(self._attr_bytes[point.y * self.width + point.x] & TileAttribute.BLOCKS_BULLETS)
+
+    def conceals_bots(self, point: Point) -> bool:
+        if not self.is_inside(point):
+            return False
+        return bool(self._attr_bytes[point.y * self.width + point.x] & TileAttribute.CONCEAL_BOTS)
 
     def is_walkable(self, position: Point, bot_width: int, bot_height: int):
         """
