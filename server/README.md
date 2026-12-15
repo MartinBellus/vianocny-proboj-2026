@@ -27,9 +27,11 @@ Ak je prvý riadok vstupu `TURN #kolo`, tak váš klient má spraviť ťah. Za t
 Správa obsahuje bloky My Bot, Visible Bots, Visible Bullets a Pings. (v tomto poradí ale nespoliehajte sa na to radšej, nejaké bloky asi pribudnú).
 
 Server od vás očakáva niekoľko riadkov, ktoré popisujú, aké akcie váš client chce vykonať. Ak sa na výstupe nachádza nejaká akcia viac krát, tak sa vykoná **len prvá**. Tieto akcie sú 3:
-- `MOVE x y` bot sa chce poknúť na políčko so súradnicami `x y`
+- `MOVE x y` bot sa chce pohnúť na políčko so súradnicami `x y`
 - `SHOOT x y` bot chce vystreliť na políčko so súradnicami `x y`
-- `PING x y value` bot chce pridať ping s hodnotou `value` na políčko so súradnicami `x y`
+- `PING x y value` bot chce pridať ping s hodnotou `value` (`0` až `4`) na políčko so súradnicami `x y`
+
+*(Ak je server skompilovaný lokálne s `-DENABLE_DEBUG_DRAW`, akceptuje aj riadky `DEBUG_DOT x y [color]` a `DEBUG_LINE x1 y1 x2 y2 [color]`.)*
 
 ### Bloky
 
@@ -45,101 +47,144 @@ Header `MAP #počet_riadkov`. Nasleduje riadok `width height`, ktorý špecifiku
 
 #### My bot
 
-Header `MY_BOT 3`. Nasledujú 3 riadky. Na prvom sa nachádzajú hodnoty `x y class_id team_id` reprezentujúce polohu, botovu classu a id jeho tímu. Na ďalšom riadku je jedno číslo `hp`, aktuálny počet životov bota. Na poslenom je `shoot_cooldown`, teda čas (v počte kôl), v ktorom nemôže strieľať.
+Header `MY_BOT 3`. Nasledujú 3 riadky. Na prvom sa nachádzajú hodnoty `x y class_id team_id` reprezentujúce polohu, botovu classu a id jeho tímu. Na ďalšom riadku je jedno číslo `hp`, aktuálny počet životov bota. Na poslednom je `shoot_cooldown`, teda čas (v počte kôl), v ktorom nemôže strieľať.
 
 #### Visible points
-% Nepoužíva sa
+
+*(Nepoužíva sa)*
 
 Header `VISIBLE_POINTS #počet_riadkov`. Nasleduje `#počet_riadkov` riadkov, na každom z nich je dvojica čísel `x y`, teda súradnice políčka, kam client dovidí.
 
 #### Visible bots
 
-Header `VISIBLE_BOTS #počet_riadkov`. Nasleduje `#počet_riadkov` riadkov, na každom z nich je štvorica čísel `x y class_id team_id`, teda súradadnice, class_id a team_id bota, na ktorého client dovidí.
+Header `VISIBLE_BOTS #počet_riadkov`. Nasleduje `#počet_riadkov` riadkov, na každom z nich je štvorica čísel `x y class_id team_id`, teda súradnice, class_id a team_id bota, na ktorého client dovidí.
 
 #### Visible bullets
 
-Header `VISIBLE_BULLETS #počet_riadkov`. Nasleduje `#počet_riadkov` riadkov, každý z nich reprezentuje jeden náboj, na ktorý client dovidí. Náboj je reprezentovaný 9 číslami `cur_x cur_y dir_x dir_y target_x target_y speed ttl damage bullet_type team_id`.
-- `cur_x cur_y` súradnice, na ktorých sa náboj aktuálne nachádza. Typ: 32 bitový float.
-- `dir_x dir_y` rozdiel `source - target` v základnom tvare (teda `gcd(dir_x, dir_y) = 1`), potrebné na výpočet dráhy náboja. Typ: int
+Header `VISIBLE_BULLETS #počet_riadkov`. Nasleduje `#počet_riadkov` riadkov, každý z nich reprezentuje jeden živý náboj, na ktorý client dovidí. Náboj je reprezentovaný 11 číslami `cur_x cur_y dir_x dir_y target_x target_y speed ttl damage bullet_type team_id`.
+- `cur_x cur_y` súradnice, na ktorých sa náboj aktuálne nachádza. Typ: 32 bitový float
+- `dir_x dir_y` rozdiel `target - source` v základnom tvare (teda `gcd(|dir_x|, |dir_y|) = 1`), potrebné na výpočet dráhy náboja. Typ: int
 - `target_x target_y` políčko, na ktoré bol náboj pôvodne vystrelený, potrebné na výpočet dráhy náboja. Náboj toto políčko môže aj preletieť. Typ: int
 - `speed` počet políčok, ktoré prejde náboj za jedno kolo. Typ: 32 bitový float
-- `ttl` ticks to live, počet tickov, ktoré ešte bude tento náboj existovať.
-- `damage` Typ: 32 bitový float
-- `bullet_type` typ náboja
-- `team_id` id tímu, ktorý tento náboj vystrelil
+- `ttl` ticks to live, počet tickov, ktoré ešte bude tento náboj existovať. Typ: unsigned int
+- `damage` poškodenie náboja (pre `BombBullet` počas letu je `0`, pri výbuchu `7`). Typ: 32 bitový float
+- `bullet_type` typ náboja (`1` = `BasicBullet`, `2` = `BombBullet`). Typ: int
+- `team_id` id tímu, ktorý tento náboj vystrelil. Typ: int
 
 #### Pings
 
-Header `PINGS #počet_riadkov`. Nasleduje `#počet_riadkov` riadkov, na každom z nich je štvorica čísel `x y value bot_id`, teda na políčko so súradnicami `x y` v minulom kole pridal bot `bot_id` z vášho týmu číslo `value`.
+Header `PINGS #počet_riadkov`. Nasleduje `#počet_riadkov` riadkov, na každom z nich je štvorica čísel `x y value bot_id`, teda na políčko so súradnicami `x y` v minulom kole pridal bot `bot_id` z vášho tímu číslo `value`.
 
 #### Spawn info
 
-Header `SPAWN_INFO #počet_riadkov`. Nasleduje riadok na ktorom sú 2 čísla `bot_id team_id`, `bot_id` reprezentuje poradové číslo bota v tíme (teda 0 až 4) a `team_id` je unikátne číslo určené tímu vášho clienta. Na zvyšných riadkoch sú informácie o spawn pointoch vo forme `x y team_id`, teda na políčku so súradnicami `x y` sa spawnuje bot týmu `team_id`.
+Header `SPAWN_INFO #počet_riadkov`. Nasleduje riadok na ktorom sú 2 čísla `bot_id team_id`, `bot_id` reprezentuje poradové číslo bota v tíme (teda `0` až `2` pri 3 botoch v tíme) a `team_id` je unikátne číslo určené tímu vášho clienta. Na zvyšných riadkoch sú informácie o spawn pointoch vo forme `x y team_id`, teda na políčku so súradnicami `x y` sa spawnuje bot tímu `team_id`.
 
 #### Zones
 
-Header `ZONES #počet_riadkov`. Nasleduje `#počet_riadkov` riadkov, na každom z nich sú štyri čisla `x y radius score`, teda táto zóna má stred políčko so súradnicami `x y` má polomer `radius` a dáva `score` bodov.
+Header `ZONES #počet_riadkov`. Nasleduje `#počet_riadkov` riadkov, na každom z nich sú štyri čísla `x y radius score`, teda táto zóna má stred políčko so súradnicami `x y`, má polomer `radius` a dáva `score` bodov.
 
 ## Server -> Observer
 
-Observer dostáva pred začiatkom hry a na konci každého kola stav hry reprezentovaný ako json dict. Formát správy pred začiatkom a po kole sa líši len v tom, že niektoré polia sú `null`.
+Observer dostáva pred začiatkom hry (init správa) a na konci každého kola (turn správa) stav hry reprezentovaný ako jeden JSON objekt na riadok.
 
-Štruktúra každej správy:
+Štruktúra init správy (pred začiatkom hry):
 ```json
 {
-    "turn" : int,
-    "map" : {
-        "width" : int,
-        "height" : int,
-        "tiles" : [
-            {
-                "type" : int
-            }
-            ...
+    "turn": 0,
+    "map": {
+        "width": int,
+        "height": int,
+        "tiles": [
+            [
+                { "type": int },
+                ...
             ],
-        "bots" : [
-            {
-                "name" : string,
-                "class" : string,
-                "position" : [int x, int y],
-                "health" : int,
-                "width" : int,
-                "length" : int,
-                "vision_range" : int,
-                "shoot_cooldown" : int
-            }
-            ...
-            ],
-        "bullets" : [
-            {
-                "position" : [float x, float y],
-                "direction" : [float x, float y],
-                "owner" : int,
-                "id" : int
-            }
-            ...
-        ],
-        "pings" : [
-            {
-                "position" : [int x, int y],
-                "vaule" : int,
-                "bot" : int,
-                "player" : int
-            }
-            ...
-        ],
-        "players" : [
-            {
-                "name" : str,
-                "score" : {
-                    "final_score" : int
-                }
-            },
             ...
         ]
-    }
+    },
+    "bots": [
+        {
+            "name": string,
+            "class": string,
+            "position": [int x, int y],
+            "health": int,
+            "width": int,
+            "length": int,
+            "vision_range": int,
+            "player": int,
+            "bot_id": int,
+            "shoot_cooldown": int
+        },
+        ...
+    ],
+    "bullets": null,
+    "pings": null,
+    "zones": [
+        {
+            "position": [int x, int y],
+            "radius": int
+        },
+        ...
+    ],
+    "scores": null
 }
 ```
+
+Štruktúra správy na konci každého kola:
+```json
+{
+    "turn": int,
+    "map": null,
+    "bots": [
+        {
+            "name": string,
+            "class": string,
+            "position": [int x, int y],
+            "health": int,
+            "width": int,
+            "length": int,
+            "vision_range": int,
+            "player": int,
+            "bot_id": int,
+            "shoot_cooldown": int
+        },
+        ...
+    ],
+    "bullets": [
+        {
+            "position": [float x, float y],
+            "direction": [float x, float y],
+            "owner": int,
+            "id": int,
+            "bot_id": int
+        },
+        ...
+    ],
+    "pings": [
+        {
+            "position": [int x, int y],
+            "value": int,
+            "bot": int,
+            "player": int
+        },
+        ...
+    ],
+    "players": [
+        {
+            "name": string,
+            "score": {
+                "final_score": int
+            }
+        },
+        ...
+    ],
+    "debug_draw": [
+        { "type": "dot", "pos": [float x, float y], "color": "#rrggbb", "bot": int, "player": int },
+        { "type": "line", "start": [float x1, float y1], "end": [float x2, float y2], "color": "#rrggbb", "bot": int, "player": int }
+    ]
+}
+```
+*(Pole `debug_draw` je prítomné len ak je server skompilovaný s `-DENABLE_DEBUG_DRAW`.)*
 
 # Server API
 

@@ -1,14 +1,10 @@
-# ksp-proboj-2024-jar
+# vianočný-proboj-2026
 
 # Čo je to Proboj a ako funguje? 
 
 Proboj, skratka pre progamátorský boj, je aktivita z KSP sústredení, kde hráči (vy) programujú vlastného bota, ktorý
 súťazí v predom pripravenej hre. K hre je taktiež pripravený template bota, ktorý zvláda komunikáciu so serverom a nejaké
-užitočné funkcie. Taktiež obsahuje veľmi jednoduchý príklad jednoduchého bota, ktorého môžete dalej upravovať.
-
-Počas nasledujúcich **dvoch** dní bude bežať proboj. Na stránke %TODO budete vedieť submitovať vášho bota. Tu sa tiež budú pravidelne odohrávať hry s ostatnými botmi. Za ne budete dostávať nejaké body, ale v 2. deň niekedy ráno sa zresetujú. Po konci sa zbehne veľmi vela hier s väčšou váhou ako tie odohrané doteraz.
-
-Na [discorde](https://discord.gg/gQbYEexx) budeme posielať pravidelné updaty o zmenách v proboji.
+užitočné funkcie. Taktiež obsahuje príklad jednoduchého bota, ktorého môžete dalej upravovať.
 
 ## Ciele
 
@@ -56,14 +52,12 @@ Počas jednej akcie hýbania sa stred daného bota môže presunúť na jedno zo
 
 ### Pripnúť k políčku štítok
 
-Toto je jediná forma komunikácie medzi vašimi botmi. Váš bot môže raz za kolo k ľubovoľnému políčku na mape pripísať nejaké číslo menšie ako **4** %TODO. Toto číslo uvidia v nasledujúcom kole **všetci** vaší boti, bez ohľadu na to, ako ďaleko od tohto bota alebo políčka sú.
+Toto je jediná forma komunikácie medzi vašimi botmi. Váš bot môže raz za kolo k ľubovoľnému políčku na mape pripísať nejaké číslo od **0** do **4**. Toto číslo uvidia v nasledujúcom kole **všetci** vaší boti, bez ohľadu na to, ako ďaleko od tohto bota alebo políčka sú.
 
 ### Vystreliť na ľubovoľné políčko na mape
 
 Každý bot dokáže zo svojho stredu vystreliť náboj, ktorý poletí po priamke priamo na cieľové políčko. Následne niekoľko ťahov musí prebíjať, teda nedokáže strieľať.
-Náboj sa postupne presúva po tejto polpriamke niekoľko ťahov (**ttl**), v každom ťahu prejde **speed** políčok. Ak sa v nejakom kole jeho trajektória pretína s botom, tak ho zasiahne. Ak niekedy narazí do **steny**, tak svoj let skončí.
-
-% obrazok bulletu
+Náboj sa postupne presúva po tejto polpriamke niekoľko ťahov (**ttl**), v každom ťahu prejde **speed** políčok. Ak sa v nejakom kole jeho trajektória pretína s botom, tak ho zasiahne (každého ale najviac raz). Ak niekedy narazí do **steny**, tak svoj let skončí.
 
 ## Herné mechaniky
 
