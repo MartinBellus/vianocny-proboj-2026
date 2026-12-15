@@ -1,19 +1,24 @@
 {
-  "server": "./server/server",
+  "server": "./server_linux",
   "game_root": "matches",
   "players": {
     "alpha": {
-      "command": "./players/python/player.py",
+      "command": "python ./players/python/player.py",
       "language": "py"
     },
     "bravo": {
-      "command": "./players/python/player.py",
-      "language": "py"
+      "command": "./players/cpp/player",
+      "language": "cpp"
+    },
+    "charlie": {
+      "command": "./players/rust/target/release/player",
+      "language": "rust"
     }
   },
   "timeout": {
     "py": 1,
-    "cpp": 0.5
+    "cpp": 0.5,
+    "rust": 0.5
   },
   "processes_per_player": 3,
   "disable_gzip": true

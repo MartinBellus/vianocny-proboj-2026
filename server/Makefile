@@ -1,24 +1,24 @@
 #program name
-PROGRAM=server
+PROGRAM ?= server
 #build file
-OBJDIR = build
+OBJDIR ?= build
 
 #c++ compiler
-CC = g++
+CXX = g++
 
 #add -DSHOW_PINGS_IN_OBSERVER if needed; build with `make local` or `make ENABLE_DEBUG_DRAW=1` for local debug draw
-CFLAGS = -std=c++23 -O3 -g3 -Wall -c -Wno-reorder -DSHOW_PINGS_IN_OBSERVER -static
+CXXFLAGS = -std=c++23 -O3 -g3 -Wall -c -Wno-reorder -DSHOW_PINGS_IN_OBSERVER $(EXTRA_CXXFLAGS)
 ifdef ENABLE_DEBUG_DRAW
-CFLAGS += -DENABLE_DEBUG_DRAW
+CXXFLAGS += -DENABLE_DEBUG_DRAW
 endif
-CSOURCES := $(wildcard **/src/*.cpp) $(wildcard *.cpp)
+CSOURCES := $(wildcard */src/*.cpp) $(wildcard *.cpp)
 COBJECTS := $(patsubst %.cpp,$(OBJDIR)/%.o,$(subst /src/,/,$(CSOURCES)))
 reverse =  $(subst /,/src/,$(patsubst $(OBJDIR)/%.o,%.cpp,$1))
 
 #linker
-LINKER = g++
-LFLAGS = 
-INCLUDE = $(addprefix -I, $(wildcard **/include))
+LINKER = $(CXX)
+LFLAGS ?=
+INCLUDE = $(addprefix -I, $(wildcard */include))
 
 
 # colors
@@ -42,18 +42,18 @@ local: clean
 
 $(PROGRAM): $(COBJECTS) $(NOBJECTS)
 	@$(LINKER) $(COBJECTS) $(NOBJECTS) -o $@ $(LFLAGS)
-	@echo -e $(Yellow)"Linking complete!"$(Color_Off)
+	@printf '%b\n' $(Yellow)"Linking complete!"$(Color_Off)
 
 
 .SECONDEXPANSION:
 
 $(COBJECTS): $$(call reverse,$$@)
 	@mkdir -p $(dir $@)
-	@echo -e $(Blue)"C++ compiling "$(Purple)$<$(Color_Off)
+	@printf '%b\n' $(Blue)"C++ compiling "$(Purple)$<$(Color_Off)
 
-	@$(CC) $(CFLAGS) $(INCLUDE) -c $< -o $@
-	@echo -e $(Blue)"C++ compiled "$(Purple)$<$(Blue)" successfully!"$(Color_Off)
+	@$(CXX) $(CXXFLAGS) $(INCLUDE) -c $< -o $@
+	@printf '%b\n' $(Blue)"C++ compiled "$(Purple)$<$(Blue)" successfully!"$(Color_Off)
 
 clean:
 	@rm -rf $(PROGRAM) $(OBJDIR)
-	@echo -e $(Cyan)"Cleaning Complete!"$(Color_Off)
+	@printf '%b\n' $(Cyan)"Cleaning Complete!"$(Color_Off)

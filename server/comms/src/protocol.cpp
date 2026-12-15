@@ -3,9 +3,19 @@
 using namespace std;
 using namespace runner;
 
+namespace {
+bool read_line(istream &in, string &line){
+    if(!getline(in, line))
+        return false;
+    if(!line.empty() && line.back() == '\r')
+        line.pop_back();
+    return true;
+}
+}
+
 data_stream runner::read(Status &s){
     string status;
-    getline(cin, status);
+    read_line(cin, status);
     if(status == "OK"){
         s = Status::Ok;
     }else if(status == "DIED"){
@@ -17,7 +27,7 @@ data_stream runner::read(Status &s){
     data_stream out;
     string tmp;
 
-    while(getline(cin, tmp) && tmp != dot){
+    while(read_line(cin, tmp) && tmp != dot){
         out << tmp << "\n";
     }
 

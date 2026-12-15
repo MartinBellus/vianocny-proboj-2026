@@ -10,41 +10,51 @@
 
 using namespace std;
 
-struct __attribute__((packed)) Header{
+struct Header{
     char magic[2];
     uint32_t size;
     uint32_t _;
     uint32_t offset;
 };
 
-struct __attribute__((packed)) int_Pixel{
-    uint8_t B, G, R;
-};
-
-template<typename T>
-union __attribute__((packed)) raw{
-    char c[sizeof(T)];
-    T s;
-};
-
-bool read_header(ifstream &file, Header &h){
-    file.seekg(0x0, ios::beg);
-    raw<Header> buf;
-    file.read(buf.c, sizeof(buf));
+namespace {
+bool read_u16_le(ifstream &file, uint16_t &out){
+    unsigned char buf[2];
+    file.read(reinterpret_cast<char*>(buf), sizeof(buf));
     if(!file)
         return false;
-    h = buf.s;
+    out = static_cast<uint16_t>(buf[0]) | (static_cast<uint16_t>(buf[1]) << 8);
     return true;
 }
 
+bool read_u32_le(ifstream &file, uint32_t &out){
+    unsigned char buf[4];
+    file.read(reinterpret_cast<char*>(buf), sizeof(buf));
+    if(!file)
+        return false;
+    out = static_cast<uint32_t>(buf[0])
+        | (static_cast<uint32_t>(buf[1]) << 8)
+        | (static_cast<uint32_t>(buf[2]) << 16)
+        | (static_cast<uint32_t>(buf[3]) << 24);
+    return true;
+}
+}
+
+bool read_header(ifstream &file, Header &h){
+    file.seekg(0x0, ios::beg);
+    file.read(h.magic, 2);
+    if(!file)
+        return false;
+    return read_u32_le(file, h.size)
+        && read_u32_le(file, h._)
+        && read_u32_le(file, h.offset);
+}
+
 pair<uint32_t, uint32_t> get_size(ifstream &file){
-    pair<uint32_t, uint32_t> res;
-    raw<uint32_t> buf;
+    pair<uint32_t, uint32_t> res{0, 0};
     file.seekg(0x12, ios::beg);
-    file.read(buf.c, sizeof(buf));
-    res.first = buf.s;
-    file.read(buf.c, sizeof(buf));
-    res.second = buf.s;
+    read_u32_le(file, res.first);
+    read_u32_le(file, res.second);
     return res;
 }
 
@@ -54,12 +64,12 @@ vector<vector<Pixel>> get_data(ifstream &file, Header &h){
     vector<vector<Pixel>> ret(height, vector<Pixel>(width));
     file.seekg(h.offset, ios::beg);
 
-    raw<int_Pixel> px;
-    int offset = (4 - (width * sizeof(int_Pixel)) % 4) % 4;
+    unsigned char px[3];
+    int offset = (4 - (width * 3) % 4) % 4;
     for(int r = height-1;r >= 0; r--){
         for(int c = 0;c < (int) width; c++){
-            file.read(px.c, sizeof(px));
-            ret[r][c] = {px.s.R, px.s.G, px.s.B};
+            file.read(reinterpret_cast<char*>(px), sizeof(px));
+            ret[r][c] = {px[2], px[1], px[0]};
         }
         file.seekg(offset, ios::cur);
     }
@@ -73,11 +83,10 @@ bool check_img(ifstream &file, Header &h){
         return 1;
     }
 
-    raw<uint16_t> buf;
+    uint16_t bpp = 0;
     file.seekg(0x1c, ios::beg);
-    file.read(buf.c, sizeof(buf));
-    if(buf.s != 8*sizeof(int_Pixel)){
-        cerr << "Unsupported bits per pixel, please use " << std::dec << 8*sizeof(int_Pixel) << endl;
+    if(!read_u16_le(file, bpp) || bpp != 24){
+        cerr << "Unsupported bits per pixel, please use " << std::dec << 24 << endl;
         return 1;
     }
 

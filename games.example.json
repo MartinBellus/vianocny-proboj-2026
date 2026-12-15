@@ -2,6 +2,6 @@
   {
     "gamefolder": "match",
     "players": ["alpha", "bravo"],
-    "args": "../../test_maps/aqua.bmp 1000"
+    "args": "../../maps/aqua.bmp 1000"
   }
 ]
