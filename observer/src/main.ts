@@ -3,7 +3,7 @@ import { createCanvas, refreshCanvasTheme } from './canvas';
 import { Turn, loadGame } from './observer';
 import Playback from './playback';
 import { ThemeId, initTheme, onThemeApplied, onThemeChange, resolveInitialTheme, toggleTheme } from './theme';
-import 'material-icons/iconfont/material-icons.css';
+import 'material-icons/iconfont/round.css';
 
 document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
   <div>

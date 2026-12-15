@@ -6,6 +6,7 @@ import { CreateZones } from './zone';
 import { ThemeImages, getTheme, loadThemeImages, setActiveThemeImages } from './theme';
 
 export let playerLayer: Konva.Layer;
+export let explosionLayer: Konva.Layer;
 export let debugLayer: Konva.Layer;
 
 let activeStage: Konva.Stage | null = null;
@@ -57,11 +58,14 @@ export async function createCanvas(id: string, data: Turn[]): Promise<Konva.Stag
         listening: false,
         imageSmoothingEnabled: false,
     });
+    explosionLayer = new Konva.Layer({
+        listening: false,
+    });
     debugLayer = new Konva.Layer({
         listening: false,
     });
 
-    stage.add(mapLayer, pingLayer, playerLayer, bushLayer, debugLayer);
+    stage.add(mapLayer, pingLayer, playerLayer, bushLayer, explosionLayer, debugLayer);
 
     const initialTheme = getTheme();
     let images = await loadThemeImages(initialTheme);

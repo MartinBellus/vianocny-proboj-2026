@@ -7,6 +7,17 @@ import './stats.css';
 
 export { stringToColour };
 
+const MAX_HEALTH_BY_CLASS: Record<BotClass, number> = {
+    ShooterBot: 15,
+    HealerBot: 20,
+    BomberBot: 12,
+    MinerBot: 26,
+};
+
+const HEALTH_BAR_HEIGHT = 5;
+const HEALTH_BAR_GAP = 3;
+const HEALTH_BAR_BORDER = 1;
+
 function getBotImage(cls: BotClass): HTMLImageElement | undefined {
     const images = getActiveThemeImages();
     return images?.bots[cls] ?? images?.bots.ShooterBot;
@@ -20,7 +31,13 @@ function shortestAngleDelta(fromDeg: number, toDeg: number): number {
 
 export class Bot {
     shape: Konva.Group;
+    private spriteGroup: Konva.Group;
     private body: Konva.Image;
+    private healthOutline: Konva.Rect;
+    private healthBg: Konva.Rect;
+    private healthFill: Konva.Rect;
+    private maxHealth: number;
+    private barWidth: number;
     private fromX: number;
     private fromY: number;
     private toX: number;
@@ -49,7 +66,11 @@ export class Bot {
         this.toX = x;
         this.toY = y;
 
+        this.maxHealth = Math.max(MAX_HEALTH_BY_CLASS[data.class] ?? data.health, data.health, 1);
+        this.barWidth = Math.max(MAP_CELLSIZE, data.width * MAP_CELLSIZE - 6);
+
         this.shape = new Konva.Group({ x, y });
+        this.spriteGroup = new Konva.Group();
 
         this.body = new Konva.Image({
             x: (-data.width / 2) * MAP_CELLSIZE,
@@ -71,11 +92,62 @@ export class Bot {
             shadowForStrokeEnabled: false,
         });
 
+        this.spriteGroup.add(this.body, head);
+
+        const barX = -this.barWidth / 2;
+        const barY = (data.length / 2) * MAP_CELLSIZE + HEALTH_BAR_GAP;
+
+        this.healthOutline = new Konva.Rect({
+            x: barX - HEALTH_BAR_BORDER,
+            y: barY - HEALTH_BAR_BORDER,
+            width: this.barWidth + HEALTH_BAR_BORDER * 2,
+            height: HEALTH_BAR_HEIGHT + HEALTH_BAR_BORDER * 2,
+            fill: 'rgba(0, 0, 0, 0.75)',
+            cornerRadius: 1.5,
+            listening: false,
+            perfectDrawEnabled: false,
+            shadowForStrokeEnabled: false,
+        });
+
+        this.healthBg = new Konva.Rect({
+            x: barX,
+            y: barY,
+            width: this.barWidth,
+            height: HEALTH_BAR_HEIGHT,
+            fill: '#dc2626',
+            cornerRadius: 1,
+            listening: false,
+            perfectDrawEnabled: false,
+            shadowForStrokeEnabled: false,
+        });
+
+        this.healthFill = new Konva.Rect({
+            x: barX,
+            y: barY,
+            width: this.barWidth,
+            height: HEALTH_BAR_HEIGHT,
+            fill: '#22c55e',
+            cornerRadius: 1,
+            listening: false,
+            perfectDrawEnabled: false,
+            shadowForStrokeEnabled: false,
+        });
+
+        this.updateHealthBar(data);
+
         this.shape.on('click tap', () => {
             botStats.show(this.data);
         });
 
-        this.shape.add(this.body, head);
+        this.shape.add(this.spriteGroup, this.healthOutline, this.healthBg, this.healthFill);
+    }
+
+    private updateHealthBar(data: BotData): void {
+        if (data.health > this.maxHealth) {
+            this.maxHealth = data.health;
+        }
+        const ratio = Math.max(0, Math.min(1, data.health / this.maxHealth));
+        this.healthFill.width(this.barWidth * ratio);
     }
 
     public refreshImage(): void {
@@ -91,8 +163,10 @@ export class Bot {
             if (img) {
                 this.body.image(img);
             }
+            this.maxHealth = Math.max(MAX_HEALTH_BY_CLASS[curData.class] ?? curData.health, curData.health, 1);
         }
         this.data = curData;
+        this.updateHealthBar(curData);
 
         const cx = curData.position[0] * MAP_CELLSIZE;
         const cy = curData.position[1] * MAP_CELLSIZE;
@@ -105,7 +179,7 @@ export class Bot {
             const pDistSq = pdx * pdx + pdy * pdy;
             if (pDistSq > 0 && pDistSq <= MAX_INTERP_DISTANCE_SQ) {
                 this.currentRot = (Math.atan2(pdy, pdx) * 180) / Math.PI + 90;
-                this.shape.rotation(this.currentRot);
+                this.spriteGroup.rotation(this.currentRot);
             }
         }
 
@@ -120,7 +194,7 @@ export class Bot {
                 const targetRot = (Math.atan2(dyTiles, dxTiles) * 180) / Math.PI + 90;
                 if (snap && !prevData) {
                     this.currentRot = targetRot;
-                    this.shape.rotation(this.currentRot);
+                    this.spriteGroup.rotation(this.currentRot);
                 }
                 this.fromRot = this.currentRot;
                 this.rotDelta = shortestAngleDelta(this.fromRot, targetRot);
@@ -141,7 +215,7 @@ export class Bot {
             // Reach target facing smoothly in the first 40% of the step so turns feel snappy
             const rotAlpha = alpha < 0.4 ? alpha / 0.4 : 1;
             this.currentRot = this.fromRot + this.rotDelta * rotAlpha;
-            this.shape.rotation(this.currentRot);
+            this.spriteGroup.rotation(this.currentRot);
         }
     }
 

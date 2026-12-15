@@ -1,11 +1,16 @@
 import { Bot, botStats } from "./bot";
 import { Bullet } from "./bullet";
-import { debugLayer, playerLayer } from "./canvas";
+import { debugLayer, explosionLayer, playerLayer } from "./canvas";
 import { DebugDrawController } from "./debugDraw";
+import { ActiveExplosion, BombExplosionEvent, ExplosionController } from "./explosion";
 import { leaderboard, resetLeaderboard } from "./leaderboard";
 import { updatePings } from "./map";
-import { BotData, BulletData, GameMap, Turn } from "./observer";
+import { BotClass, BotData, BulletData, GameMap, Turn } from "./observer";
 import { toggleTheme } from "./theme";
+
+function roundHalfAwayFromZero(v: number): number {
+    return v < 0 ? -Math.round(-v) : Math.round(v);
+}
 
 const SPEED_PRESETS = [0.25, 0.5, 1, 2, 4, 8, 16] as const;
 const DEFAULT_SPEED_INDEX = 2; // 1x
@@ -25,6 +30,11 @@ export default class Playback {
     botsById = new Map<number, Bot>();
     bullets: Record<number, Bullet> = {};
     debugDraw: DebugDrawController;
+    explosions: ExplosionController;
+
+    private bulletClassById = new Map<number, BotClass>();
+    private bombExplosionsByTurn = new Map<number, BombExplosionEvent[]>();
+    private detonatedBombIdsByTurn = new Map<number, Set<number>>();
 
     private rafId: number | null = null;
     private lastFrameTime = 0;
@@ -62,6 +72,9 @@ export default class Playback {
         this.debugDraw.onChange(() => {
             botStats.syncDebugState();
         });
+
+        this.explosions = new ExplosionController(explosionLayer);
+        this.indexBulletsAndExplosions(data);
 
         document.getElementById('forward')!.addEventListener('click', () => {
             this.next();
@@ -246,6 +259,74 @@ export default class Playback {
         this.rafId = requestAnimationFrame(this.frameLoop);
     };
 
+    private indexBulletsAndExplosions(turns: Turn[]): void {
+        const lastBotClass = new Map<number, BotClass>();
+        const bombLifetimeSeen = new Map<number, number>();
+
+        for (let t = 0; t < turns.length; t++) {
+            const turn = turns[t];
+            if (turn.bots) {
+                for (let i = 0; i < turn.bots.length; i++) {
+                    const bot = turn.bots[i];
+                    lastBotClass.set(bot.bot_id, bot.class);
+                }
+            }
+
+            const bullets = turn.bullets;
+            if (!bullets || bullets.length === 0) continue;
+
+            const nextTurn = t + 1 < turns.length ? turns[t + 1] : undefined;
+            let nextBulletIds: Set<number> | null = null;
+            if (nextTurn?.bullets && nextTurn.bullets.length > 0) {
+                nextBulletIds = new Set();
+                for (let i = 0; i < nextTurn.bullets.length; i++) {
+                    nextBulletIds.add(nextTurn.bullets[i].id);
+                }
+            }
+
+            for (let i = 0; i < bullets.length; i++) {
+                const bl = bullets[i];
+                let cls = this.bulletClassById.get(bl.id);
+                if (cls === undefined) {
+                    cls =
+                        (bl.bot_id !== undefined ? lastBotClass.get(bl.bot_id) : undefined) ??
+                        this.debugDraw.getBotClass(bl.bot_id) ??
+                        'ShooterBot';
+                    this.bulletClassById.set(bl.id, cls);
+                }
+
+                if (cls === 'BomberBot') {
+                    const seenCount = (bombLifetimeSeen.get(bl.id) ?? 0) + 1;
+                    bombLifetimeSeen.set(bl.id, seenCount);
+
+                    const vanishedNextTurn = nextTurn !== undefined && !(nextBulletIds?.has(bl.id) ?? false);
+                    // BomberBot bomb lifetime is 4 ticks (1 spawn turn + 4 tick turns = 5 snapshots)
+                    const expiredOnFinalTurn = nextTurn === undefined && seenCount >= 5;
+
+                    if (vanishedNextTurn || expiredOnFinalTurn) {
+                        let events = this.bombExplosionsByTurn.get(t);
+                        if (!events) {
+                            events = [];
+                            this.bombExplosionsByTurn.set(t, events);
+                        }
+                        events.push({
+                            id: bl.id,
+                            gridX: roundHalfAwayFromZero(bl.position[0]),
+                            gridY: roundHalfAwayFromZero(bl.position[1]),
+                        });
+
+                        let ids = this.detonatedBombIdsByTurn.get(t);
+                        if (!ids) {
+                            ids = new Set();
+                            this.detonatedBombIdsByTurn.set(t, ids);
+                        }
+                        ids.add(bl.id);
+                    }
+                }
+            }
+        }
+    }
+
     private applyFrameInterpolation(alpha: number): void {
         for (const key in this.bots) {
             this.bots[key].applyInterpolation(alpha);
@@ -254,6 +335,7 @@ export default class Playback {
             this.bullets[key].applyInterpolation(alpha);
         }
         playerLayer.batchDraw();
+        this.renderExplosions(alpha);
     }
 
     public renderTurn(alpha = 0, snap = false): void {
@@ -273,8 +355,33 @@ export default class Playback {
         this.renderBullets(turn, nextTurn, alpha);
         playerLayer.batchDraw();
 
+        this.renderExplosions(alpha);
         this.renderPings(turn);
         this.debugDraw.renderTurn(turn.debug_draw);
+    }
+
+    private renderExplosions(alpha: number): void {
+        const active: ActiveExplosion[] = [];
+
+        const curEvents = this.bombExplosionsByTurn.get(this.currentTurn);
+        if (curEvents) {
+            const progress = alpha * 0.5;
+            for (let i = 0; i < curEvents.length; i++) {
+                const ev = curEvents[i];
+                active.push({ gridX: ev.gridX, gridY: ev.gridY, progress });
+            }
+        }
+
+        const prevEvents = this.bombExplosionsByTurn.get(this.currentTurn - 1);
+        if (prevEvents) {
+            const progress = 0.5 + alpha * 0.5;
+            for (let i = 0; i < prevEvents.length; i++) {
+                const ev = prevEvents[i];
+                active.push({ gridX: ev.gridX, gridY: ev.gridY, progress });
+            }
+        }
+
+        this.explosions.render(active);
     }
 
     private renderBots(
@@ -349,9 +456,16 @@ export default class Playback {
             }
         }
 
+        const detonatedBombIds = this.detonatedBombIdsByTurn.get(this.currentTurn);
+
         for (let i = 0; i < turnBullets.length; i++) {
             const bulletData = turnBullets[i];
             const nextBullet = nextBulletsById?.get(bulletData.id);
+
+            // Replace a detonating bomb with its 3x3 explosion effect on the detonation turn
+            if (detonatedBombIds?.has(bulletData.id)) {
+                continue;
+            }
 
             // On the server, send_to_observer() runs before purge_bullets(), so a bullet's
             // final frame is its impact/expiry position. During playback, its flight into that
@@ -366,6 +480,7 @@ export default class Playback {
             let bullet = this.bullets[bulletData.id];
             if (bullet === undefined) {
                 const botClass =
+                    this.bulletClassById.get(bulletData.id) ??
                     (bulletData.bot_id !== undefined ? this.botsById.get(bulletData.bot_id)?.class : undefined) ??
                     this.debugDraw.getBotClass(bulletData.bot_id) ??
                     'ShooterBot';
@@ -398,5 +513,6 @@ export default class Playback {
             this.bullets[key].refreshImage();
         }
         playerLayer.batchDraw();
+        this.explosions.refreshTheme();
     }
 }
