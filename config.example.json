@@ -3,7 +3,11 @@
   "game_root": "matches",
   "players": {
     "alpha": {
-      "command": "python ./players/python/player.py",
+      "command": "./players/python/player.py",
+      "language": "py"
+    },
+    "python-windows": {
+      "command": "<cesta-k-python-interpretu> ./players/python/player.py",
       "language": "py"
     },
     "bravo": {
