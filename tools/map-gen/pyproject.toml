@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=65"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "proboj-map-gen"
+version = "1.0.0"
+description = "Seeded 24-bit BMP map generator for Vianočný Proboj 2026"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.23", "Pillow>=9.1"]
+
+[project.scripts]
+proboj-map-gen = "proboj_mapgen.cli:main"
+
+[tool.setuptools]
+packages = ["proboj_mapgen"]
