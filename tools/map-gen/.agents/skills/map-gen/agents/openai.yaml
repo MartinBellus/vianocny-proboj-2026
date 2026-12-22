@@ -1,0 +1,4 @@
+interface:
+  display_name: "Proboj Map Gen"
+  short_description: "Generate and verify seeded Proboj 2026 maps"
+  default_prompt: "Use $map-gen to generate and verify Proboj maps for 2 and 4 teams."
